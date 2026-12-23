@@ -14,7 +14,21 @@
 <link rel="stylesheet" href="extra.css">
 <style>
 body.solo{--ink:#f4efe4;background:#070a1c}
-#gl{touch-action:none;cursor:grab}
+body.solo{pointer-events:none}
+#gl,#menu,#acts,#rise{pointer-events:auto}
+#gl{touch-action:pan-y;cursor:grab}
+#road{height:560svh}
+.solo canvas#two{z-index:0;inset:auto auto 0 50%;translate:-50%;width:min(470px,108vw,58svh);height:auto;opacity:0}
+.say{position:fixed;left:22px;right:22px;top:39svh;margin:auto;max-width:700px;text-align:center;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .7s,transform .7s,visibility .7s;text-shadow:0 0 16px #050a20,0 0 34px #050a20}
+.say.on{opacity:1;visibility:visible;transform:none;transition-delay:.25s}
+.say h2{font:400 clamp(28px,3.5vw,46px)/1.12 Gloock,Georgia,serif;text-wrap:balance}
+.solo .say p{margin:12px auto 0;max-width:44ch}
+.solo .say .pill{margin-top:18px;pointer-events:auto;text-shadow:none}
+.solo #hush{font:400 clamp(44px,5.4vw,72px)/1.1 "Pinyon Script",cursive;top:42svh}
+#rise{position:fixed;right:16px;bottom:14px;z-index:4;min-height:46px;padding:0 14px;text-decoration:underline;text-underline-offset:4px;opacity:0;visibility:hidden;transition:opacity 1s,visibility 1s}
+.sit #rise{opacity:.8;visibility:visible}
+.sit #menu{opacity:0;visibility:hidden}
+#menu{transition:opacity .8s,visibility .8s}
 #gl:active{cursor:grabbing}
 footer{display:grid;gap:16px;justify-items:center}
 #said{min-height:3em;max-width:62ch}
@@ -27,12 +41,19 @@ input{font:inherit;color:inherit;background:none;border:0;color-scheme:dark;min-
 <body class="solo">
 <canvas id="gl" aria-label="The moon. Drag to turn it."></canvas>
 <main class="fixed">
-  <header><h1>Wherever you are, we share this one</h1><p id="hint">Turn it with your finger. I wrote something on the side nobody sees.</p></header>
+  <header><h1>Wherever you are, we share this one</h1><p id="hint">Turn it with your finger. I wrote something on the side nobody sees. Then come and sit with me.</p></header>
   <footer>
     <p id="said" aria-live="polite"></p>
-    <div class="row"><label>Show me the moon on <input type="date" id="day" min="1950-01-01" max="2100-12-31"></label><button class="pill" id="first" hidden>The night I found you</button><button class="pill" id="turn">Turn it around</button></div>
+    <div class="row"><label>Show me the moon on <input type="date" id="day" min="1950-01-01" max="2100-12-31"></label><button class="pill" id="first" hidden>The night I found you</button><button class="pill" id="turn">Turn it around</button><button class="pill" id="come">Come sit with me</button></div>
   </footer>
 </main>
+<div id="road"></div>
+<div class="say"><h2>I want to watch this with you</h2><p>Not over a call. Not from two different windows. The same step, the same shawl, and your head right here.</p></div>
+<div class="say"><h2>You’d talk, and I’d say it’s beautiful</h2><p>I wouldn’t be looking at the moon.</p></div>
+<div class="say"><h2>It’s the one thing we can both see tonight</h2><p>So when I miss you, I look up. It feels less like distance, and more like a very big rooftop.</p></div>
+<div class="say"><h2>One day, no more sharing it from far away</h2><p>Two cups of tea, this moon, and neither of us has to say goodnight and go home.</p><button class="pill" id="sit">Sit with me for a minute</button></div>
+<p class="say" id="hush" aria-live="polite"></p>
+<button id="rise">Get up</button>
 <script src="moonmap.js"></script>
 <script src="extra.js"></script>
 <script type="module">
@@ -74,10 +95,18 @@ const moon = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 100), new THREE.Sha
     vec2 z=vec2((v.x-.75)/.31+.5,(v.y-.5)/.31+.5);float i=z.x>0.&&z.x<1.&&z.y>0.&&z.y<1.?texture2D(uW,z).a:0.;r=mix(r,vec3(.62,.02,.07)*(.35+.75*d),i*.94);
     r=r/(1.+.18*r);gl_FragColor=vec4(r,1.);
 #include <colorspace_fragment>
-  }` })); moon.rotation.order = 'XYZ'; scene.add(moon);
+  }` })); moon.rotation.order = 'XYZ'; moon.material.transparent = true; scene.add(moon); // drawn with the see-through things, so the sky stays behind it
 const halo = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'varying vec2 v;void main(){v=(uv-.5)*9.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float uA;varying vec2 v;void main(){float d=length(v);gl_FragColor=vec4(vec3(.86,.87,.95)*uA*(exp(-max(0.,d-.98)*3.2)*.13+exp(-max(0.,d-.98)*16.)*.2)*smoothstep(4.4,2.,d),1.);}' })); halo.position.z = -.6; scene.add(halo);
 const NS = 1400, sp = [], sr = []; for (let i = 0; i < NS; i++) { sp.push((rnd() - .5) * 46, (rnd() - .5) * 40, -14 - rnd() * 8); sr.push(rnd()); } const su = { uT: { value: 0 }, uP: { value: 1 } };
 scene.add(new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)).setAttribute('r', new THREE.Float32BufferAttribute(sr, 1)), new THREE.ShaderMaterial({ uniforms: su, transparent: true, depthWrite: false, vertexShader: 'attribute float r;uniform float uT,uP;varying float a;void main(){a=(.25+.75*r*r)*(.65+.35*sin(uT*(.6+r*2.)+r*90.));gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=uP*(1.4+2.4*pow(r,8.));}', fragmentShader: 'varying float a;void main(){gl_FragColor=vec4(.9,.92,1.,a*smoothstep(.5,.2,length(gl_PointCoord-.5)));}' })));
+
+// the sea we're sitting by: sky behind the moon, thin cloud in front of it, water below
+const NOISE = 'float h(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+33.3);return fract((p.x+p.y)*p.x*7.1);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}';
+const w = { uQ: { value: 0 }, uHor: { value: -.3 }, uMoon: { value: new THREE.Vector2(.5, .5) }, uAsp: { value: 1 }, uT: su.uT, uB: { value: 1 } };
+const veil = (order, body) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: w, transparent: true, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `uniform float uQ,uHor,uAsp,uT,uB;uniform vec2 uMoon;varying vec2 v;${NOISE}void main(){vec2 m=vec2((v.x-uMoon.x)*uAsp,v.y-uMoon.y);float far=length(m);${body}}` })); o.frustumCulled = false; o.renderOrder = order; scene.add(o); return o; };
+const sky = veil(-5, 'float y=clamp((v.y-uHor)/(1.-uHor),0.,1.);vec3 c=mix(vec3(.13,.19,.36),vec3(.018,.03,.085),pow(y,.5));c+=vec3(.2,.23,.33)*uB*exp(-far*3.4);gl_FragColor=vec4(c,uQ);');
+const cloud = veil(4, 'if(v.y<uHor)discard;vec2 p=vec2(v.x*uAsp*1.5+uT*.012,(v.y-uHor)*5.2);float f=n(p)*.5+n(p*2.1+vec2(uT*.01,3.))*.27+n(p*4.3+9.)*.14+n(p*9.+vec2(0.,uT*.02))*.09;float a=smoothstep(.5,.78,f)*smoothstep(uHor,uHor+.12,v.y);float near=exp(-far*3.6)*uB;gl_FragColor=vec4(mix(vec3(.09,.13,.25),vec3(.86,.88,.96),near),a*uQ*mix(.38,.62,near));');
+const sea = veil(5, 'float x=v.x*uAsp,hill=.012+.012*sin(x*3.4+1.)+.008*sin(x*8.1);float y=v.y-uHor;if(y>hill)discard;vec3 c;if(y>0.){c=vec3(.03,.05,.115)*mix(1.,1.8,smoothstep(hill,hill*.2,y));float k=floor(x*70.);c+=step(.62,h(vec2(k,4.)))*smoothstep(.0024,0.,length(vec2((fract(x*70.)-.5)/70.,y-.003-h(vec2(k,9.))*.008)))*vec3(1.,.78,.45);}else{float d=-y/max(uHor,.01),z=1./(d+.07);c=mix(vec3(.10,.15,.29),vec3(.012,.022,.06),pow(d,.55));float a=n(vec2(m.x*z*7.+uT*.15,z*19.-uT*.7)),b=n(vec2(m.x*z*17.-uT*.25,z*43.+uT*1.1)),g=a*.55+b*.45;c+=vec3(.05,.07,.12)*(g-.5)*(1.-d*.5);float wide=.03+.13*d,path=exp(-m.x*m.x/(wide*wide));c+=vec3(.93,.93,.9)*uB*path*(smoothstep(.5,.74,g)*1.05+.1*(1.-d))*(1.-d*.62);}gl_FragColor=vec4(c,1.);');
 
 // a shooting star now and then
 const shoot = new THREE.Mesh(new THREE.PlaneGeometry(2.6, .035), new THREE.ShaderMaterial({ uniforms: { k: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float k;varying vec2 v;void main(){float y=1.-abs(v.y-.5)*2.;gl_FragColor=vec4(.92,.95,1.,k*pow(v.x,2.5)*y*y);}' })); scene.add(shoot); let shotAt = 3;
@@ -85,7 +114,7 @@ const shoot = new THREE.Mesh(new THREE.PlaneGeometry(2.6, .035), new THREE.Shade
 let yaw = 0, pitch = .05, vy = 0, goal = null, f = 0, shown = 0, down = null, far = false;
 const gl = $('gl');
 gl.onpointerdown = e => { down = [e.clientX, e.clientY]; goal = null; gl.setPointerCapture(e.pointerId); };
-gl.onpointermove = e => { if (!down) return; const k = 3.4 / Math.min(W, H); vy = (e.clientX - down[0]) * k; yaw += vy; pitch = clamp(pitch + (e.clientY - down[1]) * k, -.7, .7); down = [e.clientX, e.clientY]; };
+gl.onpointermove = e => { if (!down) return; const k = 3.4 / Math.min(W, H); const by = (e.clientX - down[0]) * k; vy = clamp(by, -.09, .09); yaw += by; pitch = clamp(pitch + (e.clientY - down[1]) * k, -.7, .7); down = [e.clientX, e.clientY]; };
 gl.onpointerup = gl.onpointercancel = () => { down = null; };
 $('turn').onclick = () => { far = Math.cos(yaw) > 0; vy = 0; goal = Math.round(yaw / TAU - (far ? .5 : 0)) * TAU + (far ? Math.PI : 0); };
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, today = iso(new Date());
@@ -96,14 +125,32 @@ function show(day) { // evenings are when people look up, so a chosen day means 
 }
 $('day').onchange = e => e.target.value && show(e.target.value); $('first').hidden = !OUR_NIGHT; $('first').onclick = () => show(OUR_NIGHT); show(OUR_NIGHT || today); shown = f - (still ? 0 : .3);
 
+/* ---------- coming down to sit together ---------- */
+const two = couple('#c9d6ff'), says = [...document.querySelectorAll('.say:not(#hush)')], hush = $('hush'), root = document.documentElement; two.id = 'two'; two.setAttribute('aria-hidden', 'true'); document.body.append(two);
+let sy = 0, grow = 0, sit = null, waves = null;
+$('come').onclick = () => scrollTo({ top: innerHeight * 1.25, behavior: still ? 'auto' : 'smooth' });
+const HUSH = [[1.5, 'Shh. Just look.'], [9, 'Can you hear the water?'], [18, 'This is the quiet I want'], [28, 'with you'], [36, 'for the rest of my life'], [46, 'There. Make a wish.'], [54, '']];
+const sound = on => { // small waves, made from noise
+  let quiet = false; try { quiet = localStorage.getItem('noor-mute') === '1'; } catch {} if (on && quiet) return;
+  if (on) { const A = new (window.AudioContext || window.webkitAudioContext)(), b = A.createBuffer(1, A.sampleRate * 4, A.sampleRate), d = b.getChannelData(0), out = A.createGain(); let l = 0; for (let i = 0; i < d.length; i++) { l = l * .97 + (Math.random() * 2 - 1) * .03; d[i] = l * 9; } out.gain.value = 0; out.gain.linearRampToValueAtTime(1, A.currentTime + 3); out.connect(A.destination);
+    for (const [rate, hz, v] of [[.11, 520, .13], [.07, 900, .07]]) { const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(), o = A.createOscillator(), k = A.createGain(); s.buffer = b; s.loop = true; f.type = 'lowpass'; f.frequency.value = hz; g.gain.value = v; o.frequency.value = rate; k.gain.value = v * .75; o.connect(k).connect(g.gain); s.connect(f).connect(g).connect(out); s.start(0, rate * 9); o.start(); } waves = { A, out }; }
+  else if (waves) { const { A, out } = waves; waves = null; out.gain.cancelScheduledValues(A.currentTime); out.gain.setValueAtTime(out.gain.value, A.currentTime); out.gain.linearRampToValueAtTime(0, A.currentTime + 1.5); setTimeout(() => A.close(), 1700); } };
+const up = done => { if (!sit) return; sit.forEach(clearTimeout); sit = null; root.classList.remove('sit'); hush.classList.remove('on'); sound(false); if (done) { $('sit').previousElementSibling.textContent = 'That was our first one. Next time, for real, and I’m bringing the tea.'; $('sit').textContent = 'One more minute'; } };
+$('sit').onclick = () => { root.classList.add('sit'); sound(true); sit = [...HUSH.map(([t, l]) => setTimeout(() => { hush.classList.remove('on'); if (l) setTimeout(() => { if (sit) { hush.textContent = l; hush.classList.add('on'); } }, 800); if (/wish/.test(l)) shotAt = last + 1.4; }, t * 1000)), setTimeout(up, 56000, true)]; }; $('rise').onclick = () => up();
+document.addEventListener('visibilitychange', () => document.hidden && up());
+
 let last = 0;
 R.setAnimationLoop(ms => { loaded(); pace(R, ms); const now = ms / 1000, dt = Math.min(.05, now - last); last = now;
   const tall = asp < 1, d = Math.max(tall ? 5.4 : 6, 3.75 / asp); cam.position.set(0, 0, d); cam.setViewOffset(W, H, 0, H * (tall ? .0 : -.0), W, H);
-  if (goal !== null) { yaw = mix(yaw, goal, still ? 1 : 1 - Math.exp(-dt * 2.6)); pitch = mix(pitch, 0, .05); if (Math.abs(yaw - goal) < .002) goal = null; } else if (!down) { yaw += vy; vy *= Math.exp(-dt * 3); if (!still) yaw += Math.sin(now * .3) * .0002; }
+  if (goal !== null) { yaw = mix(yaw, goal, still ? 1 : 1 - Math.exp(-dt * 2.6)); pitch = mix(pitch, 0, .05); if (Math.abs(yaw - goal) < .002) goal = null; } else if (!down) { yaw += vy; vy *= Math.exp(-dt * 3); if (!still) yaw += Math.sin(now * .3) * .0002; } else vy *= Math.exp(-dt * 14); // a finger that has stopped shouldn't fling it
   $('turn').textContent = Math.cos(yaw) > 0 ? 'Turn it around' : 'Back to our side';
-  let k = f - shown; k -= Math.round(k); shown += k * (still ? 1 : 1 - Math.exp(-dt * 2.2)); const a = shown * TAU; u.uL.value.set(Math.sin(a), .12, -Math.cos(a)).normalize();
+  let k = f - shown; k -= Math.round(k); shown += k * (still ? 1 : 1 - Math.exp(-dt * 2.2)); const a = shown * TAU; u.uL.value.set(Math.sin(a), .04, -Math.cos(a)).normalize();
   if (now > shotAt + 1.2) { shotAt = now + 5 + Math.random() * 6; const s = Math.random() < .5 ? -1 : 1; shoot.userData = { x: s * (.3 + Math.random() * 1.3) * Math.min(1.3, asp), y: 1.7 + Math.random() * .8 }; shoot.rotation.z = -Math.PI / 2 + s * 1.05; }
-  { const t = (now - shotAt) / 1.1, a = shoot.rotation.z, o = shoot.userData; shoot.visible = !still && t > 0 && t < 1 && 'x' in o; if (shoot.visible) { shoot.position.set(o.x + Math.cos(a) * t * 3.2, o.y + Math.sin(a) * t * 3.2, -3); shoot.material.uniforms.k.value = Math.sin(t * Math.PI) * .9; } }
+  { const t = (now - shotAt) / 1.1, a = shoot.rotation.z, o = shoot.userData; shoot.visible = !still && t > 0 && t < 1 && 'x' in o; if (shoot.visible) { shoot.position.set(o.x + Math.cos(a) * t * 3.2, o.y + Math.sin(a) * t * 3.2 + ss(.05, 1, sy / innerHeight) * .5, -3); shoot.material.uniforms.k.value = Math.sin(t * Math.PI) * .9; } }
+  sy = still || Math.abs(scrollY - sy) > H * 3 ? scrollY : mix(sy, scrollY, 1 - Math.exp(-dt * 8)); const v = sy / innerHeight, q = ss(.05, 1, v), at = v < .95 ? -1 : Math.min(says.length - 1, Math.floor((v - .95) / .9)); grow = mix(grow, sit ? 1 : 0, 1 - Math.exp(-dt * .8));
+  if (sit && v < 3.2) up(); says.forEach((e, i) => e.classList.toggle('on', i === at && !sit)); const top = document.querySelector('main.fixed'); top.style.opacity = 1 - ss(.02, .4, v); top.style.visibility = v < .4 ? 'visible' : 'hidden';
+  const hh = d * Math.tan(35 * Math.PI / 360), big = mix(1, (tall ? .5 : .46) + grow * .08, q), my = mix(0, hh * .53, q); moon.scale.setScalar(big); halo.scale.setScalar(big); moon.position.y = halo.position.y = my; two.style.opacity = ss(.45, 1, q); two.style.transform = `translateY(${(1 - q) * 40}%)`;
+  w.uQ.value = q; w.uHor.value = mix(-.3, .31, q); w.uAsp.value = asp; w.uMoon.value.set(.5, .5 + my / hh / 2); w.uB.value = .12 + .88 * lit(shown); sky.visible = cloud.visible = sea.visible = q > .001;
   moon.rotation.set(pitch, yaw, 0); halo.material.uniforms.uA.value = .12 + .88 * lit(shown); su.uT.value = still ? 0 : now; su.uP.value = R.getPixelRatio(); cam.updateProjectionMatrix(); R.render(scene, cam); });
 </script>
 </body>

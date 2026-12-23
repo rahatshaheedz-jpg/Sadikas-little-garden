@@ -23,6 +23,18 @@ function pace(R, ms) {
   if (ms < paceT) return; paceN++;
   if (ms - paceT > 1000) { const q = R.getPixelRatio(); if (paceN / (ms - paceT) * 1000 < 45 && q > .8) R.setPixelRatio(Math.max(.8, q * .82)); paceT = ms; paceN = 0; }
 }
+// the two of us on the jetty, seen from behind, with the light's colour along the edge
+function couple(rim) {
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 560; const x = cv.getContext('2d');
+  const us = (fill, dy, legs) => { x.fillStyle = fill; x.save(); x.translate(0, dy); const E = (a, b, c, d, r = 0) => { x.beginPath(); x.ellipse(a, b, c, d, r, 0, 6.2832); x.fill(); };
+    x.beginPath(); x.moveTo(372, 432); x.bezierCurveTo(352, 330, 352, 258, 420, 236); x.quadraticCurveTo(446, 228, 448, 206); x.lineTo(484, 206); x.quadraticCurveTo(486, 228, 514, 238); x.bezierCurveTo(572, 262, 566, 350, 556, 432); x.fill(); // him
+    E(466, 160, 42, 52); for (const [a, b, r] of [[438, 128, 22], [458, 112, 24], [484, 114, 23], [502, 134, 19], [430, 150, 14], [505, 154, 12]]) E(a, b, r, r * .9); E(424, 170, 8, 13); 
+    x.beginPath(); x.moveTo(520, 432); x.bezierCurveTo(512, 350, 528, 292, 568, 280); x.bezierCurveTo(640, 270, 656, 340, 662, 432); x.fill(); // her, leaning in
+    x.beginPath(); x.moveTo(518, 214); x.bezierCurveTo(522, 156, 598, 150, 612, 208); x.bezierCurveTo(624, 262, 640, 320, 618, 378); x.quadraticCurveTo(588, 398, 560, 376); x.bezierCurveTo(546, 320, 512, 268, 518, 214); x.fill();
+    x.fillRect(0, 428, 1024, 26); for (const a of [70, 330, 694, 954]) x.fillRect(a, 440, 20, 120); x.restore(); };
+  us(rim, -3); us('#0a0818', 0); x.globalCompositeOperation = 'destination-in'; const fd = x.createLinearGradient(0, 0, 1024, 0); fd.addColorStop(0, '#0000'); fd.addColorStop(.2, '#000'); fd.addColorStop(.8, '#000'); fd.addColorStop(1, '#0000'); x.fillStyle = fd; x.fillRect(0, 0, 1024, 560);
+  return cv;
+}
 // one looping song per page: a page sets window.SONG first, then says song.play(true or false)
 const song = window.SONG && (() => {
   const A = new (window.AudioContext || window.webkitAudioContext)(), G = A.createGain(), b = document.createElement('button'); let buf, src, want = false, mute = false;
