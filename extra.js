@@ -3,11 +3,16 @@ const NAMES = { 'index.html': 'For Noor', 'sad.html': 'Is my baby sad?', 'newyea
 {
   const file = location.pathname.split('/').pop() || 'index.html', here = file === 'locked.html' ? new URLSearchParams(location.search).get('p') : file, m = document.createElement('details'); m.id = 'menu';
   m.innerHTML = '<summary aria-label="Other pages for you"><svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><path d="M10 18C-3 9 4 0 10 6 16 0 23 9 10 18z" fill="currentColor"/></svg></summary><nav></nav>';
-  const list = () => { m.lastElementChild.innerHTML = Object.entries(NAMES).map(([u, t]) => `<a href="${u}"${u === here ? ' aria-current="page"' : ''}${locked(u) ? ` class="shut"><span>${t}</span><small><svg viewBox="0 0 16 16" width="14" height="14" role="img" aria-label="Locked"><path d="M4 7V5a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="2.5" y="7" width="11" height="8" rx="2" fill="currentColor"/></svg><span data-at="${opensAt(u)}"></span></small>` : `>${t}`}</a>`).join(''); };
+  // a page that has opened and that she hasn't been to yet: a dot on the heart, and a note beside it
+  let seen = []; try { seen = JSON.parse(localStorage.getItem('noor-seen')) || []; if (file in OPENS && !seen.includes(file)) localStorage.setItem('noor-seen', JSON.stringify(seen = [...seen, file])); } catch {}
+  const isNew = u => u in OPENS && Date.now() >= opensAt(u) && !seen.includes(u), note = document.createElement('a'); note.id = 'fresh'; note.hidden = true; let told;
+  const tell = () => { const u = Object.keys(OPENS).filter(isNew).sort((a, b) => opensAt(b) - opensAt(a))[0]; if (u === told) return; told = u; m.classList.toggle('new', !!u); note.hidden = !u; if (u) { note.href = u; note.textContent = `New for you: ${NAMES[u]}`; } };
+  const list = () => { m.lastElementChild.innerHTML = Object.entries(NAMES).sort(([a], [b]) => opensAt(a) - opensAt(b)).map(([u, t]) => `<a href="${u}"${u === here ? ' aria-current="page"' : ''}${locked(u) ? ` class="shut"><span>${t}</span><small><svg viewBox="0 0 16 16" width="14" height="14" role="img" aria-label="Locked"><path d="M4 7V5a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="2.5" y="7" width="11" height="8" rx="2" fill="currentColor"/></svg><span data-at="${opensAt(u)}"></span></small>` : isNew(u) ? ` class="shut fresh"><span>${t}</span><small>new</small>` : `>${t}`}</a>`).join(''); };
   const two = n => String(n).padStart(2, '0');
   const count = () => { if (!m.open) return; for (const c of m.querySelectorAll('[data-at]')) { const s = Math.ceil((c.dataset.at - Date.now()) / 1000); if (s <= 0) return list(), count(); c.textContent = `${s >= 86400 ? Math.floor(s / 86400) + 'd ' : ''}${two(Math.floor(s / 3600) % 24)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`; } };
   list(); m.addEventListener('toggle', () => { list(); count(); }); setInterval(count, 1000); // a page that opens meanwhile loses its lock
-  document.body.append(m);
+  document.body.append(m, note); setTimeout(() => { tell(); setInterval(tell, 1000); }, 2500);
+  addEventListener('scroll', () => note.classList.toggle('off', scrollY > 60), { passive: true });
   addEventListener('click', e => { if (!m.contains(e.target)) m.open = false; });
   addEventListener('keydown', e => { if (e.key === 'Escape') m.open = false; });
 }
