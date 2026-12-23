@@ -34,14 +34,21 @@ body.solo{--ink:#fbf4ec;background:#050407}
 .plain{min-height:50px;padding:0 12px;text-decoration:underline;text-underline-offset:4px}
 @media(min-aspect-ratio:1/1){#frame{top:36svh}#low p{max-width:70ch;min-height:0}}
 #gate{position:fixed;inset:0;height:100svh;z-index:2;display:grid;place-content:center;justify-items:center;gap:24px;text-align:center;font-size:clamp(20px,2vw,28px);transition:opacity .7s,visibility 0s .7s}
-#gate.gone{opacity:0;visibility:hidden}
+#gate.gone{opacity:0;visibility:hidden;transition-delay:.95s}
+#gate>p,#gate>.pill{transition:opacity .3s}
+#gate.gone>p,#gate.gone>.pill{opacity:0}
+#lids{width:min(300px,68vw);fill:none;stroke:#e3b04b;stroke-width:2.6;stroke-linecap:round;overflow:visible;margin-bottom:14px}
+#lids .top,#lids .iris{transform-box:view-box;transform-origin:0 40px;transition:transform .8s cubic-bezier(.4,0,.2,1)}
+#lids .iris{transform:scaleY(0);fill:#8a5a14;stroke:none}
+.gone #lids .top{transform:scaleY(-1)}
+.gone #lids .iris{transform:none}
 #gate .pill{font-size:19px}
 </style>
 </head>
 <body class="solo">
 <canvas id="gl" aria-hidden="true"></canvas>
 <main>
-  <div id="gate"><p>Come closer. Turn your sound up.</p><button class="pill" id="go">I’m ready</button></div>
+  <div id="gate"><svg id="lids" viewBox="0 0 300 90" aria-hidden="true"><g><circle class="iris" cx="60" cy="42" r="17"/><path d="M8 40Q60 84 112 40"/><g class="top"><path d="M8 40Q60 84 112 40"/><path d="M20 49l-9 11M36 57l-6 14M54 61.500l-2 15M72 61l3 15M89 55l8 13M103 47l10 10"/></g></g><g transform="translate(300) scale(-1 1)"><circle class="iris" cx="60" cy="42" r="17"/><path d="M8 40Q60 84 112 40"/><g class="top"><path d="M8 40Q60 84 112 40"/><path d="M20 49l-9 11M36 57l-6 14M54 61.500l-2 15M72 61l3 15M89 55l8 13M103 47l10 10"/></g></g></svg><p>Come closer. Turn your sound up.</p><button class="pill" id="go">I’m ready</button></div>
   <h1 id="say" aria-label="Of all the things I could look at, I chose your eyes."><span>Of all the things I could look at,</span><span>I chose your eyes.</span></h1>
   <div id="frame" aria-hidden="true"></div>
   <div id="low"><div><h2 id="t"></h2><p id="s" aria-live="polite"></p></div><div class="row"><button class="pill" id="sun"></button><button class="plain" id="again">Watch it again</button></div></div>

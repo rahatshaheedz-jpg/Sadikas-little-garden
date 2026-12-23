@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="extra.css">
 <script src="lock.js"></script>
 <style>
-body.solo{--ink:#ffe9ef;background:#7d1034;min-height:100svh;display:grid;place-items:center;text-align:center;padding:84px 20px 40px}
+body.solo{--ink:#ffe9ef;background:var(--bg,#7d1034);min-height:100svh;display:grid;place-items:center;text-align:center;padding:84px 20px 40px}
 main{display:grid;justify-items:center}
 #pad{padding:10px;border-radius:30px}
 #pad svg{display:block;width:clamp(170px,24svh,250px);overflow:visible}
@@ -21,6 +21,13 @@ main{display:grid;justify-items:center}
 #pad.no svg{animation:no .45s}
 @keyframes no{20%{transform:rotate(-7deg)}45%{transform:rotate(6deg)}70%{transform:rotate(-3deg)}}
 .solo main>p{margin-top:14px;max-width:38ch;min-height:3em}
+#drift{position:fixed;inset:0;overflow:hidden;z-index:-1}
+#drift svg{position:absolute;bottom:-60px;fill:currentColor;animation:drift linear infinite}
+@keyframes drift{to{transform:translate(4vw,calc(-100vh - 130px)) rotate(24deg)}}
+#hole{fill:var(--bg,#7d1034)}
+#ray{animation:ray 3.4s ease-in-out infinite;transform-origin:100px 130px}
+@keyframes ray{50%{opacity:.45;transform:scale(1.25)}}
+@media(prefers-reduced-motion:reduce){#drift svg,#ray{animation:none}#drift svg{bottom:var(--y)}}
 #left{display:flex;gap:clamp(16px,4vw,44px);margin-top:22px;font-variant-numeric:tabular-nums}
 #left b{display:block;font:400 clamp(38px,5vw,64px)/1 Gloock,Georgia,serif;min-width:1.3em}
 #left span{display:block;margin-top:6px}
@@ -28,12 +35,14 @@ main{display:grid;justify-items:center}
 </style>
 </head>
 <body class="solo">
+<div id="drift" aria-hidden="true"></div>
 <main>
   <button id="pad" aria-label="A heart-shaped lock. Try to open it."><svg viewBox="0 0 200 210" aria-hidden="true">
+    <radialGradient id="g"><stop offset=".1" stop-color="#fff3c4"/><stop offset=".3" stop-color="#ffd977" stop-opacity=".75"/><stop offset="1" stop-color="#ffd977" stop-opacity="0"/></radialGradient>
     <path id="bow" d="M58 92V56a42 42 0 0 1 84 0v36" fill="none" stroke="#e8c265" stroke-width="15" stroke-linecap="round"/>
     <path d="M100 204C-22 128 22 58 72 74q18 6 28 22 10-16 28-22c50-16 94 54-28 130z" fill="#ff5c86"/>
     <path d="M46 92c-14 8-18 26-10 44" fill="none" stroke="#ffc2d2" stroke-width="7" stroke-linecap="round"/>
-    <path d="M100 116a13 13 0 0 1 7 24l5 24H88l5-24a13 13 0 0 1 7-24z" fill="#7d1034"/>
+    <path id="hole" d="M100 116a13 13 0 0 1 7 24l5 24H88l5-24a13 13 0 0 1 7-24z"/><circle id="ray" cx="100" cy="132" r="34" fill="url(#g)"/>
   </svg></button>
   <h1 id="t"></h1>
   <p id="s" aria-live="polite"></p>
@@ -42,11 +51,24 @@ main{display:grid;justify-items:center}
 </main>
 <script src="extra.js"></script>
 <script>
+// each page's own colour, what floats past, and the hint the lock gives away
+const SOON = {
+  'moon.html': ['#101a45', 'M14 2a8.500 8.500 0 1 0 4 12A8 8 0 0 1 14 2z', 'It’s 384,400 km away, and we can both see it from bed.'],
+  'bloom.html': ['#1d1650', 'M10 1c6 5 6 13 0 18C4 14 4 6 10 1z', 'She sleeps all day. She only opens for the dark, and for you.'],
+  'home.html': ['#6b2a35', 'M10 2l9 8h-3v8h-4v-5H8v5H4v-8H1z', 'It has a red door, and half of the key is yours.'],
+  'eyes.html': ['#33190d', 'M1 10c5-8 13-8 18 0-5 8-13 8-18 0zm9-4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', 'Brown. That’s all I’m saying.'],
+  'jar.html': ['#15425f', 'M10 18C-3 9 4 0 10 6 16 0 23 9 10 18z', 'Small and sweet, for the hours I’m not beside you.'],
+  'bored.html': ['#7a4100', 'M10 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM4 10L0 5v10zM16 10l4-5v10z', 'Warm up your thumb. I’m going to throw things at you.'],
+  'letters.html': ['#1f4b40', 'M1 6l9 6 9-6v11H1zM1 3h18l-9 6z', 'Seven of them. I’ve already written every one.'],
+  'newyear.html': ['#2a1257', 'M10 0l2 8 8 2-8 2-2 8-2-8-8-2 8-2z', 'Stay up late for this one. I saved the best for last.'],
+};
 const $ = id => document.getElementById(id), page = new URLSearchParams(location.search).get('p');
 if (!Object.hasOwn(OPENS, page)) location.replace('index.html'); // only pages from the list, never an address someone typed in
 else {
   const at = opensAt(page), day = new Date(at).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + (new Date(at).getHours() ? ' at ' + new Date(at).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true }) : ''), TEASE = ['Nice try. Still locked.', 'Patience, my love. It’s worth it.', 'You’re cute when you’re curious.', 'I’m more impatient than you are, I promise.', 'Okay, one kiss and… no. Still locked.'];
-  let n = 0, done = false; $('t').textContent = 'Not yet, my love'; $('s').textContent = `“${NAMES[page]}” opens by itself on ${day}.`;
+  const [bg, shape, hint] = SOON[page]; document.documentElement.style.setProperty('--bg', bg); TEASE.unshift(`A hint, then. ${hint}`);
+  $('drift').innerHTML = Array.from({ length: 16 }, (_, i) => { const r = k => (i * k + .37) % 1, s = 18 + r(.618) * 34, t = 16 + r(.41) * 16; return `<svg viewBox="0 0 20 20" width="${s}" style="left:${(i + r(.73)) / 16 * 100}%;--y:${r(.618) * 90}%;opacity:${.07 + r(.29) * .1};animation-duration:${t}s;animation-delay:${-r(.83) * t}s"><path fill-rule="evenodd" d="${shape}"/></svg>`; }).join('');
+  let n = 0, done = false; $('t').textContent = 'Not yet, my love'; $('s').textContent = `“${NAMES[page]}” opens by itself on ${day}. Tap the lock for a hint.`;
   $('pad').onclick = () => { if (done) return; $('s').textContent = TEASE[n++ % TEASE.length]; $('pad').classList.remove('no'); void $('pad').offsetWidth; $('pad').classList.add('no'); };
   const tick = () => {
     if (done) return; const s = Math.max(0, Math.ceil((at - Date.now()) / 1000));

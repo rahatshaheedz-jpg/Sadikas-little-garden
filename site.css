@@ -55,7 +55,8 @@ a.gold{display:inline-grid;place-items:center;text-decoration:none;text-shadow:n
 
 .world{position:absolute;left:clamp(22px,7vw,120px);top:50%;translate:0 -50%;max-width:min(470px,40vw);opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
 .world.on{opacity:1;visibility:visible;transition:opacity .8s .45s,visibility 0s .45s}
-#pick{position:absolute;bottom:22px;left:0;right:0;display:flex;justify-content:center;gap:clamp(2px,2vw,26px)}
+#pick{position:absolute;bottom:22px;left:0;right:0;display:flex;justify-content:center;gap:clamp(2px,2vw,26px);transition:opacity .3s,visibility .3s}
+#pick.off{opacity:0;visibility:hidden}
 #pick button{min-height:44px;padding:0 8px;opacity:.72;font-size:17px;border-bottom:2px solid transparent}
 #pick button:hover{opacity:1}
 #pick button[aria-current=true]{opacity:1;border-color:currentColor}

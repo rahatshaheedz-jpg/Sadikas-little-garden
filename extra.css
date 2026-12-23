@@ -7,6 +7,14 @@
 #menu a{display:block;padding:11px 18px;border-radius:10px;color:#4b1226;text-decoration:none}
 #menu .shut{display:flex;justify-content:space-between;align-items:center;gap:26px;color:#4b1226b8}
 #menu small{display:flex;align-items:center;gap:6px;font-size:15px;font-variant-numeric:tabular-nums}
+#menu .fresh{color:#c4164a;font-weight:500}
+#menu.new summary::after{content:"";position:absolute;right:1px;top:1px;width:12px;height:12px;border-radius:50%;background:#ff3f74;border:2px solid #fffaf6}
+#fresh{position:fixed;top:12px;right:68px;z-index:19;height:46px;display:flex;align-items:center;padding:0 18px;border-radius:23px;background:#fffaf6;color:#c4164a;font:500 18px/1 "Alegreya Sans",system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 16px #0003;animation:fresh .7s cubic-bezier(.2,.9,.3,1.15)}
+#fresh[hidden]{display:none}
+#fresh.off{opacity:0;visibility:hidden}
+#fresh{transition:opacity .3s,visibility .3s}
+#menu[open]~#fresh{display:none}
+@keyframes fresh{from{opacity:0;transform:scale(.6);transform-origin:right}}
 #menu a:hover{background:#ffe6ec}
 #menu a[aria-current]{color:#c4164a;font-weight:500}
 #menu :focus-visible{outline:2px solid #c4164a;outline-offset:3px}
