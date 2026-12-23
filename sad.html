@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Is my baby sad?</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&family=Gloock&family=Pinyon+Script&display=swap">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="extra.css">
+<style>html{background:#40587a}</style>
+</head>
+<body>
+<div id="stage" aria-hidden="true"><div id="base"></div><div id="wipe"></div><div id="ghost"></div><canvas id="gl"></canvas></div>
+
+<main>
+<section id="sad" style="height:420vh"><div class="pin">
+  <div class="cap top show" data-r="-1,.22"><h2>Is my baby sad?</h2><p>Come and sit with me for a minute.</p></div>
+  <div class="cap top" data-r=".27,.52"><h2>Then I’ll hold the umbrella</h2><p>You don’t have to explain anything. I’m staying right here.</p></div>
+  <div class="cap top" data-r=".62,2"><h2>Come here, you</h2><p id="soft" aria-live="polite">I kept my arms open, just in case.</p><button id="hug" class="gold">Take a hug</button></div>
+</div></section>
+
+<section id="open" style="height:560vh"><div class="pin">
+  <div class="cap top wide" data-r="-1,.2"><h2>Open when you are sad</h2><p>I kept something in here for a day like this.</p></div>
+  <div class="cap top wide" data-r=".62,2"><h2>How does your heart feel?</h2><p id="felt" aria-live="polite">Tap what’s true. I’ll put it in your bouquet.</p></div>
+  <div class="cap low" data-r=".64,2"><div id="feelings"></div></div>
+</div></section>
+
+<section id="stars" style="height:700vh"><div class="pin">
+  <div class="cap top glow" data-r="-1,.2"><h2>I moved the stars for you</h2><p id="moved" aria-live="polite">Hold your finger down and watch them come together.</p></div>
+  <div class="cap low" id="holdcap" data-r="-1,.2"><button id="hold" aria-label="Hold to gather the stars"><svg viewBox="0 0 20 20" width="38" height="38" aria-hidden="true"><path d="M10 18C-3 9 4 0 10 6 16 0 23 9 10 18z" fill="currentColor"/></svg></button></div>
+  <div class="cap top glow" data-r=".25,.42"><h1>Noor e Naima Sadika</h1><p>Even the sky knows who it belongs to.</p></div>
+  <div class="cap top glow" data-r=".5,.8"><h2>Every bright one is a reason</h2><p>Tap a star. I have a lot of reasons.</p></div>
+  <div id="orbs"></div>
+  <div id="memory" aria-live="polite"><img alt=""><p></p></div>
+  <div class="cap top glow" data-r=".87,2"><h2 id="better">Feeling a little better?</h2><p id="smile" aria-live="polite">Be honest. I can wait here all night.</p><div id="mood"><button class="gold" id="moodyes">Yes, a little</button><button id="moodno">Not yet</button></div></div>
+</div></section>
+</main>
+
+<script src="photos.js"></script>
+<script src="extra.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
