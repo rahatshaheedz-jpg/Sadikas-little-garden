@@ -90,9 +90,10 @@ const [colour, relief] = await Promise.all([pic(MOONMAP.colour, true), pic(MOONM
 /* ---------- moon, halo, stars ---------- */
 const u = { uC: { value: colour }, uH: { value: relief }, uW: { value: new THREE.CanvasTexture(tc) }, uL: { value: V(1, 0, 0) } };
 const moon = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 100), new THREE.ShaderMaterial({ uniforms: u, vertexShader: 'varying vec2 v;varying vec3 o,w;void main(){v=uv;o=normal;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}', fragmentShader: `uniform sampler2D uC,uH,uW;uniform vec3 uL;uniform mat4 modelMatrix;varying vec2 v;varying vec3 o,w;
+  // terrain finer than a pixel is flattened (the fwidth below), or it turns into black specks
   float slope(vec2 p){float e=texture2D(uH,p).r*2.-1.;return e*abs(e)*.6;}
   void main(){vec3 n=normalize(o);vec2 p=vec2(v.x+.25,v.y);vec3 k=texture2D(uC,p).rgb;float y=clamp(v.y,.001,.999)*.5;float sx=slope(vec2(p.x,y+.5)),sy=slope(vec2(p.x,y));
-    vec3 t=normalize(cross(vec3(0.,1.,0.),n)+vec3(1e-5,0.,0.)),b=cross(n,t);vec3 q=normalize(n-(t*sx+b*sy)*1.9*smoothstep(.02,.6,dot(normalize(mat3(modelMatrix)*n),normalize(cameraPosition-w))));
+    vec3 t=normalize(cross(vec3(0.,1.,0.),n)+vec3(1e-5,0.,0.)),b=cross(n,t);vec3 q=normalize(n-(t*sx+b*sy)*1.9*smoothstep(.02,.6,dot(normalize(mat3(modelMatrix)*n),normalize(cameraPosition-w)))/max(1.,length(fwidth(v))*900.));
     q=normalize(mat3(modelMatrix)*q);vec3 g=normalize(mat3(modelMatrix)*n),e=normalize(cameraPosition-w);float s=dot(g,uL),m0=max(0.,dot(q,uL))*smoothstep(-.03,.1,s),m=max(.0,dot(g,e));
     // moon dust sends light straight back, so a full moon is as bright at its edge as in the middle
     float d=mix(m0,1.6*m0/(m0+m+.12),.72);
