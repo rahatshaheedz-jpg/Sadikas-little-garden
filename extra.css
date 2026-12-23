@@ -5,6 +5,8 @@
 #menu summary::-webkit-details-marker{display:none}
 #menu nav{position:absolute;right:0;top:56px;width:max-content;padding:8px;border-radius:16px;background:#fffaf6;box-shadow:0 14px 44px #0005}
 #menu a{display:block;padding:11px 18px;border-radius:10px;color:#4b1226;text-decoration:none}
+#menu .shut{display:flex;justify-content:space-between;align-items:center;gap:26px;color:#4b1226b8}
+#menu small{display:flex;align-items:center;gap:6px;font-size:15px}
 #menu a:hover{background:#ffe6ec}
 #menu a[aria-current]{color:#c4164a;font-weight:500}
 #menu :focus-visible{outline:2px solid #c4164a;outline-offset:3px}
