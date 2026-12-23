@@ -719,7 +719,7 @@ function untilNewYear(d) { // words for the wait, or '' once the year is here
 }
 console.assert(untilNewYear(new Date(2026, 11, 30, 22, 59)) === '1 day, 1 hour and 1 minute' && untilNewYear(new Date(2026, 11, 31, 23, 59, 30)) === '1 minute' && untilNewYear(new Date(2027, 0, 1)) === '', 'new year countdown');
 seed = small ? 732072091 : 1402209605; const newyear = $('newyear') && (() => {
-  const scene = new THREE.Scene(), K = 14, TR = small ? 7 : 10, NS = small ? 170 : 300, Z = -30, HOR = .77;
+  const scene = new THREE.Scene(), K = 22, TR = small ? 7 : 10, NS = small ? 150 : 260, Z = -30, HOR = .77;
   const HUE = ['#ff4f7b', '#ffc45e', '#7fd6ff', '#c58bff', '#ff8f5a', '#8dffb8', '#fff1c9'].map(h => { const c = tmp.set(h).clone().convertLinearToSRGB(); return V(c.r, c.g, c.b); });
   const S = Array.from({ length: K }, () => new THREE.Vector4(0, 9, 0, -1)), at = Array(K).fill(-99), col = Array.from({ length: K }, () => V(1, 1, 1)), rad = Array(K).fill(4);
   const time = { value: 0 }, px = { value: 1 }, glow = { value: V(0, 0, 0) }, gx = { value: .5 };
@@ -773,20 +773,33 @@ seed = small ? 732072091 : 1402209605; const newyear = $('newyear') && (() => {
   us('#e7a07a', -3); us('#0a0818', 0); x.globalCompositeOperation = 'destination-in'; const fd = x.createLinearGradient(0, 0, 1024, 0); fd.addColorStop(0, '#0000'); fd.addColorStop(.2, '#000'); fd.addColorStop(.8, '#000'); fd.addColorStop(1, '#0000'); x.fillStyle = fd; x.fillRect(0, 0, 1024, 560);
   const ct = new THREE.CanvasTexture(cv); ct.colorSpace = THREE.SRGBColorSpace; const pair = new THREE.Mesh(new THREE.PlaneGeometry(1024 / 560, 1), new THREE.MeshBasicMaterial({ map: ct, transparent: true, depthTest: false })); pair.renderOrder = 5; scene.add(pair);
 
-  let k = 0, next = 0, seen = -9, t0 = 0, said = 0, half = 14, queue = [];
-  const launch = (now, X, Y, type, r) => { const i = k++ % K; at[i] = now; S[i].set(X, Y, type, 0); rad[i] = r; col[i].copy(HUE[Math.floor(Math.random() * HUE.length)]); if (type === 2) col[i].copy(HUE[0]); };
+  let k = 0, next = 0, seen = -9, t0 = 0, said = 0, half = 14, queue = [], show = null;
+  // the midnight show: ten numbers, then a sky that is planned second by second
+  const pos = spell[0].geometry.attributes.position, year = pos.array.slice(), write = (a, big) => { pos.array.set(a); pos.needsUpdate = true; show.big = big; show.at = last; };
+  const word = (t, font) => sample(t, font, NT), wide = () => Math.min(half * asp, 22), HIGH = () => asp < 1 ? 11 : 10;
+  const fan = (n, type, y, gap) => Array.from({ length: n }, (_, i) => [i * gap, () => launch(last, (n > 1 ? i / (n - 1) * 2 - 1 : 0) * wide() * .82, y + Math.sin(i / Math.max(1, n - 1) * Math.PI) * 1.4, type, Math.min(5.6, 2.6 + wide() * .15))]);
+  const wild = (n, gap) => Array.from({ length: n }, (_, i) => [i * gap, () => any(last)]), from = (t, l) => l.map(([a, f]) => [t + a, f]);
+  const PLAN = () => [
+    ...Array.from({ length: 10 }, (_, i) => [i, () => { write(word(String(10 - i), '400px Gloock,serif'), 2.1); window.beat?.(10 - i); }]),
+    [10, () => { write(year, 1); window.midnight?.(); }], ...from(10, fan(5, 0, 4, .05)), ...from(10.9, fan(3, 3, 4.6, .1)), ...from(12.6, fan(5, 0, 6.5, .22)), ...from(14.4, wild(9, .4)),
+    [18.2, () => write(word('Sadika', '340px "Pinyon Script",cursive'), 1.12)], ...from(18.4, fan(3, 2, 3.6, .35)), ...from(21, fan(5, 2, 4.4, .25)), ...from(22.8, wild(5, .45)),
+    [25.6, () => write(word('I love you', '250px "Pinyon Script",cursive'), 1.12)], ...from(25.8, fan(7, 1, 4.6, .14)), ...from(28.4, fan(7, 1, 7.5, .14)),
+    ...from(31.4, wild(20, .24)), ...from(36.4, fan(9, 0, 7, .07)), [38, () => launch(last, 0, HIGH(), 2, Math.min(9.5, wide() * .82))], ...from(38.5, fan(6, 1, 8, .1)), [44, () => { pos.array.set(year); pos.needsUpdate = true; show = null; t0 = last; window.showOver?.(); }]].sort((a, b) => a[0] - b[0]);
+  const launch = (now, X, Y, type, r) => { window.bang?.(type, r, X / (half * asp)); const i = k++ % K; at[i] = now; S[i].set(X, Y, type, 0); rad[i] = r; col[i].copy(HUE[Math.floor(Math.random() * HUE.length)]); if (type === 2) col[i].copy(HUE[0]); };
   const any = (now, side) => { const wd = Math.min(half * asp, 24), q = Math.random(), e = Math.random() * 2 - 1; launch(now, (side && asp > 1 ? Math.sign(e) * mix(.62, .9, Math.abs(e)) : e * .85) * wd, side && asp <= 1 ? 3.4 + Math.random() * 1.6 : 6.2 + Math.random() * 6.6, q < .5 ? 0 : q < .7 ? 1 : q < .85 ? 2 : 3, Math.min(6, 2.7 + wd * .15) * (.75 + Math.random() * .4)); };
-  return { scene, pair: cv, past: false, finale() { queue = still ? [] : Array.from({ length: 22 }, (_, i) => last + i * .16); }, tap(cx, cy) { if (!still) launch(last - .55, (cx / W - .5) * 2 * half * asp, clamp((HOR - cy / H) * 2 * half, 3, 17), Math.random() < .5 ? 2 : 0, 3.4); }, draw(p, now) {
-    const T = still ? 2 : now; if (now - seen > .5) { t0 = now; next = now + .2; } seen = now;
+  return { scene, pair: cv, past: false, get on() { return !!show; }, begin(ago = 0) { if (still) return; at.fill(-99); queue = []; show = { t: last - ago, at: last, big: 1, plan: PLAN() }; }, skip() { if (show) show.t = last - 43.9, show.plan = show.plan.slice(-1); }, finale() { queue = still ? [] : Array.from({ length: 22 }, (_, i) => last + i * .16); }, tap(cx, cy) { if (!still) launch(last - .55, (cx / W - .5) * 2 * half * asp, clamp((HOR - cy / H) * 2 * half, 3, 17), Math.random() < .5 ? 2 : 0, 3.4); }, draw(p, now) {
+    const T = still ? 2 : now; if (now - seen > .5) { t0 = now; next = now + .2; if (show) show.t += now - seen; } seen = now; // a hidden tab pauses the show too
+    if (show) p = .2; while (show && now - show.t >= show.plan[0][0]) show.plan.shift()[1]();
     cam.fov = 50; half = Math.tan(25 * Math.PI / 180) * -Z; shift(0, HOR - .5); cam.position.set(0, 0, 0); cam.rotation.set(0, 0, 0);
-    if (!still && now > next) { any(now, p < .36 || p > .7); next = now + (this.past ? 2.6 : p < .36 ? .8 : p < .68 ? 2.4 : .62) * (.6 + Math.random() * .8); }
+    if (!still && !show && now > next) { any(now, p < .36 || p > .7); next = now + (this.past ? 2.6 : p < .36 ? .8 : p < .68 ? 2.4 : .62) * (.6 + Math.random() * .8); }
     while (queue.length && now > queue[0]) { any(now); queue.shift(); }
     { let a = K, b = -1; for (let i = 0; i < K; i++) if (now - at[i] < 4.6) { a = Math.min(a, i); b = i; }
       shells.forEach((o, f) => { o.visible = b >= a; o.onBeforeRender = () => shellG.setDrawRange(f ? K * PER + a * PER / 2 : a * PER, (b - a + 1) * PER / (f ? 2 : 1)); }); }
     glow.value.set(0, 0, 0); let sx = 0, sw = .001; for (let i = 0; i < K; i++) { S[i].w = now - at[i]; const f = S[i].w - 1.1, e = f > 0 ? Math.exp(-f * 1.7) * Math.min(1, f * 6) : 0; glow.value.addScaledVector(col[i], e * .3); sx += e * (S[i].x / (half * asp) / 2 + .5); sw += e; } glow.value.clampLength(0, .55); gx.value = mix(gx.value, sx / sw, .08);
     const m = p > .5 ? 1 : 0; if (m !== tu.uM.value) { tu.uM.value = m; said = now; } const on = p < .34 || (p > .7 && !this.past); if (!on) said = now; const start = Math.max(t0, said);
     tu.uT.value = still ? 3 : (now - start) % 8.5; tu.uW.value = Math.min(2 * half * asp * .84, 25); tu.uY.value = asp < 1 ? 9.4 : m ? 6.4 : 7.6; spell.forEach(o => o.visible = on);
-    lu.uA.value = ss(.32, .44, p) * mix(1, .55, ss(.68, .8, p)); lu.uX.value = Math.min(2 * half * asp, 46); lamps.forEach(o => o.visible = lu.uA.value > .01);
+    if (show) { const n = now - show.at, late = now - show.t; tu.uM.value = 0; tu.uT.value = show.big > 2 ? Math.min(n * 1.9 + .1, 2.4) : n + .1; tu.uW.value *= show.big > 2 ? (asp < 1 ? 2.3 : 1.15) : 1; tu.uY.value = show.big > 2 ? (asp < 1 ? 8.6 : 8.2) : asp < 1 ? 9.8 : 8.2; if (show.big > 2 && n < .5) glow.value.addScalar((.5 - n) * .35); spell.forEach(o => o.visible = late < 10 ? n < .96 : true); }
+    lu.uA.value = show ? ss(23, 28, now - show.t) : ss(.32, .44, p) * mix(1, .55, ss(.68, .8, p)); lu.uX.value = Math.min(2 * half * asp, 46); lamps.forEach(o => o.visible = lu.uA.value > .01);
     time.value = T; px.value = R.getPixelRatio() * clamp(H / 800, .85, 1.5); su.uAsp.value = asp;
     const ph = 2.5, low = -(1 - HOR) * 2 * half / 3; pair.scale.setScalar(ph); pair.position.set(0, low + ph * .43, Z / 3);
   } };
@@ -937,8 +950,9 @@ $('moodyes').onclick = cheer; $('moodno').onclick = slip; $('moodno').onpointere
 }
 if ($('yr')) {
 $('yr').textContent = YEAR; $('morning').prepend(newyear.pair); $('boom').onclick = () => newyear.finale();
+const begin = window.beginShow = ago => { if (newyear.on) return; scrollTo({ top: 0, behavior: 'instant' }); document.documentElement.classList.add('show'); newyear.begin(ago); }; $('start').hidden = still; $('skip').onclick = () => newyear.skip();
 let had = null;
-const tick = () => { const w = untilNewYear(new Date()); if (had && !w && !document.activeElement?.closest('form')) { go($('newyear').offsetTop + ($('newyear').offsetHeight - innerHeight) * .9); setTimeout(() => newyear.finale(), still ? 0 : 1200); } had = w; // midnight while she watches
+const tick = () => { const w = untilNewYear(new Date()); const s = (new Date(YEAR, 0, 1) - new Date()) / 1000; if (had && s > 0 && s <= 10 && !still && !document.activeElement?.closest('form')) begin(10 - s); had = w; // the real last ten seconds, if she is here for them
   $('wait').textContent = w ? `I couldn’t wait. ${w} until ${YEAR}.` : `${YEAR} is here, and I get to spend it with you.`; }; tick(); setInterval(tick, 1000);
 }
 
@@ -958,7 +972,7 @@ function frame(ms) {
   sy = still || Math.abs(scrollY - sy) > innerHeight * 3 ? scrollY : mix(sy, scrollY, 1 - Math.exp(-dt * 9));
   const vh = innerHeight; let i = 0; while (i < secs.length - 1 && sy > secs[i].top + secs[i].h - vh * .5) i++;
   const s = secs[i]; here = s.id; if (dawn) { newyear.past = scrollY > s.top + s.h - vh * .55; if (scrollY > dawn) return; } // the letter covers the sky, so let the phone rest
-  song?.play(here === 'letter' || here === 'forever'); const p = clamp((sy - s.top) / Math.max(1, s.h - vh)), next = secs[i + 1];
+  song?.play(here === 'letter' || here === 'forever' || !!window.party); const p = clamp((sy - s.top) / Math.max(1, s.h - vh)), next = secs[i + 1];
   // fade through the hand-over between two sections
   const inn = i ? clamp((sy - s.top + vh * .5) / (vh * .5)) : 1, out = next ? clamp((s.top + s.h - vh * .5 - sy) / (vh * .5)) : 1;
   canvas.style.opacity = ss(0, 1, Math.min(inn, out));

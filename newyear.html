@@ -17,6 +17,39 @@
 html{background:#070a22}
 .after{position:relative;padding:0 max(20px,calc(50vw - 560px));color:#fff4e2;text-align:center}
 .after p{margin-inline:auto}
+/* the midnight show takes the whole screen */
+html.show{overflow:hidden}
+html.show .cap,html.show #menu,html.show #down{opacity:0!important;visibility:hidden!important}
+#line27,#skip,#sfx{position:fixed;z-index:7;opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s;text-shadow:0 0 18px #070a22,0 0 40px #070a22}
+#line27{left:20px;right:20px;top:9svh;text-align:center;font:400 clamp(24px,3vw,38px)/1.25 Gloock,Georgia,serif;pointer-events:none;color:#fff4e2}
+html.show #line27.on,html.show #skip{opacity:1;visibility:visible}
+#skip{right:16px;bottom:16px;min-height:46px;padding:0 14px;color:#fff4e2;text-decoration:underline;text-underline-offset:4px}
+#flash{position:fixed;inset:0;z-index:6;background:#fff3d6;opacity:0;pointer-events:none}
+/* light a sparkler and find the picture */
+#dawn{padding:0}
+#spark{padding-inline:max(20px,calc(50vw - 560px));min-height:112svh;padding-top:46svh;padding-bottom:14svh;background:linear-gradient(#0a0c2800,#0a0b24 40svh)}
+#dark{position:relative;width:min(560px,100%);aspect-ratio:4/5;max-height:66svh;margin:32px auto 0;background:#0a0b24;touch-action:none;cursor:none}
+#dark img,#dark canvas{position:absolute;inset:0;width:100%;height:100%}
+#dark img{object-fit:cover}
+#cover{transition:opacity 1.4s}
+#tip{overflow:visible}
+#seen{min-height:3.2em;margin-top:20px;max-width:36ch}
+.quiet{min-height:44px;padding:0 14px;text-decoration:underline;text-underline-offset:4px}
+/* a present that keeps its own time */
+#gift{padding-top:14svh;padding-bottom:4svh;background:#120f33}
+#box{position:relative;width:min(290px,72vw);margin:70px auto 26px}
+#box svg{display:block;width:100%;overflow:visible}
+#lid{transform-box:fill-box;transform-origin:100% 100%;transition:transform 1.1s cubic-bezier(.3,1.3,.5,1)}
+#box.on #lid{transform:translate(18%,-64%) rotate(24deg)}
+#box:not(.on) svg{animation:rattle 4s ease-in-out infinite}
+@keyframes rattle{0%,88%,100%{transform:none}90%,94%{transform:rotate(-1.6deg)}92%,96%{transform:rotate(1.6deg)}}
+#hours{font:400 clamp(44px,8vw,76px)/1.1 Gloock,Georgia,serif;font-variant-numeric:tabular-nums}
+#inside{width:min(460px,100%);margin:0 auto;padding:16px 16px 26px;background:#fff8ee;color:#3c1730;box-shadow:0 30px 70px #05021890;rotate:-1.4deg}
+#inside img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:20px}
+#inside p+p{margin-top:.7em}
+#inside a.gold{margin-top:18px}
+#inside.pop{animation:pop 1s cubic-bezier(.2,.9,.25,1) both}
+@keyframes pop{from{transform:translateY(-190px) scale(.3);opacity:0}}
 /* a wish, on a paper lantern */
 #wishes{min-height:112svh;display:grid;align-content:center;justify-items:center;text-shadow:0 0 18px #070a22,0 0 40px #070a22}
 #wishes form{display:grid;justify-items:center;margin-top:26px}
@@ -28,7 +61,7 @@ html{background:#070a22}
 .fly{position:absolute;z-index:8;pointer-events:none}
 #sent{min-height:3em;margin-top:14px;max-width:34ch}
 /* the letter, folded once */
-#dawn{padding-top:42svh;padding-bottom:16svh;background:linear-gradient(#0a0c2800,#120f33 42svh,#2c1d56 60%,#5b2f6d)}
+#letter27{padding-top:15svh;padding-bottom:12svh;background:linear-gradient(#0a0b24,#120f33)}
 #sheet27{width:min(640px,100%);margin:34px auto 0;text-align:left;color:#3c1730;background:#fff8ee;box-shadow:0 30px 70px #0a052090}
 #unfold{position:relative;display:grid;gap:4px;width:100%;padding:34px 24px 40px;text-align:center;font:400 clamp(25px,3.4vw,32px)/1.2 Gloock,Georgia,serif;background:linear-gradient(#fff8ee 70%,#f3e2d0)}
 #unfold small{font:400 19px/1.4 "Alegreya Sans",sans-serif}
@@ -40,7 +73,7 @@ html{background:#070a22}
 #folded p:first-child{padding-top:26px}
 #folded .sc{font:400 46px/1.1 "Pinyon Script",cursive;color:#b3123f;padding-bottom:26px}
 /* twelve promises on a tear-off calendar */
-#year{padding-top:12svh;padding-bottom:14svh;background:linear-gradient(#5b2f6d,#b04f72 38%,#f08a6c 78%,#ffb37a)}
+#year{padding-top:24svh;padding-bottom:14svh;background:linear-gradient(#120f33,#3a2160 16%,#5b2f6d 30%,#b04f72 55%,#f08a6c 84%,#ffb37a)}
 #months{display:grid;grid-template-columns:repeat(4,1fr);gap:26px 20px;margin-top:44px;text-align:left}
 .leaf{position:relative;perspective:900px;min-height:268px;display:grid;color:#3c1730}
 .leaf>*{grid-area:1/1}
@@ -66,7 +99,7 @@ html{background:#070a22}
 #morning a.home{display:inline-block;margin-top:14px;padding:12px;color:inherit;text-underline-offset:4px}
 @media(max-width:900px){#months{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:640px){#months{grid-template-columns:1fr 1fr;gap:18px 12px}.vow{padding:32px 13px 6px;font-size:18px;line-height:1.32}.tear{padding:0 9px 10px}.tear strong{margin:0 -9px 10px}.tear i{font-size:13px}}
-@media(prefers-reduced-motion:reduce){.tear,#folded{transition:none!important}#stamp.hit{animation:none}}
+@media(prefers-reduced-motion:reduce){#box svg,#inside.pop{animation:none!important}#lid{transition:none}.tear,#folded{transition:none!important}#stamp.hit{animation:none}}
 </style>
 </head>
 <body>
@@ -74,7 +107,7 @@ html{background:#070a22}
 
 <main>
 <section id="newyear" style="height:480vh"><div class="pin">
-  <div class="cap top glow" data-r="-1,.32"><h2>Happy New Year, my Noor</h2><p id="wait"></p></div>
+  <div class="cap top glow" data-r="-1,.32"><h2>Happy New Year, my Noor</h2><p id="wait"></p><button id="start" class="gold">Count it down with me</button></div>
   <div class="cap top glow" data-r=".38,.64"><h2>Every sad day, let go</h2><p>One lantern for each of them. Watch how small they get.</p></div>
   <div class="cap top glow" data-r=".7,2"><h2><span id="yr"></span> is ours</h2><p>More hot cakes, more sea, more of your laugh, and the same hand to hold.</p><button id="boom" class="gold">Light up the whole sky</button></div>
 </div></section>
@@ -86,7 +119,15 @@ html{background:#070a22}
   <p id="sent" aria-live="polite"></p>
 </section>
 
-<section id="dawn" class="after">
+<section id="dawn" class="after"><div id="spark">
+  <h2>Light a sparkler</h2>
+  <p>It’s dark in here, and there’s something I want you to find. Move your finger slowly.</p>
+  <div id="dark"><img alt="Noor e Naima Sadika written in the sand by the sea" data-p="sand"><canvas id="cover"></canvas><canvas id="tip" aria-hidden="true"></canvas></div>
+  <p id="seen" aria-live="polite"></p>
+  <button class="quiet" id="lights">Turn the lights on</button>
+</div></section>
+
+<section id="letter27" class="after">
   <h2>I wrote this before midnight</h2>
   <div id="sheet27">
     <button id="unfold" aria-expanded="false" aria-controls="folded"><svg viewBox="0 0 20 20" width="44" height="44" aria-hidden="true"><path d="M10 18C-3 9 4 0 10 6 16 0 23 9 10 18z" fill="#b3123f"/></svg>For Sadika<small>Unfold it</small></button>
@@ -103,6 +144,14 @@ html{background:#070a22}
   </div>
 </section>
 
+<section id="gift" class="after">
+  <h2 id="gifth">This one isn’t ready yet</h2>
+  <p id="giftp">I packed it for midnight. It opens by itself when the year does, so come back and open it with me.</p>
+  <div id="box"><svg viewBox="0 0 240 200" aria-hidden="true"><ellipse cx="120" cy="196" rx="118" ry="9" fill="#05021870"/><path d="M22 74h196v112q0 8-8 8H30q-8 0-8-8z" fill="#fff8ee"/><path d="M22 74h196v16H22z" fill="#e6d3c4"/><path d="M104 74h32v120h-32z" fill="#c4164a"/><g id="lid"><rect x="12" y="44" width="216" height="36" rx="5" fill="#fffdf8"/><path d="M12 72h216v3q0 5-5 5H17q-5 0-5-5z" fill="#ead9ca"/><path d="M104 44h32v36h-32z" fill="#d81e4a"/><path d="M120 44C84 40 52 26 62 8c9-16 46 2 58 36z" fill="#d81e4a"/><path d="M120 44c36-4 68-18 58-36-9-16-46 2-58 36z" fill="#d81e4a"/><path d="M116 40C98 34 76 24 80 16c5-8 26 4 36 24zM124 40c18-6 40-16 36-24-5-8-26 4-36 24z" fill="#8f0f34"/><rect x="108" y="33" width="24" height="17" rx="7" fill="#ee3b66"/></g></svg></div>
+  <p id="hours" role="timer" aria-live="off"></p>
+  <div id="inside" hidden><img alt="The two of us, heads together, smiling" data-p="us"><p>It’s 2027.</p><p>I wanted you to be the first person I said it to. I’d like that to be true every year from here.</p><p>Happy New Year, my love. Now call me. I’m awake.</p><a class="gold" href="https://wa.me/?text=Happy%20New%20Year%2C%20my%20love%20%F0%9F%A4%8D" target="_blank" rel="noopener">Say it back</a></div>
+</section>
+
 <section id="year" class="after">
   <h2>Twelve months, twelve promises</h2>
   <p>Tear off a month to see what I owe you. Tick it when I’ve kept it, and come back to check on me.</p>
@@ -114,10 +163,13 @@ html{background:#070a22}
   <h2>And then the sun comes up, and it’s still us</h2>
   <p>Those were my promises. I only need one back: stay.</p>
   <div id="seal"><button class="gold" id="stay">I’m staying</button></div>
-  <a class="home" href="index.html">Go back to the rose</a>
+  <a class="home" href="index.html">Go back to the rose</a> <button class="quiet home" id="again27">Play midnight again</button>
 </section>
 </main>
+<p id="line27" aria-live="polite"></p><button id="skip">Skip</button><div id="flash" aria-hidden="true"></div>
 
+<script src="photos.js"></script>
+<script src="lovesong.js"></script>
 <script src="extra.js"></script>
 <script>
 {
@@ -140,6 +192,41 @@ const TINT = ['#3f6fa8', '#c4406c', '#b8602a', '#c4164a', '#b04a1e', '#2f7f86', 
 const $ = id => document.getElementById(id), KEY = 'noor-2027', calm = matchMedia('(prefers-reduced-motion:reduce)').matches, HEART = 'M10 18C-3 9 4 0 10 6 16 0 23 9 10 18z';
 let me = { open: [], kept: [], stay: '' }; try { const v = JSON.parse(localStorage.getItem(KEY)); if (v) me = { open: [].concat(v.open ?? []), kept: [].concat(v.kept ?? []), stay: String(v.stay ?? '') }; } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} }, put = (list, i, on) => { me[list] = me[list].filter(x => x !== i); if (on) me[list].push(i); save(); };
+
+/* the show: its sounds, its words, and what happens after */
+let A, hum; const muted = () => { try { return localStorage.getItem('noor-mute') === '1'; } catch { return false; } };
+const wake = () => { A ??= new (window.AudioContext || window.webkitAudioContext)(); A.resume(); if (!hum) { hum = A.createBuffer(1, A.sampleRate * 2, A.sampleRate); const d = hum.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } };
+const puff = (t, v, len, f0, f1, type, x = 0) => { const n = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(), p = A.createStereoPanner(); n.buffer = hum; f.type = type; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + len); p.pan.value = Math.max(-1, Math.min(1, x)) * .7; n.connect(f).connect(g).connect(p).connect(A.destination); n.start(t, Math.random()); n.stop(t + len + .02); };
+const tone = (t, v, len, f0, f1) => { const o = A.createOscillator(), g = A.createGain(); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g).connect(A.destination); o.start(t); o.stop(t + len + .02); };
+const heard = () => A?.state === 'running' && !muted() && document.hidden === false; let lastBang = 0;
+window.bang = (type, r, x) => { if (!heard()) return; const t = A.currentTime + 1.12, v = Math.min(1, r / 6); if (t - lastBang < .07) return; lastBang = t; tone(t, .28 * v, .5, 95, 34); puff(t, .3 * v, .75, 900, 90, 'lowpass', x); if (type === 1 || type === 3) for (let i = 0; i < 9; i++) puff(t + .5 + Math.random() * 1.2, .035, .03, 5200, 3000, 'highpass', x); };
+const LINES = { 10: 'Happy New Year, Sadika', 14: '', 18.6: 'Every one of these is for you', 24.6: '', 26: 'For every day we had, and all the ones coming', 31: '', 32: 'Don’t blink', 35: '', 38.6: 'You’re my favourite part of every year', 43: '' }; let timers = [];
+const line = t => { $('line27').classList.toggle('on', !!t); if (t) $('line27').textContent = t; };
+window.beat = n => { if (n === 10) line(''); if (heard()) { const t = A.currentTime; tone(t, .5, .22, 78, 42); tone(t + .2, .32, .22, 70, 40); if (n <= 3) tone(t, .07, .5, 660, 650); } };
+window.midnight = () => { window.party = true; $('flash').animate([{ opacity: .85 }, { opacity: 0 }], { duration: 900, easing: 'ease-out' }); timers = Object.entries(LINES).map(([s, t]) => setTimeout(line, (s - 10) * 1000, t)); };
+window.showOver = () => { timers.forEach(clearTimeout); line(''); document.documentElement.classList.remove('show'); $('start').textContent = 'Once more, from ten'; };
+$('start').onclick = () => { wake(); window.beginShow(0); }; $('boom').addEventListener('click', wake); $('again27').onclick = () => { wake(); window.beginShow(0); }; if (calm) $('again27').hidden = true;
+
+/* the sparkler */
+document.querySelectorAll('.after img[data-p]').forEach(i => { i.src = window.PHOTOS?.[i.dataset.p] ?? ''; });
+$('dark').firstElementChild.onload = e => { $('dark').style.aspectRatio = e.target.naturalWidth / e.target.naturalHeight; $('dark').style.width = `min(100%, 460px, ${66 * e.target.naturalWidth / e.target.naturalHeight}svh)`; }; // the whole name, never cropped
+{ const box = $('dark'), cv = $('cover'), tp = $('tip'), c = cv.getContext('2d', { willReadFrequently: true }), t = tp.getContext('2d'); let w = 0, h = 0, on = false, near = false, x = 0, y = 0, lx = 0, ly = 0, bits = [], done = false, touched = false, n = 0;
+  const fit = () => { if (done || (w && Math.abs(box.clientWidth - w) < 2)) return; w = box.clientWidth; h = box.clientHeight; cv.width = w; cv.height = h; tp.width = w; tp.height = h; c.fillStyle = '#0a0b24'; c.fillRect(0, 0, w, h); x = lx = w * .5; y = ly = h * .3; };
+  const rub = () => { c.globalCompositeOperation = 'destination-out'; const d = Math.hypot(x - lx, y - ly), k = Math.max(1, Math.ceil(d / 12)), r = Math.min(w, h) * .2; for (let i = 1; i <= k; i++) { const a = lx + (x - lx) * i / k, b = ly + (y - ly) * i / k, g = c.createRadialGradient(a, b, 0, a, b, r); g.addColorStop(0, '#000000a0'); g.addColorStop(.5, '#00000050'); g.addColorStop(1, '#0000'); c.fillStyle = g; c.fillRect(a - r, b - r, r * 2, r * 2); } };
+  const finish = () => { if (done) return; done = true; cv.style.opacity = 0; box.style.cursor = box.style.touchAction = 'auto'; $('seen').textContent = 'Your name, where the sea could read it. I’d write it again on every beach there is.'; $('lights').hidden = true; };
+  const move = e => { const b = box.getBoundingClientRect(); x = e.clientX - b.left; y = e.clientY - b.top; if (!touched) { lx = x; ly = y; touched = true; } };
+  box.onpointerdown = e => { box.setPointerCapture(e.pointerId); lx = -1; move(e); lx = x; ly = y; on = true; }; box.onpointermove = move; box.onpointerup = box.onpointercancel = () => { on = false; }; $('lights').onclick = finish;
+  const step = ms => { if (!near || (done && !bits.length)) { t.clearRect(0, 0, w, h); return; } requestAnimationFrame(step); if (!touched) { x = w * (.5 + .16 * Math.sin(ms / 900)); y = h * (.3 + .05 * Math.sin(ms / 530)); }
+    if (!done) { if (touched) rub(); lx = x; ly = y; if (touched && ++n % 20 === 0) { const d = c.getImageData(0, 0, w, h).data; let k = 0, m = 0; for (let i = 3; i < d.length; i += 4 * 211) { m++; if (d[i] < 90) k++; } if (k / m > .62) finish(); } for (let i = 0; i < 6; i++) { const a = Math.random() * 6.283, v = 1.5 + Math.random() * 4.5; bits.push([x, y, Math.cos(a) * v, Math.sin(a) * v, 1]); } }
+    t.clearRect(0, 0, w, h); t.globalCompositeOperation = 'lighter'; if (!done) { const g = t.createRadialGradient(x, y, 0, x, y, 60); g.addColorStop(0, '#fff6d8'); g.addColorStop(.12, '#ffd98acc'); g.addColorStop(1, '#ff9a3a00'); t.fillStyle = g; t.fillRect(x - 60, y - 60, 120, 120); }
+    t.lineWidth = 1.6; bits = bits.filter(b => (b[4] -= .045) > 0); for (const b of bits) { const [a, d] = b; b[0] += b[2]; b[1] += b[3]; b[3] += .09; t.strokeStyle = `rgba(255,${190 + b[4] * 60 | 0},${90 + b[4] * 120 | 0},${b[4]})`; t.beginPath(); t.moveTo(a - b[2], d - b[3]); t.lineTo(b[0], b[1]); t.stroke(); } };
+  if (calm) finish(); else new IntersectionObserver(([e]) => { const was = near; near = e.isIntersecting; if (near) { fit(); if (!was) requestAnimationFrame(step); } }).observe(box); }
+
+/* the present: opens at midnight on the first of January, or in a peek */
+{ const T = +new Date(2027, 0, 1), two = n => String(n).padStart(2, '0'); let open = false;
+  const go = pop => { open = true; $('box').classList.add('on'); $('hours').hidden = true; $('gifth').textContent = 'It’s midnight. Open it.'; $('giftp').textContent = ''; const show = () => { $('inside').hidden = false; if (pop) $('inside').classList.add('pop'); }; pop ? setTimeout(show, 700) : show(); };
+  const tick = () => { if (open) return; const s = Math.ceil((T - Date.now()) / 1000); if (s <= 0) return go(true); const d = Math.floor(s / 86400); $('hours').textContent = `${d ? d + (d === 1 ? ' day ' : ' days ') : ''}${two(Math.floor(s / 3600) % 24)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`; }; tick(); setInterval(tick, 1000);
+  if (peek && !open) { const b = document.createElement('button'); b.className = 'quiet'; b.id = 'early'; b.textContent = 'Open early (only you see this)'; b.onclick = () => { b.remove(); go(true); }; $('hours').after(b); } }
 
 /* the wish */
 $('wishform').onsubmit = e => {
