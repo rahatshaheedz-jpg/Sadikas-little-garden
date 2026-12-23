@@ -1,8 +1,10 @@
 // the heart menu, added to every page from one list
+const NAMES = { 'index.html': 'For Noor', 'sad.html': 'Is my baby sad?', 'newyear.html': 'Happy New Year', 'moon.html': 'Our moon', 'bloom.html': 'Queen of the night', 'jar.html': 'The love jar', 'eyes.html': 'Your eyes', 'home.html': 'Our home, one day' };
 {
-  const here = location.pathname.split('/').pop() || 'index.html', m = document.createElement('details'); m.id = 'menu';
-  m.innerHTML = '<summary aria-label="Other pages for you"><svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><path d="M10 18C-3 9 4 0 10 6 16 0 23 9 10 18z" fill="currentColor"/></svg></summary><nav>' +
-    [['index.html', 'For Noor'], ['sad.html', 'Is my baby sad?'], ['newyear.html', 'Happy New Year'], ['moon.html', 'Our moon'], ['bloom.html', 'Queen of the night'], ['jar.html', 'The love jar'], ['eyes.html', 'Your eyes'], ['home.html', 'Our home, one day']].map(([u, t]) => `<a href="${u}"${u === here ? ' aria-current="page"' : ''}>${t}</a>`).join('') + '</nav>';
+  const file = location.pathname.split('/').pop() || 'index.html', here = file === 'locked.html' ? new URLSearchParams(location.search).get('p') : file, m = document.createElement('details'); m.id = 'menu';
+  m.innerHTML = '<summary aria-label="Other pages for you"><svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><path d="M10 18C-3 9 4 0 10 6 16 0 23 9 10 18z" fill="currentColor"/></svg></summary><nav></nav>';
+  const list = () => { m.lastElementChild.innerHTML = Object.entries(NAMES).map(([u, t]) => `<a href="${u}"${u === here ? ' aria-current="page"' : ''}${locked(u) ? ` class="shut"><span>${t}</span><small><svg viewBox="0 0 16 16" width="14" height="14" role="img" aria-label="Locked until"><path d="M4 7V5a4 4 0 0 1 8 0v2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="2.5" y="7" width="11" height="8" rx="2" fill="currentColor"/></svg>${new Date(opensAt(u)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</small>` : `>${t}`}</a>`).join(''); };
+  list(); m.addEventListener('toggle', list); // fresh each time, so a page that opened meanwhile loses its lock
   document.body.append(m);
   addEventListener('click', e => { if (!m.contains(e.target)) m.open = false; });
   addEventListener('keydown', e => { if (e.key === 'Escape') m.open = false; });
