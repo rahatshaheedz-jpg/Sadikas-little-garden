@@ -763,14 +763,7 @@ seed = small ? 732072091 : 1402209605; const newyear = $('newyear') && (() => {
     `uniform float uFlip;varying float b,k;void main(){vec2 p=(gl_PointCoord-.5)*2.;if(uFlip>.5)p.y=-p.y;float w=.4-.13*smoothstep(-.1,.62,p.y)-.1*smoothstep(-.42,-.62,p.y);float s=smoothstep(.03,-.03,abs(p.x)-w)*smoothstep(.62,.57,abs(p.y));float lit=exp(-length(p-vec2(0.,.42))*1.7);vec3 c=mix(vec3(.86,.26,.1),vec3(1.,.83,.45),lit);c*=.86+.14*smoothstep(.0,.05,abs(abs(p.x)-w*.45));float halo=exp(-dot(p,p)*3.6)*.3*(1.-smoothstep(.8,1.,length(p)));gl_FragColor=vec4(mix(vec3(1.,.5,.2),c,s),(s*.95+halo*(1.-s))*b);}`);
   lamps[0].renderOrder = 2; lamps[0].material.blending = THREE.NormalBlending;
   // the two of us on the jetty, seen from behind
-  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 560; const x = cv.getContext('2d');
-  const us = (fill, dy, legs) => { x.fillStyle = fill; x.save(); x.translate(0, dy); const E = (a, b, c, d, r = 0) => { x.beginPath(); x.ellipse(a, b, c, d, r, 0, TAU); x.fill(); };
-    x.beginPath(); x.moveTo(372, 432); x.bezierCurveTo(352, 330, 352, 258, 420, 236); x.quadraticCurveTo(446, 228, 448, 206); x.lineTo(484, 206); x.quadraticCurveTo(486, 228, 514, 238); x.bezierCurveTo(572, 262, 566, 350, 556, 432); x.fill(); // him
-    E(466, 160, 42, 52); for (const [a, b, r] of [[438, 128, 22], [458, 112, 24], [484, 114, 23], [502, 134, 19], [430, 150, 14], [505, 154, 12]]) E(a, b, r, r * .9); E(424, 170, 8, 13); 
-    x.beginPath(); x.moveTo(520, 432); x.bezierCurveTo(512, 350, 528, 292, 568, 280); x.bezierCurveTo(640, 270, 656, 340, 662, 432); x.fill(); // her, leaning in
-    x.beginPath(); x.moveTo(518, 214); x.bezierCurveTo(522, 156, 598, 150, 612, 208); x.bezierCurveTo(624, 262, 640, 320, 618, 378); x.quadraticCurveTo(588, 398, 560, 376); x.bezierCurveTo(546, 320, 512, 268, 518, 214); x.fill();
-    x.fillRect(0, 428, 1024, 26); for (const a of [70, 330, 694, 954]) x.fillRect(a, 440, 20, 120); x.restore(); };
-  us('#e7a07a', -3); us('#0a0818', 0); x.globalCompositeOperation = 'destination-in'; const fd = x.createLinearGradient(0, 0, 1024, 0); fd.addColorStop(0, '#0000'); fd.addColorStop(.2, '#000'); fd.addColorStop(.8, '#000'); fd.addColorStop(1, '#0000'); x.fillStyle = fd; x.fillRect(0, 0, 1024, 560);
+  const cv = couple('#e7a07a');
   const ct = new THREE.CanvasTexture(cv); ct.colorSpace = THREE.SRGBColorSpace; const pair = new THREE.Mesh(new THREE.PlaneGeometry(1024 / 560, 1), new THREE.MeshBasicMaterial({ map: ct, transparent: true, depthTest: false })); pair.renderOrder = 5; scene.add(pair);
 
   let k = 0, next = 0, seen = -9, t0 = 0, said = 0, half = 14, queue = [], show = null;
