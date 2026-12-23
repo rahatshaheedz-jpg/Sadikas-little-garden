@@ -13,7 +13,7 @@
 <style>
 *{box-sizing:border-box;margin:0;min-width:0}
 :root{--ink:#ffe9ef}
-html{background:#16061a}
+html{background:#40587a}
 body{color:var(--ink);font:400 clamp(18px,1.35vw,21px)/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;transition:color .7s}
 h1,h2{font-weight:400;line-height:1.05;text-wrap:balance}
 h1{font-family:"Pinyon Script",cursive;font-size:clamp(58px,7.6vw,118px);line-height:.95}
@@ -36,6 +36,32 @@ section{position:relative}
 .cap.first{opacity:1;bottom:auto;top:50%;translate:0 -50%}
 .cap.top{bottom:auto;top:clamp(36px,7%,90px);left:0;right:0;margin:auto;text-align:center}
 .cap.top p{margin-inline:auto;max-width:60ch}
+.cap.show{opacity:1}
+.cap.glow,.cap.wide{max-width:min(960px,86vw)}
+.cap.glow{text-shadow:0 0 18px #070a22,0 0 40px #070a22}
+.gold{min-height:50px;padding:0 28px;margin-top:22px;border-radius:25px;background:#dcb65f;color:#33210f;font-weight:500}
+.gold:hover{background:#ebc97a}
+.cap.low{left:0;right:0;bottom:clamp(18px,4.5%,44px);margin:auto;max-width:min(860px,94vw);text-align:center}
+#feelings{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+#feelings button{min-height:46px;padding:0 20px;border-radius:23px;background:#fff;color:#7a0a30;box-shadow:0 4px 14px #a12b4a26;transition:transform .2s,background .2s}
+#feelings button:hover{background:#ffeef2}
+#feelings button:active{transform:scale(.95)}
+#hold{--c:0;position:relative;width:112px;height:112px;border-radius:50%;color:#ff9dbd;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:radial-gradient(#ff7fa855,#ff7fa800 68%)}
+#hold::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(#ffd9e6 calc(var(--c)*360deg),#ffffff33 0);-webkit-mask:radial-gradient(closest-side,#0000 calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(closest-side,#0000 calc(100% - 5px),#000 calc(100% - 4px))}
+#hold svg{display:inline-block;vertical-align:middle;scale:calc(1 + var(--c)*.5);pointer-events:none}
+#holdcap #hold{transition:opacity .5s,visibility .5s}
+#holdcap.done #hold{opacity:0;visibility:hidden}
+#orbs{position:absolute;inset:0 0 auto;height:100lvh;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s;pointer-events:none}
+#orbs.on{opacity:1;visibility:visible}
+#orbs button{position:absolute;left:0;top:0;width:clamp(50px,5.4vw,70px);aspect-ratio:1;border-radius:50%;pointer-events:auto;background:radial-gradient(circle,#fff 0 9%,#ffd9ec 14%,#ff8fc4aa 32%,#a06bff44 55%,#0000 70%) center/cover;will-change:transform}
+#orbs .pic{border:2px solid #ffe3ee;box-shadow:0 0 18px #ff8fc4cc;background-size:cover}
+#orbs [aria-pressed=true]{outline:3px solid #ffe08a;outline-offset:3px}
+#memory{position:absolute;right:clamp(20px,6vw,100px);top:56%;width:min(300px,78vw);padding:14px;border-radius:14px;background:#fffaf6;color:#4b1226;box-shadow:0 18px 60px #0a0420b0;opacity:0;visibility:hidden;transform:translateY(-46%) scale(.94);transition:opacity .3s,transform .4s cubic-bezier(.2,.8,.2,1),visibility .3s}
+#memory.on{opacity:1;visibility:visible;transform:translateY(-50%)}
+#memory img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;margin-bottom:12px}
+#memory p{padding:4px 6px 6px}
+#mood{display:flex;justify-content:center;gap:14px;align-items:flex-end}
+#moodno{min-height:50px;padding:0 24px;border-radius:25px;border:1.5px solid #f6ecff99;transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
 .cap.dusk{color:#5c1228}
 .shade::before{content:"";position:absolute;inset:-90px -160px -120px -160px;z-index:-1;background:radial-gradient(closest-side,#16061af2 35%,#16061a00)}
 
@@ -83,6 +109,10 @@ section{position:relative}
 #again:hover{background:#ebc97a}
 
 @media(max-width:760px){
+  #feelings{gap:8px}#feelings button{padding:0 15px}
+  #memory{right:0;left:0;margin:auto;top:auto;bottom:3%;transform:translateY(16px);display:flex;align-items:center;gap:10px;width:min(360px,92vw);padding:10px}
+  #memory.on{transform:none}
+  #memory img{width:112px;aspect-ratio:1;margin:0;flex:none}
   .cap.first{top:9%;translate:none;left:0;right:0;margin:auto;text-align:center}
   .cap.first p{margin-inline:auto}
   .world{top:7%;translate:none;left:22px;right:22px;max-width:none;text-align:center}
@@ -93,11 +123,40 @@ section{position:relative}
 }
 @media(prefers-reduced-motion:reduce){*,#wipe.go{transition-duration:.01s!important;transition-delay:0s!important}}
 </style>
+<link rel="stylesheet" href="extra.css">
 </head>
 <body>
 <div id="stage" aria-hidden="true"><div id="base"></div><div id="wipe"></div><div id="ghost"></div><canvas id="gl"></canvas></div>
 
 <main>
+<section id="sad" style="height:420vh"><div class="pin">
+  <div class="cap top show" data-r="-1,.22"><h2>Is my baby sad?</h2><p>Come and sit with me for a minute.</p></div>
+  <div class="cap top" data-r=".27,.52"><h2>Then I’ll hold the umbrella</h2><p>You don’t have to explain anything. I’m staying right here.</p></div>
+  <div class="cap top" data-r=".62,2"><h2>Come here, you</h2><p id="soft" aria-live="polite">I kept my arms open, just in case.</p><button id="hug" class="gold">Take a hug</button></div>
+</div></section>
+
+<section id="open" style="height:560vh"><div class="pin">
+  <div class="cap top wide" data-r="-1,.2"><h2>Open when you are sad</h2><p>I kept something in here for a day like this.</p></div>
+  <div class="cap top wide" data-r=".62,2"><h2>How does your heart feel?</h2><p id="felt" aria-live="polite">Tap what’s true. I’ll put it in your bouquet.</p></div>
+  <div class="cap low" data-r=".64,2"><div id="feelings"></div></div>
+</div></section>
+
+<section id="stars" style="height:700vh"><div class="pin">
+  <div class="cap top glow" data-r="-1,.2"><h2>I moved the stars for you</h2><p id="moved" aria-live="polite">Hold your finger down and watch them come together.</p></div>
+  <div class="cap low" id="holdcap" data-r="-1,.2"><button id="hold" aria-label="Hold to gather the stars"><svg viewBox="0 0 20 20" width="38" height="38" aria-hidden="true"><path d="M10 18C-3 9 4 0 10 6 16 0 23 9 10 18z" fill="currentColor"/></svg></button></div>
+  <div class="cap top glow" data-r=".25,.42"><h1>Noor e Naima Sadika</h1><p>Even the sky knows who it belongs to.</p></div>
+  <div class="cap top glow" data-r=".5,.8"><h2>Every bright one is a reason</h2><p>Tap a star. I have a lot of reasons.</p></div>
+  <div id="orbs"></div>
+  <div id="memory" aria-live="polite"><img alt=""><p></p></div>
+  <div class="cap top glow" data-r=".87,2"><h2 id="better">Feeling a little better?</h2><p id="smile" aria-live="polite">Be honest. I can wait here all night.</p><div id="mood"><button class="gold" id="moodyes">Yes, a little</button><button id="moodno">Not yet</button></div></div>
+</div></section>
+
+<section id="newyear" style="height:480vh"><div class="pin">
+  <div class="cap top glow" data-r="-1,.32"><h2>Happy New Year, my Noor</h2><p id="wait"></p></div>
+  <div class="cap top glow" data-r=".38,.64"><h2>Every sad day, let go</h2><p>One lantern for each of them. Watch how small they get.</p></div>
+  <div class="cap top glow" data-r=".7,2"><h2><span id="yr"></span> is ours</h2><p>More hot cakes, more sea, more of your laugh, and the same hand to hold.</p><button id="boom" class="gold">Light up the whole sky</button></div>
+</div></section>
+
 <section id="rose" style="height:560vh"><div class="pin">
   <div class="cap first" data-r="-1,.12"><h1>Noor e Naima Sadika</h1><p>I made you a rose. Scroll slowly and it will open for you.</p></div>
   <div class="cap shade" data-r=".24,.42"><h2>It has no petals, only words</h2></div>
@@ -172,7 +231,7 @@ section{position:relative}
   <div class="cap top" id="ask" data-r=".62,2"><h2>Noor, will you be with me forever?</h2></div>
   <div class="cap" id="answer" data-r=".7,2">
     <div id="yes"><button>Yes, forever</button><button>Yes, obviously</button></div>
-    <div id="vow" hidden><p>I promise to keep choosing you on the ordinary days, to say sorry first, and to always give you the last hot cake.</p><button id="again">Bloom again from the start</button></div>
+    <div id="vow" hidden><p>I promise to keep choosing you on the ordinary days, to say sorry first, and to always give you the last hot cake.</p><p>There’s more waiting for you behind the little heart in the corner.</p><button id="again">Bloom again from the start</button></div>
   </div>
 </div></section>
 </main>
@@ -212,6 +271,12 @@ const WORLDS = [
   { bg: '#ffe3da', ink: '#7a0f33', petal: ['#e01440', '#ff7fa8', '#ff9d5c'] },
   { bg: '#f8f5f2', ink: '#4a3226' },
   { bg: '#fff0f2', ink: '#5a2233' },
+  { bg: '#40587a', ink: '#f3f8ff' },
+  { bg: '#ffd29b', ink: '#5a2410' },
+  { bg: '#070a22', ink: '#fff4e2' },
+  { bg: '#f3e4d3', ink: '#6b1631' },
+  { bg: '#ffdbe3', ink: '#6b0f33' },
+  { bg: '#140c33', ink: '#f8eeff' },
 ];
 let world = -1;
 
@@ -486,7 +551,7 @@ const bouquets = (() => {
   };
   const back = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2;
   let yaw = 0;
-  return { scene, draw(p, now, dt) {
+  return { scene, build, dome, draw(p, now, dt) {
     const tall = asp < 1; cam.fov = 35; cam.position.set(0, .7, tall ? Math.min(12.5, 5.1 / asp) : 7.2); shift(tall ? 0 : .17, tall ? .1 : -.01); cam.lookAt(0, -.38, 0);
     yaw = mix(yaw, mouse.x * .4, .06);
     B.forEach((b, i) => {
@@ -808,10 +873,259 @@ const garden = (() => {
   } };
 })();
 
+/* ---------- scene: is my baby sad ---------- */
+const sad = (() => {
+  const scene = new THREE.Scene(), g = new THREE.Group(); scene.add(g);
+  const hemi = new THREE.HemisphereLight('#dfeaff', '#6d7fa0', 1.5), sun = new THREE.DirectionalLight('#fff', 1.6); sun.position.set(-2.5, 5, 4); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.normalBias = .03; sun.shadow.radius = 6; Object.assign(sun.shadow.camera, { left: -3, right: 3, top: 4, bottom: -2, near: 1, far: 12 });
+  const rim = new THREE.DirectionalLight('#cfe0ff', 1.4); rim.position.set(3, 3, -4); scene.add(hemi, sun, rim); scene.environment = ring.scene.environment; scene.environmentIntensity = .35;
+  const mat = (color, roughness, o = {}) => new THREE.MeshStandardMaterial({ color, roughness, ...o });
+  const add = (p, geo, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+  const furM = new THREE.MeshStandardMaterial({ vertexColors: true, side: 2, roughness: .95 }), ORB = new THREE.SphereGeometry(1, 32, 24);
+  // plush: every tuft is one triangle that keeps the normal of the skin under it
+  const plush = (p, x, y, z, rx, ry, rz, den = 1, a = '#b9763f', b = '#f0bd84', len = .075) => {
+    const n = Math.round((small ? 5200 : 9000) * (rx * ry + ry * rz + rx * rz) * den) + 200, P = [], N = [], K = [], ca = C(a), cb = C(b), c = C('#fff');
+    for (let i = 0; i < n; i++) {
+      const v = 1 - 2 * (i + .5) / n, f = i * 2.39996, s = Math.sqrt(1 - v * v), d = V(s * Math.cos(f), v, s * Math.sin(f)), q = V(d.x * rx, d.y * ry, d.z * rz), nn = V(d.x / rx, d.y / ry, d.z / rz).normalize();
+      const t = V(rnd() - .5, rnd() - .5, rnd() - .5).cross(nn).normalize().multiplyScalar(.011 + rnd() * .008), tip = q.clone().addScaledVector(nn, len * (.6 + rnd() * .6)).add(V(rnd() - .5, rnd() - .9, rnd() - .5).multiplyScalar(len * .75));
+      P.push(q.x - t.x, q.y - t.y, q.z - t.z, q.x + t.x, q.y + t.y, q.z + t.z, tip.x, tip.y, tip.z);
+      for (let k = 0; k < 3; k++) { N.push(nn.x, nn.y, nn.z); c.copy(ca).lerp(cb, (k === 2 ? .8 : .3) + rnd() * .2); K.push(c.r, c.g, c.b); }
+    }
+    const geo = new THREE.BufferGeometry(); for (const [k, v] of [['position', P], ['normal', N], ['color', K]]) geo.setAttribute(k, new THREE.Float32BufferAttribute(v, 3));
+    const o = new THREE.Group(); o.position.set(x, y, z); p.add(o); add(o, ORB, mat(ca.clone().lerp(cb, .3), 1)).scale.set(rx, ry, rz); const h = add(o, geo, furM); h.castShadow = false; return o;
+  };
+  const pale = ['#e9c79c', '#fff0d8'], bear = new THREE.Group(); g.add(bear);
+  plush(bear, 0, .64, 0, .54, .62, .48); plush(bear, 0, .6, .2, .37, .43, .33, 1, ...pale);
+  for (const s of [-1, 1]) { const l = plush(bear, s * .36, .2, .52, .22, .21, .42); l.rotation.y = s * .28; plush(l, 0, .02, .33, .16, .165, .1, 1.4, ...pale, .04); }
+  const head = new THREE.Group(); head.position.set(0, 1.2, .06); bear.add(head); plush(head, 0, .4, 0, .57, .5, .5);
+  plush(head, 0, .27, .41, .235, .18, .17, 1.4, ...pale, .045);
+  const ears = [-1, 1].map(s => { const e = new THREE.Group(); e.position.set(s * .4, .72, -.02); head.add(e); plush(e, s * .05, .1, 0, .19, .2, .11, 1.3); plush(e, s * .05, .09, .07, .12, .13, .06, 1.6, '#d98d86', '#ffd0c4', .04); return e; });
+  const dark = new THREE.MeshPhysicalMaterial({ color: '#1c0f0b', roughness: .12, clearcoat: 1 }), wht = new THREE.MeshBasicMaterial({ color: '#fff' });
+  const eyes = [-1, 1].map(s => { const e = new THREE.Group(); e.position.set(s * .215, .47, .465); head.add(e); add(e, ORB, dark).scale.set(.066, .078, .045); add(e, ORB, wht, -.02, .03, .042).scale.setScalar(.018); add(e, ORB, wht, .022, -.026, .04).scale.setScalar(.009); return e; });
+  const brows = [-1, 1].map(s => { const b = add(head, new THREE.CapsuleGeometry(.017, .1, 4, 10).rotateZ(Math.PI / 2), mat('#6b3a1c', .9), s * .215, .625, .47); return b; });
+  add(head, ORB, dark, 0, .35, .592).scale.set(.075, .052, .04);
+  const mouth = add(head, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(-.1, .05, -.02), V(-.055, .008, .005), V(0, -.008, .012), V(.055, .008, .005), V(.1, .05, -.02)]), 24, .0125, 8), dark, 0, .21, .622);
+  const blush = [-1, 1].map(s => { const b = add(head, new THREE.CircleGeometry(.085, 24), new THREE.MeshBasicMaterial({ color: '#ff6f7f', transparent: true, opacity: 0, depthWrite: false }), s * .36, .3, .47); b.rotation.y = s * .72; b.castShadow = b.receiveShadow = false; return b; });
+  const arms = [-1, 1].map(s => { const a = new THREE.Group(); a.position.set(s * .43, 1.0, .1); a.rotation.order = 'YXZ'; bear.add(a); plush(a, 0, -.33, 0, .165, .4, .165, 1.2); return a; });
+  const silk = mat('#e0224f', .45), bow = new THREE.Group(); bow.position.set(0, 1.16, .5); bear.add(bow); for (const s of [-1, 1]) { const w = add(bow, ORB, silk, s * .13, 0, 0); w.scale.set(.13, .085, .05); w.rotation.z = s * .3; const t = add(bow, ORB, silk, s * .07, -.13, -.01); t.scale.set(.035, .12, .018); t.rotation.z = s * .4; } add(bow, ORB, silk, 0, 0, .03).scale.setScalar(.05);
+  const tear = add(head, ORB, new THREE.MeshPhysicalMaterial({ color: '#bfe6ff', roughness: .02, transparent: true, opacity: .85, clearcoat: 1, emissive: '#6fb8e8', emissiveIntensity: .25 })); tear.castShadow = false;
+  // its own small raincloud
+  const cloudM = mat('#93a1b8', 1), cloud = new THREE.Group(); g.add(cloud); [[0, 0, 0, .55], [-.55, -.08, .05, .42], [.55, -.06, 0, .45], [-.95, -.18, 0, .28], [1, -.17, .03, .3], [-.25, .24, -.05, .42], [.3, .28, -.08, .38], [.15, -.12, .22, .4], [-.3, -.14, .2, .38]].forEach(([x, y, z, r]) => add(cloud, ORB, cloudM, x, y, z).scale.set(r, r * .82, r * .8));
+  // umbrella
+  const um = new Mesh3(), red = C('#d81e4a'), hot = C('#ff6f8f'), UR = 1.28; um.grid(96, 14, (u, v) => { const a = u * TAU, rib = Math.abs(Math.sin(a * 4)), e = v * 1.22; return [Math.sin(e) / .94 * UR * Math.cos(a) * (1 - .045 * rib * v), Math.cos(e) * .78 + .07 * rib * v * v, Math.sin(e) / .94 * UR * Math.sin(a) * (1 - .045 * rib * v)]; }, u => tmp.copy(red).lerp(hot, Math.floor(u * 8) % 2 ? .55 : 0));
+  const umb = new THREE.Group(); g.add(umb); add(umb, um.done(), new THREE.MeshStandardMaterial({ vertexColors: true, side: 2, roughness: .5 })); const steel = mat('#f3e3c8', .35); add(umb, new THREE.CylinderGeometry(.018, .018, 2.3, 10), steel, 0, -.36, 0); add(umb, ORB, steel, 0, .8, 0).scale.setScalar(.04); add(umb, new THREE.TorusGeometry(.09, .026, 10, 24, Math.PI).rotateZ(Math.PI), silk, .09, -1.5, 0);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ color: '#0a1428', opacity: .32 })); floor.receiveShadow = true; scene.add(floor);
+  // rain that the umbrella stops, and hearts for after it
+  const NR = 420, ra = Array.from({ length: NR }, () => [(rnd() - .5) * 2.5, rnd(), (rnd() - .5) * 1.7, rnd()]).flat(), ru = { uTime: { value: 0 }, uA: { value: 1 }, uH: { value: 9 }, uX: { value: 0 }, uPx: { value: 1 } };
+  const rain = new THREE.Mesh(wordGeo(NR, { aR: [ra, 4] }, 1), new THREE.ShaderMaterial({ uniforms: ru, transparent: true, depthWrite: false, side: 2,
+    vertexShader: `attribute vec4 aR;uniform float uTime,uA,uH,uX;varying float a;void main(){float y=2.85*(1.-fract(aR.y+uTime*(.75+.3*aR.w)));vec3 p=vec3(aR.x+uX,y,aR.z);float under=step(length(p.xz-vec2(.12,0.)),1.22)*step(y,uH);a=step(aR.w,uA)*(1.-under)*(.35+.4*aR.w)*smoothstep(2.85,2.5,y);vec4 m=modelViewMatrix*vec4(p,1.);m.xy+=vec2(position.x*.014,position.y*.2);gl_Position=projectionMatrix*m;}`,
+    fragmentShader: 'varying float a;void main(){if(a<.01)discard;gl_FragColor=vec4(.86,.94,1.,a);}' })); rain.frustumCulled = false; g.add(rain);
+  const NH = 60, hu = { uTime: ru.uTime, uA: { value: 0 }, uPx: ru.uPx }, hearts = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(Array.from({ length: NH }, () => [(rnd() - .5) * 6, rnd() * 4.4, -.6 - rnd() * 2]).flat(), 3)).setAttribute('s', new THREE.Float32BufferAttribute(Array.from({ length: NH }, rnd), 1)), new THREE.ShaderMaterial({ uniforms: hu, transparent: true, depthWrite: false,
+    vertexShader: 'attribute float s;uniform float uTime,uPx;varying float k,f;void main(){k=s;vec3 p=position;p.y=mod(p.y+uTime*(.16+.2*s),4.4);p.x+=sin(uTime*.7+s*40.)*.16;f=smoothstep(0.,.6,p.y)*smoothstep(3.3,2.3,p.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);gl_PointSize=uPx*(12.+22.*s);}',
+    fragmentShader: 'uniform float uA;varying float k,f;void main(){vec2 p=(gl_PointCoord-.5)*vec2(2.6,-2.6);p.y+=.1;p.y-=abs(p.x)*.62-.16;float d=length(p*vec2(.92,1.05));float a=smoothstep(.86,.78,d);if(a<.02)discard;gl_FragColor=vec4(mix(vec3(1.,.36,.5),vec3(1.,.97,.93),step(.62,k)),a*f*uA*.9);}' })); hearts.frustumCulled = false; g.add(hearts);
+  let hug = 0; const cold = C('#dfeaff'), warm = C('#fff0dc');
+  return { scene, hugAt: -9, draw(p, now, dt) {
+    const T = still ? 0 : now, inU = ss(.22, .36, p), off = ss(.5, .62, p), joy = ss(.52, .68, p), tall = asp < 1; hug = mix(hug, now - this.hugAt < 2.6 ? 1 : 0, still ? 1 : 1 - Math.exp(-dt * 6));
+    const sigh = Math.sin(T * 1.6), bob = joy * Math.abs(Math.sin(T * 2.6)) * .035;
+    bear.position.y = bob; bear.scale.set(1 + sigh * .006, 1 + sigh * .01, 1); bear.rotation.z = joy * Math.sin(T * 1.3) * .035;
+    head.rotation.set(mix(.3, -.07, joy) - inU * (1 - joy) * .22 + sigh * .015, Math.sin(T * .5) * .1 * (1 - hug), mix(-.1, 0, joy) + joy * Math.sin(T * 1.3) * .06);
+    ears.forEach((e, i) => { const s = i ? 1 : -1; e.rotation.set(mix(.25, 0, joy), 0, -s * mix(.62, 0, joy)); });
+    const blink = still ? 1 : 1 - .92 * Math.max(0, 1 - Math.abs((now % 4.2) - 4) * 9), shut = Math.min(blink, 1 - hug * .86); eyes.forEach(e => e.scale.y = shut * mix(.86, 1.06, joy));
+    brows.forEach((b, i) => { const s = i ? 1 : -1; b.rotation.z = -s * mix(.5, .16, joy); b.position.y = mix(.605, .665, joy); });
+    mouth.scale.set(mix(.8, 1.12, joy), Math.abs(joy - .42) < .12 ? .2 : mix(-1, 1.35, joy), 1); mouth.position.y = mix(.175, .2, joy); blush.forEach(b => b.material.opacity = .42 * joy);
+    const tt = (T % 2.8) / 2.8; tear.visible = joy < .3 && !still; tear.position.set(.235, .4 - tt * tt * .36, .5 - tt * .05); tear.scale.set(.026, .034, .024).multiplyScalar(ss(0, .15, tt) * (1 - ss(.8, 1, tt)) + .001);
+    arms.forEach((a, i) => { const s = i ? 1 : -1; a.rotation.set(mix(mix(-.55, -1.32, joy), -1.5, hug), s * mix(mix(-.35, .62, joy), -.42, hug) + s * joy * (1 - hug) * Math.sin(T * 2.6) * .1, s * .12); });
+    cloud.position.set(-.1 + off * 6.5, 3.05 + inU * .12 + Math.sin(T * .8) * .04, -.1); cloud.visible = off < .99; cloudM.color.set('#93a1b8').lerp(tmp.set('#ffffff'), off);
+    umb.position.set(mix(4.6, .12, inU) - off * 5.5, 2.08 + (1 - inU) * .8 + off * 1.6, -.05); umb.rotation.z = -.5 * (1 - inU) + off * .9 + Math.sin(T * 1.1) * .02; umb.rotation.y = T * .05; umb.visible = inU > .001 && off < .999;
+    ru.uTime.value = T; ru.uA.value = 1 - ss(.46, .56, p); ru.uH.value = inU > .8 ? 2.75 : -1; ru.uX.value = cloud.position.x; ru.uPx.value = R.getPixelRatio(); hu.uA.value = joy; rain.visible = !still && p < .57;
+    hemi.color.copy(cold).lerp(warm, joy); hemi.groundColor.set('#6d7fa0').lerp(tmp.set('#ffb27a'), joy); sun.color.copy(cold).lerp(tmp.set('#ffe2b8'), joy); sun.intensity = mix(1.35, 2.3, joy);
+    g.rotation.y = mix(.22, 0, joy) + (still ? 0 : mouse.x * .1);
+    const d = (tall ? Math.max(8.6, 4.6 / asp) : 8.4 + inU * 1.5) - joy * (tall ? 1.7 : 1.2) - hug * .7; cam.fov = 35; shift(0, mix(tall ? .1 + inU * .04 : .13 + inU * .045, tall ? .07 : .17, joy)); cam.position.set(0, 1.85, d); cam.lookAt(0, mix(1.55, 1.2, joy), 0);
+  } };
+})();
+
+/* ---------- scene: new year over the water ---------- */
+const YEAR = new Date().getFullYear() + (new Date().getMonth() > 5 ? 1 : 0);
+function untilNewYear(d) { // words for the wait, or '' once the year is here
+  let m = Math.ceil((new Date(d.getFullYear() + 1, 0, 1) - d) / 6e4); if (d.getMonth() < 6) return '';
+  const say = (n, w) => n ? [`${n} ${w}${n === 1 ? '' : 's'}`] : [], l = [...say(Math.floor(m / 1440), 'day'), ...say(Math.floor(m / 60) % 24, 'hour'), ...say(m % 60, 'minute')];
+  return l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l.at(-1) : l[0];
+}
+console.assert(untilNewYear(new Date(2026, 11, 30, 22, 59)) === '1 day, 1 hour and 1 minute' && untilNewYear(new Date(2026, 11, 31, 23, 59, 30)) === '1 minute' && untilNewYear(new Date(2027, 0, 1)) === '', 'new year countdown');
+const newyear = (() => {
+  const scene = new THREE.Scene(), K = 14, TR = small ? 7 : 10, NS = small ? 170 : 300, Z = -30, HOR = .77;
+  const HUE = ['#ff4f7b', '#ffc45e', '#7fd6ff', '#c58bff', '#ff8f5a', '#8dffb8', '#fff1c9'].map(h => { const c = tmp.set(h).clone().convertLinearToSRGB(); return V(c.r, c.g, c.b); });
+  const S = Array.from({ length: K }, () => new THREE.Vector4(0, 9, 0, -1)), at = Array(K).fill(-99), col = Array.from({ length: K }, () => V(1, 1, 1)), rad = Array(K).fill(4);
+  const time = { value: 0 }, px = { value: 1 }, glow = { value: V(0, 0, 0) }, gx = { value: .5 };
+  // sky, far shore and water in one full-screen pass
+  const su = { uTime: time, uAsp: { value: 1 }, uG: glow, uGx: gx, uHor: { value: 1 - HOR } };
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: su, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,1.,1.);}', fragmentShader: `uniform vec3 uG;uniform float uTime,uAsp,uHor,uGx;varying vec2 v;
+    float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
+    float hill(float x){return .018+.016*sin(x*3.1+1.)+.011*sin(x*7.3)+.005*sin(x*19.);}
+    vec3 air(vec2 q,float y){vec3 c=mix(vec3(.17,.12,.33),vec3(.022,.03,.115),pow(clamp(y,0.,1.),.55));c+=vec3(.34,.13,.2)*exp(-y*9.)*.7;c+=uG*.5*exp(-length(vec2(q.x-uGx*uAsp,(y-.42)*1.1))*2.6);return c;}
+    void main(){float y=v.y-uHor;vec2 q=vec2(v.x*uAsp,v.y);vec3 c;
+      if(y>0.){c=air(q,y);vec2 g=q*52.,i=floor(g);float r=h(i);c+=step(.87,r)*smoothstep(.09,0.,length(fract(g)-.5-(vec2(h(i+3.),h(i+7.))-.5)*.7))*(.45+.45*sin(uTime*1.3+r*90.))*vec3(.85,.9,1.)*smoothstep(.03,.2,y);
+        float k=hill(q.x);c=mix(c,vec3(.03,.024,.075)+uG*.05,smoothstep(.0015,-.0015,y-k));float cx=floor(q.x*150.);float ly=.003+h(vec2(cx,4.))*.011;c+=step(.6,h(vec2(cx,1.)))*smoothstep(.0022,.0,length(vec2((fract(q.x*150.)-.5)/150.,y-ly)))*vec3(1.,.74,.4);}
+      else{float d=-y/uHor;float w=sin(v.y*420.*(1.-d*.72)+sin(q.x*9.+uTime*.7)*2.2-uTime*1.4);float m=-y+w*.004*(1.+d*3.);c=air(vec2(q.x+w*.012*d,0.),max(m,0.)*1.15)*mix(.72,.34,d);c+=vec3(.95,.62,.32)*.2*exp(-d*13.)*(.55+.45*sin(q.x*88.+w));c+=uG*.09*smoothstep(.55,1.,w)*(1.-d*.6);}
+      gl_FragColor=vec4(c,1.);}` })); sky.frustumCulled = false; sky.renderOrder = -2; scene.add(sky);
+  // each spark is drawn a few times along its own past, which makes the tail
+  const D = [], Hx = [], I = [];
+  for (let k = 0; k < K; k++) for (let i = 0; i < NS; i++) { const y = 1 - 2 * (i + .5) / NS, a = i * 2.39996 + k, s = Math.sqrt(1 - y * y), r = rnd(), t = i / NS * TAU, hx = Math.sin(t) ** 3, hy = (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16; for (let j = 0; j < TR; j++) { D.push(s * Math.cos(a), y, s * Math.sin(a), r); Hx.push(hx, hy, j / TR); I.push(k); } }
+  const FLIP = 'if(uFlip>.5){p.y=-p.y;p.x+=sin(p.y*2.6+uTime*1.8)*.22;b*=.5;}';
+  const pts = (geo, uniforms, vertexShader, fragmentShader) => [0, 1].map(f => { const o = new THREE.Points(geo, new THREE.ShaderMaterial({ uniforms: { ...uniforms, uFlip: { value: f } }, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader, fragmentShader })); o.frustumCulled = false; scene.add(o); return o; });
+  const SPARK = 'varying vec3 c;varying float b;void main(){float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,0.,d);gl_FragColor=vec4(mix(c,vec3(1.),a*a*a*.3),(a*a*.85+a*.15)*b);}';
+  const shellG = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(I.length * 3), 3)).setAttribute('aD', new THREE.Float32BufferAttribute(D, 4)).setAttribute('aH', new THREE.Float32BufferAttribute(Hx, 3)).setAttribute('aI', new THREE.Float32BufferAttribute(I, 1));
+  const shells = pts(shellG, { uS: { value: S }, uC: { value: col }, uR: { value: rad }, uTime: time, uPx: px }, `attribute vec4 aD;attribute vec3 aH;attribute float aI;uniform vec4 uS[${K}];uniform vec3 uC[${K}];uniform float uR[${K}];uniform float uTime,uPx,uFlip;varying vec3 c;varying float b;
+    void main(){int i=int(aI+.5);vec4 s=uS[i];float age=s.w-aH.z*.4;vec3 p=vec3(s.xy,${Z}.);float z=0.;b=0.;c=uC[i];
+      if(age>0.&&age<1.1){float t=age/1.1;p.x+=sin(s.x*3.)*(1.-t)*1.2+(aD.x*.05)*aH.z*4.;p.y=s.y*(1.-(1.-t)*(1.-t));b=step(aD.w,.07)*(1.-aH.z)*.9;c=vec3(1.,.8,.5);z=6.;}
+      else if(age>=1.1){float t=age-1.1,wil=step(.5,s.z)*step(s.z,1.5),life=mix(2.1,3.1,wil)*(.72+.28*aD.w);vec3 d=aD.xyz*(.82+.18*aD.w);
+        if(s.z>1.5&&s.z<2.5)d=vec3(aH.xy*(.94+.08*aD.w),0.);if(s.z>2.5){float a=aD.w*6.283;d=aD.w<.5?aD.xyz*.42:vec3(cos(a*2.),sin(a*2.)*.42+cos(a*2.)*.3,sin(a*2.));}
+        p+=d*uR[i]*(1.-exp(-mix(3.,2.2,wil)*t));p.y-=mix(.38,.95,wil)*t*t;float f=t/life;b=(1.-smoothstep(.35,1.,f))*pow(1.-aH.z,1.5);b*=mix(1.,.35+.65*step(.4,fract(sin(aD.w*91.+floor(uTime*14.))*43.)),smoothstep(.45,.8,f));
+        c=mix(vec3(1.,.96,.88),c,smoothstep(0.,.22,t));c=mix(c,vec3(1.,.72,.32),wil*.7);z=mix(9.5,4.6,f)*(1.-aH.z*.5);}
+      if(p.y<0.)b=0.;${FLIP}gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);gl_PointSize=b>0.?uPx*z:0.;if(b<=0.)gl_Position=vec4(9.);}`, SPARK);
+  // sparks that spell: the year first, her name later
+  const sample = (txt, font, n) => { const c = document.createElement('canvas'); c.width = 1000; c.height = 460; const x = c.getContext('2d', { willReadFrequently: true }); x.font = font; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 500, 235); const d = x.getImageData(0, 0, 1000, 460).data, q = []; for (let j = 0; j < 460; j += 3) for (let i = 0; i < 1000; i += 3) if (d[(j * 1000 + i) * 4 + 3] > 130) q.push([i / 1000 - .5, .235 - j / 1000]); return Array.from({ length: n }, () => { const [a, b] = q[Math.floor(rnd() * q.length)]; return [a + (rnd() - .5) * .004, b + (rnd() - .5) * .004, rnd()]; }).flat(); };
+  const NT = small ? 1900 : 3000, tu = { uT: { value: 0 }, uW: { value: 20 }, uM: { value: 0 }, uY: { value: 9 }, uTime: time, uPx: px };
+  const spell = pts(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(sample(String(YEAR), '390px Gloock,serif', NT), 3)).setAttribute('aN', new THREE.Float32BufferAttribute(sample('Sadika', '340px "Pinyon Script",cursive', NT), 3)), tu, `attribute vec3 aN;uniform float uT,uW,uM,uY,uTime,uPx,uFlip;varying vec3 c;varying float b;
+    void main(){vec3 a=mix(position,aN,uM);float t=max(0.,uT-.1);vec3 p=vec3(a.xy*uW*(1.-exp(-3.4*t)),${Z}.);p.y+=uY;float f=max(0.,t-4.6-a.z*.8);p.y-=f*f*1.3;p.x+=(a.z-.5)*f*1.2;b=step(.1,uT)*(1.-smoothstep(.3,1.6,f))*(.55+.45*sin(uTime*(5.+a.z*6.)+a.z*300.));
+      c=mix(mix(vec3(1.,.76,.36),vec3(1.,.93,.72),a.z),mix(vec3(1.,.42,.6),vec3(1.,.85,.9),a.z),uM);if(p.y<0.)b=0.;${FLIP}gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);gl_PointSize=uPx*(4.6+3.4*a.z);}`, SPARK);
+  // paper lanterns
+  const NL = 46, L = Array.from({ length: NL }, () => [rnd() - .5, rnd(), rnd() ** 1.5, rnd()]).flat(), lu = { uA: { value: 0 }, uX: { value: 20 }, uTime: time, uPx: px };
+  const lamps = pts(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(NL * 3), 3)).setAttribute('aL', new THREE.Float32BufferAttribute(L, 4)), lu, `attribute vec4 aL;uniform float uA,uX,uTime,uPx,uFlip;varying float b,k;
+    void main(){k=aL.w;float r=fract(aL.y+uTime*(.018+.022*aL.z));vec3 p=vec3(aL.x*uX*1.1+sin(uTime*.4+aL.w*40.)*.4,.25+r*19.,${Z}.);b=uA*smoothstep(0.,.05,r)*(1.-smoothstep(.72,1.,r))*(.82+.18*sin(uTime*3.+aL.w*70.));${FLIP}gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);gl_PointSize=uPx*mix(16.,74.,aL.z);}`,
+    `uniform float uFlip;varying float b,k;void main(){vec2 p=(gl_PointCoord-.5)*2.;if(uFlip>.5)p.y=-p.y;float w=.4-.13*smoothstep(-.1,.62,p.y)-.1*smoothstep(-.42,-.62,p.y);float s=smoothstep(.03,-.03,abs(p.x)-w)*smoothstep(.62,.57,abs(p.y));float lit=exp(-length(p-vec2(0.,.42))*1.7);vec3 c=mix(vec3(.86,.26,.1),vec3(1.,.83,.45),lit);c*=.86+.14*smoothstep(.0,.05,abs(abs(p.x)-w*.45));float halo=exp(-dot(p,p)*3.6)*.3*(1.-smoothstep(.8,1.,length(p)));gl_FragColor=vec4(mix(vec3(1.,.5,.2),c,s),(s*.95+halo*(1.-s))*b);}`);
+  lamps[0].renderOrder = 2; lamps[0].material.blending = THREE.NormalBlending;
+  // the two of us on the jetty, seen from behind
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 560; const x = cv.getContext('2d');
+  const us = (fill, dy, legs) => { x.fillStyle = fill; x.save(); x.translate(0, dy); const E = (a, b, c, d, r = 0) => { x.beginPath(); x.ellipse(a, b, c, d, r, 0, TAU); x.fill(); };
+    x.beginPath(); x.moveTo(372, 432); x.bezierCurveTo(352, 330, 352, 258, 420, 236); x.quadraticCurveTo(446, 228, 448, 206); x.lineTo(484, 206); x.quadraticCurveTo(486, 228, 514, 238); x.bezierCurveTo(572, 262, 566, 350, 556, 432); x.fill(); // him
+    E(466, 160, 42, 52); for (const [a, b, r] of [[438, 128, 22], [458, 112, 24], [484, 114, 23], [502, 134, 19], [430, 150, 14], [505, 154, 12]]) E(a, b, r, r * .9); E(424, 170, 8, 13); 
+    x.beginPath(); x.moveTo(520, 432); x.bezierCurveTo(512, 350, 528, 292, 568, 280); x.bezierCurveTo(640, 270, 656, 340, 662, 432); x.fill(); // her, leaning in
+    x.beginPath(); x.moveTo(518, 214); x.bezierCurveTo(522, 156, 598, 150, 612, 208); x.bezierCurveTo(624, 262, 640, 320, 618, 378); x.quadraticCurveTo(588, 398, 560, 376); x.bezierCurveTo(546, 320, 512, 268, 518, 214); x.fill();
+    x.fillRect(0, 428, 1024, 26); for (const a of [70, 330, 694, 954]) x.fillRect(a, 440, 20, 120); x.restore(); };
+  us('#e7a07a', -3); us('#0a0818', 0); x.globalCompositeOperation = 'destination-in'; const fd = x.createLinearGradient(0, 0, 1024, 0); fd.addColorStop(0, '#0000'); fd.addColorStop(.2, '#000'); fd.addColorStop(.8, '#000'); fd.addColorStop(1, '#0000'); x.fillStyle = fd; x.fillRect(0, 0, 1024, 560);
+  const ct = new THREE.CanvasTexture(cv); ct.colorSpace = THREE.SRGBColorSpace; const pair = new THREE.Mesh(new THREE.PlaneGeometry(1024 / 560, 1), new THREE.MeshBasicMaterial({ map: ct, transparent: true, depthTest: false })); pair.renderOrder = 5; scene.add(pair);
+
+  let k = 0, next = 0, seen = -9, t0 = 0, said = 0, half = 14, queue = [];
+  const launch = (now, X, Y, type, r) => { const i = k++ % K; at[i] = now; S[i].set(X, Y, type, 0); rad[i] = r; col[i].copy(HUE[Math.floor(Math.random() * HUE.length)]); if (type === 2) col[i].copy(HUE[0]); };
+  const any = (now, side) => { const wd = Math.min(half * asp, 24), q = Math.random(), e = Math.random() * 2 - 1; launch(now, (side && asp > 1 ? Math.sign(e) * mix(.62, .9, Math.abs(e)) : e * .85) * wd, side && asp <= 1 ? 3.4 + Math.random() * 1.6 : 6.2 + Math.random() * 6.6, q < .5 ? 0 : q < .7 ? 1 : q < .85 ? 2 : 3, Math.min(6, 2.7 + wd * .15) * (.75 + Math.random() * .4)); };
+  return { scene, finale() { queue = still ? [] : Array.from({ length: 22 }, (_, i) => last + i * .16); }, tap(cx, cy) { if (!still) launch(last - .55, (cx / W - .5) * 2 * half * asp, clamp((HOR - cy / H) * 2 * half, 3, 17), Math.random() < .5 ? 2 : 0, 3.4); }, draw(p, now) {
+    const T = still ? 2 : now; if (now - seen > .5) { t0 = now; next = now + .2; } seen = now;
+    cam.fov = 50; half = Math.tan(25 * Math.PI / 180) * -Z; shift(0, HOR - .5); cam.position.set(0, 0, 0); cam.rotation.set(0, 0, 0);
+    if (!still && now > next) { any(now, p < .36 || p > .7); next = now + (p < .36 ? .8 : p < .68 ? 2.4 : .62) * (.6 + Math.random() * .8); }
+    while (queue.length && now > queue[0]) { any(now); queue.shift(); }
+    glow.value.set(0, 0, 0); let sx = 0, sw = .001; for (let i = 0; i < K; i++) { S[i].w = now - at[i]; const f = S[i].w - 1.1, e = f > 0 ? Math.exp(-f * 1.7) * Math.min(1, f * 6) : 0; glow.value.addScaledVector(col[i], e * .3); sx += e * (S[i].x / (half * asp) / 2 + .5); sw += e; } glow.value.clampLength(0, .55); gx.value = mix(gx.value, sx / sw, .08);
+    const m = p > .5 ? 1 : 0; if (m !== tu.uM.value) { tu.uM.value = m; said = now; } const on = p < .34 || p > .7; if (!on) said = now; const start = Math.max(t0, said);
+    tu.uT.value = still ? 3 : (now - start) % 8.5; tu.uW.value = Math.min(2 * half * asp * .84, 25); tu.uY.value = asp < 1 ? 9.4 : m ? 6.4 : 7.6; spell.forEach(o => o.visible = on);
+    lu.uA.value = ss(.32, .44, p) * mix(1, .55, ss(.68, .8, p)); lu.uX.value = Math.min(2 * half * asp, 46); lamps.forEach(o => o.visible = lu.uA.value > .01);
+    time.value = T; px.value = R.getPixelRatio() * clamp(H / 800, .85, 1.5); su.uAsp.value = asp;
+    const ph = 2.5, low = -(1 - HOR) * 2 * half / 3; pair.scale.setScalar(ph); pair.position.set(0, low + ph * .43, Z / 3);
+  } };
+})();
+
+/* ---------- scene: open when you are sad ---------- */
+const FEEL = [ // what the button says, the flower it adds, its size, the answer
+  ['I miss you', 'rose', .44, 'I miss you too. More than I say out loud.'],
+  ['I feel small', 'lily', .52, 'Not to me. To me you fill the whole sky.'],
+  ['I need some light', 'sun', .46, 'You have always been mine. Let me be yours today.'],
+  ['I’m just tired', 'lav', .74, 'Then rest. The world can wait, and so can I.'],
+  ['I need a hug', 'tulip', .47, 'My arms are already open. They stay that way.'],
+  ['Spoil me', 'peony', .46, 'Done. Hot cakes, lip gloss, and all my attention.'],
+];
+const open = (() => {
+  const scene = new THREE.Scene(); lights(scene, true); const g = new THREE.Group(); scene.add(g);
+  const paper = (c, r = .8) => new THREE.MeshStandardMaterial({ color: c, roughness: r, side: 2 });
+  const shape = (pts, c, z, p = env) => { const o = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(pts.map(a => new THREE.Vector2(...a)))), paper(c)); o.position.z = z; o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+  const env = new THREE.Group(); g.add(env); const w = 1.3, h = .86;
+  shape([[-w, -h], [w, -h], [w, h], [-w, h]], '#d79aa5', 0); const note = shape([[-w * .9, -h * .85], [w * .9, -h * .85], [w * .9, h * .85], [-w * .9, h * .85]], '#fffaf4', .02);
+  shape([[-w, h], [0, -.12], [-w, -h]], '#efb4bf', .04); shape([[w, h], [0, -.12], [w, -h]], '#efb4bf', .04); shape([[-w, -h], [w, -h], [.08, .06], [-.08, .06]], '#f6c5cd', .06);
+  const flap = new THREE.Group(); flap.position.set(0, h, .08); env.add(flap); shape([[-w, 0], [w, 0], [.1, -1.02], [-.1, -1.02]], '#eaa6b3', 0, flap);
+  const hs = new THREE.Shape(); for (let a = 0; a <= TAU; a += .1) hs.lineTo(.0125 * 16 * Math.sin(a) ** 3, .0125 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)));
+  const seal = new THREE.Mesh(new THREE.ExtrudeGeometry(hs, { depth: .03, bevelSize: .02, bevelThickness: .02, bevelSegments: 4 }), paper('#b3123f', .35)); seal.position.set(0, -.96, .01); seal.castShadow = true; flap.add(seal);
+
+  // the flood: flower pictures laid over the whole screen, whatever its shape
+  const N = 430, A = [], T = []; for (let i = 0; i < N; i++) { const leaf = i < 60; A.push(rnd() * 2 - 1, rnd() * 2 - 1, .5 + rnd() * .34, rnd()); T.push(leaf ? 11 : [0, 0, 0, 1, 1, 2, 2, 3, 3, 8][Math.floor(rnd() * 10)], rnd()); }
+  const fu = { uT: { value: shots.sheet }, uIn: { value: 0 }, uOut: { value: 0 }, uAsp: { value: 1 }, uTime: { value: 0 } };
+  const flood = new THREE.Mesh(wordGeo(N, { aA: [A, 4], aB: [T, 2] }, 1), new THREE.ShaderMaterial({ uniforms: fu, transparent: true, depthTest: false, depthWrite: false,
+    vertexShader: `attribute vec4 aA;attribute vec2 aB;uniform float uIn,uOut,uAsp,uTime;varying vec2 v;varying float s;void main(){float c=mod(aB.x+.1,4.),r=floor((aB.x+.1)/4.);v=(vec2(floor(c),r)+mix(vec2(.01),vec2(.99),uv))/vec2(4.,3.);
+      vec2 q=aA.xy*vec2(uAsp,1.)*1.12;float far=length(aA.xy)*.6;float k=clamp(uIn*1.9-far-aA.w*.12,0.,1.);k=1.-pow(1.-k,3.);float o=clamp(uOut*1.6-(1.-far)*.45-aB.y*.15,0.,1.);o*=o;
+      vec2 p=mix(vec2(0.,-.1),q,k)+normalize(q+.001)*o*(1.6+uAsp);p.y-=o*.5;float a=(aA.w-.5)*2.4+(1.-k)*2.5+o*2.2*(aB.y-.5)+sin(uTime*.8+aA.w*40.)*.05;float z=aA.z*mix(.1,1.,k)*(1.+o*.5)*step(.001,k)*mix(.8,1.,smoothstep(.45,1.,uAsp));
+      p+=mat2(cos(a),sin(a),-sin(a),cos(a))*position.xy*z*1.25;s=.72+.36*aB.y;gl_Position=vec4(p.x/uAsp,p.y,0.,1.);}`,
+    fragmentShader: `uniform sampler2D uT;varying vec2 v;varying float s;void main(){vec4 t=texture2D(uT,v);if(t.a<.02)discard;gl_FragColor=vec4(t.rgb/max(t.a,.001)*s,t.a);
+#include <colorspace_fragment>
+    }` })); flood.frustumCulled = false; flood.renderOrder = 10; scene.add(flood);
+
+  // the bouquet: four handfuls of three fill it, then the oldest make room
+  const b = bouquets.build({ main: [], extra: [[F.breath, bouquets.dome(12, 1.9, .95, .5), .55]], paper: ['#ffffff', '#f3b9c8'], ribbon: '#d81e4a' }); g.add(b.g); b.g.visible = true;
+  const UP = V(0, 1, 0), M = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), v3 = V(0, 0, 0), sc = V(1, 1, 1), zero = new THREE.Matrix4().makeScale(0, 0, 0);
+  for (const { im, items } of b.parts) items.forEach((f, j) => { q.setFromUnitVectors(UP, f.d).multiply(q2.setFromAxisAngle(UP, f.spin)); im.setMatrixAt(j, M.compose(f.p, q, sc.setScalar(f.s))); });
+  const NS = 24, kinds = ['wrose', ...FEEL.map(f => f[1])], sizes = [.46, ...FEEL.map(f => f[2])];
+  const mesh = kinds.map(k => { const im = new THREE.InstancedMesh(F[k], flowerMat, NS); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; for (let i = 0; i < NS; i++) im.setMatrixAt(i, zero); b.g.add(im); return im; });
+  const slots = bouquets.dome(NS, 1.9, 1).map((p, i) => ({ p, d: p.clone().setY(p.y + .55).normalize(), spin: rnd() * TAU, k: i * 7 % NS < 12 ? (i % 3 ? 0 : 2) : -1, t: 9 })); let at = 12, dirty = true;
+  const back = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2;
+  return { scene, add(i) { for (let j = 0; j < 3; j++) { const s = slots[at++ * 7 % NS]; if (s.k >= 0) mesh[s.k].setMatrixAt(slots.indexOf(s), zero), mesh[s.k].instanceMatrix.needsUpdate = true; s.k = i + 1; s.up = 1; s.t = still ? 9 : -j * .14; } dirty = true; }, draw(p, now, dt) {
+    const T = still ? 0 : now, tall = asp < 1, lift = ss(.06, .17, p), rise = ss(.14, .24, p), late = p > .47;
+    cam.fov = 35; shift(0, tall ? .02 : .055); cam.position.set(0, .5, tall ? Math.min(12.5, 5.2 / asp) : 8); cam.lookAt(0, -.2, 0);
+    env.visible = !late; env.position.y = -.25 + Math.sin(T * 1.2) * .05; env.rotation.set(-.12, Math.sin(T * .7) * .16 + (still ? 0 : mouse.x * .15), Math.sin(T * .9) * .02); flap.rotation.x = -Math.PI * lift * .97; flap.position.z = mix(.08, .012, ss(.5, 1, lift)); note.position.y = rise * .75;
+    fu.uIn.value = ss(.19, .43, p); fu.uOut.value = ss(.5, .68, p); fu.uAsp.value = asp; fu.uTime.value = T; flood.visible = p > .18 && p < .69;
+    b.g.visible = late; b.g.scale.setScalar(tall ? .84 : .8); b.g.position.y = tall ? -.05 : 0; b.g.rotation.set(.32, Math.sin(T * .5) * .2 + (still ? 0 : mouse.x * .35), 0);
+    if (dirty) { dirty = false; slots.forEach((s, j) => { if (s.k < 0) return; if (s.t < 1) { s.t += dt; dirty = true; } const e = back(s.t / .8); q.setFromUnitVectors(UP, s.d).multiply(q2.setFromAxisAngle(UP, s.spin + (1 - e) * 2)); v3.copy(s.p).addScaledVector(s.d, (1 - e) * 1.7 + (s.up ? .17 : 0)); mesh[s.k].setMatrixAt(j, M.compose(v3, q, sc.setScalar(Math.max(.0001, sizes[s.k] * e * (s.up ? 1.14 : 1))))); mesh[s.k].instanceMatrix.needsUpdate = true; }); }
+  } };
+})();
+
+/* ---------- scene: the sky that knows her name ---------- */
+const STARS = [ // photo or none, words, angle, distance from the middle
+  ['her', 'The way you hide your smile. I see it every single time.', .2, 1.7],
+  [null, 'Your laugh is my favourite sound on this whole earth.', 1.0, 2.75],
+  ['us', 'My head finds yours without even trying.', 1.85, 1.95],
+  [null, 'You are kinder than you give yourself credit for.', 2.65, 2.9],
+  ['sand', 'I gave the sea your name, and it came closer to read it.', 3.45, 1.8],
+  [null, 'You turn ordinary days into something I look forward to.', 4.2, 2.75],
+  ['hand', 'You hold on to my sleeve and my whole day goes quiet.', 5.0, 1.9],
+  [null, 'Every version of you is welcome here. The sad one too.', 5.7, 2.9],
+].filter(s => !s[0] || PHOTOS[s[0]]);
+const stars = (() => {
+  const scene = new THREE.Scene(), N = small ? 9000 : 20000, P = [], Hx = [], G = [], Q = [];
+  for (let i = 0; i < N; i++) {
+    P.push((rnd() - .5) * 15, (rnd() - .5) * 11, -4 + rnd() * 8);
+    if (i % 6) { let x, y, f; do { x = rnd() * 2.4 - 1.2; y = rnd() * 2.4 - 1.05; f = (x * x + y * y - 1) ** 3 - x * x * y ** 3; } while (f > 0); Hx.push(x * 1.36, y * 1.36 - .05, (rnd() * 2 - 1) * .62 * (-f) ** .28); }
+    else { const a = rnd() * TAU, r = 2 + rnd() ** 2 * 1.1; Hx.push(r * Math.cos(a), (rnd() - .5) * .1 - .1, r * Math.sin(a)); }
+    const r = i % 5 ? .1 + 3.9 * rnd() ** .75 : .75 * rnd() ** 1.6, gs = (rnd() + rnd() + rnd() - 1.5) * .62, a = Math.floor(rnd() * 3) * TAU / 3 + Math.log(r + .25) * 2.3 + (i % 5 ? gs : rnd() * TAU);
+    G.push(r, a, (rnd() - .5) * .5 * Math.exp(-r * .7)); Q.push(rnd(), rnd(), i % 6 ? 0 : 1);
+  }
+  const u = { uTime: { value: 0 }, uH: { value: 0 }, uG: { value: 0 }, uE: { value: 0 }, uK: { value: 1 }, uSpin: { value: 0 }, uPx: { value: 1 }, uBeat: { value: 1 } };
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,1.,1.);}', fragmentShader: 'uniform float uTime;varying vec2 v;void main(){float a=exp(-length((v-vec2(.86,.12+.03*sin(uTime*.2)))*vec2(1.2,1.5))*2.4),b=exp(-length((v-vec2(.1,.85))*vec2(1.3,1.6))*2.6);gl_FragColor=vec4(vec3(.078,.047,.2)+a*vec3(.36,.06,.27)+b*vec3(.2,.13,.5),1.);}' })); sky.frustumCulled = false; sky.renderOrder = -2; scene.add(sky);
+  const geo = new THREE.BufferGeometry(); for (const [k, a] of [['position', P], ['aH', Hx], ['aG', G], ['aQ', Q]]) geo.setAttribute(k, new THREE.Float32BufferAttribute(a, 3));
+  const pts = new THREE.Points(geo, new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `attribute vec3 aH,aG,aQ;uniform float uTime,uH,uG,uE,uK,uSpin,uPx,uBeat;varying vec3 c;varying float b;
+    vec3 disc(vec3 p){float k=${Math.cos(.98).toFixed(4)},s=${Math.sin(.98).toFixed(4)};return vec3(p.x,p.y*k+p.z*-s,p.y*s+p.z*k);}
+    void main(){float h=smoothstep(0.,1.,clamp(uH*1.7-aQ.x*.7,0.,1.)),g=smoothstep(0.,1.,clamp(uG*1.6-aQ.y*.6,0.,1.));
+      vec3 f=position+.18*vec3(sin(uTime*.4+aQ.x*60.),cos(uTime*.5+aQ.y*60.),0.);float t=aQ.z>.5?uTime*.4:.55*sin(uTime*.55);vec3 q=aH*(aQ.z>.5?1.:uBeat);q.xz=mat2(cos(t),-sin(t),sin(t),cos(t))*q.xz;if(aQ.z>.5)q.y+=q.x*.14-q.z*.24;
+      float a=aG.y+uSpin;vec3 w=disc(vec3(aG.x*cos(a),aG.z,aG.x*sin(a)))*uK;vec3 p=mix(f,q,h);p.xz+=sin(h*3.1416)*vec2(.9,-.6)*(aQ.y-.5);p=mix(p,w,g);p+=normalize(p+vec3(aQ.x-.5,aQ.y-.3,aQ.x*aQ.y-.2))*uE*(1.2+5.*aQ.y);
+      vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;float tw=.55+.45*sin(uTime*(1.5+aQ.x*3.)+aQ.y*200.);
+      vec3 hc=aQ.z>.5?vec3(.75,.6,1.):mix(vec3(1.,.22,.45),vec3(1.,.74,.8),aQ.y*aQ.y),gc=mix(vec3(1.,.86,.72),mix(vec3(1.,.5,.78),vec3(.5,.5,1.),smoothstep(1.2,3.6,aG.x)),smoothstep(.1,1.2,aG.x));
+      c=mix(mix(vec3(.86,.84,1.),hc,h),gc,g);float fd=step(aQ.x,.3)*.85+.12;b=tw*mix(mix(fd,1.,h),1.,g)*(1.-uE*.25);gl_PointSize=uPx*(2.1+3.8*aQ.y*aQ.y+3.*step(.985,aQ.x))*mix(1.45,1.3,g)*10./-m.z*(1.+uE*.8);}`,
+    fragmentShader: 'varying vec3 c;varying float b;void main(){float d=length(gl_PointCoord-.5)*2.,a=smoothstep(1.,0.,d);gl_FragColor=vec4(mix(c,vec3(1.),a*a*a*.35),a*a*b);}' })); pts.frustumCulled = false; scene.add(pts);
+  const orbs = $('orbs'), v = V(0, 0, 0), ck = Math.cos(.98), sk = Math.sin(.98); let spin = 0;
+  return { scene, hold: false, charge: 0, done: false, boom: -99, draw(p, now, dt) {
+    const T = still ? 0 : now, tall = asp < 1;
+    if (!this.done) { this.charge = clamp(this.charge + (this.hold ? dt / 1.5 : -dt / .8)); if (this.charge >= 1 || p > .22) { this.done = true; $('holdcap').classList.add('done'); $('moved').textContent = 'There. They only needed your hand.'; } $('hold').style.setProperty('--c', this.charge); }
+    const g = ss(.42, .54, p) * (1 - ss(.8, .88, p)), t = now - this.boom, picked = orbs.querySelector('[aria-pressed=true]');
+    this.form = mix(this.form ?? 0, this.done ? 1 : this.charge * .72, still ? 1 : 1 - Math.exp(-dt * 3.2)); if (!still && !picked) spin -= dt * .055;
+    u.uH.value = this.form; u.uG.value = g; u.uE.value = still || t > 5 ? 0 : (1 - Math.exp(-t * 3.4)) * (1 - ss(1.7, 3.8, t)); u.uK.value = tall ? .66 : 1; u.uSpin.value = spin; u.uTime.value = T; u.uPx.value = R.getPixelRatio() * clamp(H / 800, .85, 1.5); u.uBeat.value = still ? 1 : 1 + .06 * Math.pow(Math.max(0, Math.sin(now * 3)), 6) + .035 * Math.pow(Math.max(0, Math.sin(now * 3 - .7)), 6);
+    const d = tall ? Math.max(9.6, 4.9 / asp) : 9.4; cam.fov = 40; shift(0, mix(tall ? .06 : .13, tall ? .04 : .11, g)); cam.position.set((still ? 0 : mouse.x * .35), 0, d); cam.lookAt(0, 0, 0);
+    const on = p > .5 && p < .8; orbs.classList.toggle('on', on); if (!on && picked) showStar(-1);
+    if (on) { cam.updateProjectionMatrix(); cam.updateMatrixWorld(); [...orbs.children].forEach((b, i) => { const s = STARS[i], a = s[2] + spin, r = s[3] * u.uK.value, x = r * Math.cos(a), z = r * Math.sin(a); v.set(x, z * -sk, z * ck).project(cam); b.style.transform = `translate(${((v.x + 1) / 2 * W).toFixed(1)}px,${((1 - v.y) / 2 * H).toFixed(1)}px) translate(-50%,-50%) scale(${(1 + z * .07).toFixed(3)})`; }); }
+  } };
+})();
+function showStar(i) {
+  const card = $('memory'), s = STARS[i]; [...$('orbs').children].forEach((b, k) => b.setAttribute('aria-pressed', k === i)); card.classList.toggle('on', !!s); if (!s) return;
+  card.firstElementChild.hidden = !s[0]; if (s[0]) card.firstElementChild.src = PHOTOS[s[0]]; card.lastElementChild.textContent = s[1];
+}
+
 /* ---------- scroll drives everything ---------- */
 const mouse = { x: 0, y: 0, used: false };
 addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = 1 - e.clientY / innerHeight * 2; mouse.used = true; }, { passive: true });
-const secs = [['rose', rose], ['bouquets', bouquets], ['portrait', portrait], ['us', bouquets], ['sweets', sweets], ['garden', garden], ['letter', bouquets], ['forever', ring]].map(([id, sc]) => ({ el: $(id), sc, id }));
+const secs = [['sad', sad], ['open', open], ['stars', stars], ['newyear', newyear], ['rose', rose], ['bouquets', bouquets], ['portrait', portrait], ['us', bouquets], ['sweets', sweets], ['garden', garden], ['letter', bouquets], ['forever', ring]].map(([id, sc]) => ({ el: $(id), sc, id }));
 const caps = $$('.cap').map(el => { const [a, b] = el.dataset.r.split(',').map(Number); return { el, a, b, s: el.closest('section').id }; });
 function size() {
   W = innerWidth; H = $('stage').firstElementChild.clientHeight || innerHeight; asp = W / H; R.setSize(W, H, false); cam.aspect = asp;
@@ -820,7 +1134,7 @@ function size() {
 new ResizeObserver(size).observe(document.body); addEventListener('resize', size); size();
 $('pick').innerHTML = WORLDS.filter(w => w.name).map(w => `<button>${w.tab ?? w.name}</button>`).join('');
 const go = y => scrollTo({ top: y, behavior: still ? 'auto' : 'smooth' });
-$$('#pick button').forEach((b, i) => b.onclick = () => { const s = secs[1]; go(s.top + (s.h - innerHeight) * (i + .5) / 5); });
+$$('#pick button').forEach((b, i) => b.onclick = () => { const s = secs.find(s => s.id === 'bouquets'); go(s.top + (s.h - innerHeight) * (i + .5) / 5); });
 const notes = $$('#us .world'), prints = $$('#us figure'); prints.forEach(f => f.firstElementChild.src = PHOTOS[f.dataset.p] ?? '');
 const treats = $$('#sweets .world');
 $('blow').onclick = () => { sweets.lit = !sweets.lit; $('blow').textContent = sweets.lit ? 'Blow out the candles' : 'Light them again'; $('days').hidden = !sweets.lit; $('wish').textContent = sweets.lit ? '' : 'Keep the wish a secret. I’ll spend the year trying to make it come true.'; };
@@ -828,34 +1142,51 @@ $$('#yes button').forEach(b => b.onclick = () => {
   ring.yes = true; $('yes').hidden = true; $('vow').hidden = false; $('ask').firstElementChild.textContent = 'Then forever starts today'; $('ask').setAttribute('role', 'status');
   for (let k = 0; k < 9; k++) setTimeout(() => burst(innerWidth * (.1 + Math.random() * .8), innerHeight * (.25 + Math.random() * .6), 12, 2.2), k * 260);
 });
-$('again').onclick = () => go(0);
+$('again').onclick = () => go($('rose').offsetTop);
+const SOFT = ['There. I’ve got you.', 'Cry if you need to. I’m not going anywhere.', 'You are not too much. You never were.', 'Bad days end. I don’t.', 'One more. I have all night.']; let hugs = 0;
+$('hug').onclick = () => { sad.hugAt = last; $('soft').textContent = SOFT[hugs++ % SOFT.length]; $('hug').textContent = 'One more hug'; };
+$('feelings').innerHTML = FEEL.map(f => `<button>${f[0]}</button>`).join('');
+[...$('feelings').children].forEach((b, i) => b.onclick = () => { open.add(i); $('felt').textContent = FEEL[i][3]; });
+const holdB = $('hold'), hold = on => () => { stars.hold = on; }; holdB.onpointerdown = hold(true); for (const e of ['pointerup', 'pointercancel', 'pointerleave', 'blur']) holdB.addEventListener(e, hold(false));
+holdB.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); stars.hold = true; } }; holdB.onkeyup = hold(false); holdB.oncontextmenu = e => e.preventDefault();
+$('orbs').innerHTML = STARS.map((s, i) => `<button aria-pressed="false" aria-label="Reason ${i + 1}"${s[0] ? ' class="pic"' : ''}></button>`).join('');
+[...$('orbs').children].forEach((b, i) => { if (STARS[i][0]) b.style.backgroundImage = `url(${PHOTOS[STARS[i][0]]})`; b.onclick = () => showStar(b.getAttribute('aria-pressed') === 'true' ? -1 : i); });
+// "Not yet" slips away a few times, then gives in
+const SLIP = ['Hmm, no', 'Too slow', 'Try the other one', 'Almost', 'Okay, yes']; let slips = 0;
+const cheer = () => { stars.boom = last; $('better').textContent = 'There’s that smile'; $('smile').textContent = 'I’d move every star again to see it.'; $('mood').hidden = true; for (let k = 0; k < 7; k++) setTimeout(() => burst(innerWidth * (.1 + Math.random() * .8), innerHeight * (.3 + Math.random() * .5), 10, 2.2), k * 200); };
+const slip = () => { if (slips >= SLIP.length) return cheer(); const b = $('moodno'); b.textContent = SLIP[slips++]; if (slips === SLIP.length) { b.style.transform = ''; return; } const o = b.offsetLeft, m = 16, x = m + Math.random() * (innerWidth - b.offsetWidth - m * 2), left = b.offsetParent.getBoundingClientRect().left; b.style.transform = `translate(${x - left - o}px,${innerHeight * (.12 + Math.random() * .4)}px)`; };
+$('moodyes').onclick = cheer; $('moodno').onclick = slip; $('moodno').onpointerenter = e => { if (e.pointerType === 'mouse' && slips < SLIP.length) slip(); };
+$('yr').textContent = YEAR; $('boom').onclick = () => newyear.finale();
+const tick = () => { const w = untilNewYear(new Date()); $('wait').textContent = w ? `I couldn’t wait. ${w} until ${YEAR}.` : `${YEAR} is here, and I get to spend it with you.`; }; tick(); setInterval(tick, 1000);
 $('env').onclick = () => { const on = $('fold').classList.toggle('on'); $('env').setAttribute('aria-expanded', on); };
 
 // a tap anywhere leaves a few petals
 const petalSVG = '<svg viewBox="0 0 20 20" width="20" height="20"><path d="M10 18C-3 9 4 0 10 6 16 0 23 9 10 18z" fill="currentColor"/></svg>';
-addEventListener('click', e => e.clientX && burst(e.clientX, e.clientY, 9, 1));
+addEventListener('click', e => { if (!e.clientX) return; if (here === 'newyear') e.target.closest('button') || newyear.tap(e.clientX, e.clientY); else burst(e.clientX, e.clientY, 9, 1); });
 function burst(cx, cy, n, k) {
   if (still) return;
   for (let i = 0; i < n; i++) { const s = document.createElement('span'); s.innerHTML = petalSVG; s.style.cssText = `position:fixed;left:${cx - 10}px;top:${cy - 10}px;pointer-events:none;z-index:9;color:${['#ff3d6e', '#ff9dbd', '#fff0c2'][i % 3]}`; document.body.append(s);
     const a = Math.random() * TAU, r = (40 + Math.random() * 80) * k; s.animate([{ transform: 'scale(.2)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r - 40}px) rotate(${a * 60}deg) scale(1.1)`, opacity: 1, offset: .45 }, { transform: `translate(${Math.cos(a) * r * 1.3}px,${Math.sin(a) * r + 70}px) rotate(${a * 120}deg) scale(.7)`, opacity: 0 }], { duration: 1500 + Math.random() * 600, easing: 'cubic-bezier(.15,.7,.4,1)' }).onfinish = () => s.remove(); }
 }
 
-let sy = scrollY, last = 0;
+let sy = scrollY, last = 0, here = 'sad';
 function frame(ms) {
   const now = ms / 1000, dt = Math.min(.05, now - last); last = now;
   sy = still || Math.abs(scrollY - sy) > innerHeight * 3 ? scrollY : mix(sy, scrollY, 1 - Math.exp(-dt * 9));
   const vh = innerHeight; let i = 0; while (i < secs.length - 1 && sy > secs[i].top + secs[i].h - vh * .5) i++;
-  const s = secs[i], p = clamp((sy - s.top) / Math.max(1, s.h - vh)), next = secs[i + 1];
+  const s = secs[i]; here = s.id; song?.play(here === 'letter' || here === 'forever'); const p = clamp((sy - s.top) / Math.max(1, s.h - vh)), next = secs[i + 1];
   // fade through the hand-over between two sections
   const inn = i ? clamp((sy - s.top + vh * .5) / (vh * .5)) : 1, out = next ? clamp((s.top + s.h - vh * .5 - sy) / (vh * .5)) : 1;
   canvas.style.opacity = ss(0, 1, Math.min(inn, out));
-  setWorld([0, 1 + Math.min(4, Math.floor(p * 5)), 6, 7, p < 6 / 7 ? 8 : 9, 10, 11, ring.yes ? 13 : 12][i]);
-  if (i === 3) { const j = Math.min(2, Math.floor(p * 3)); notes.forEach((a, k) => a.classList.toggle('on', k === j)); prints.forEach((a, k) => a.classList.toggle('on', k <= j)); }
-  if (i === 4) { const j = Math.min(6, Math.floor(p * 7)); treats.forEach((a, k) => a.classList.toggle('on', k === j)); }
+  setWorld([p < .55 ? 14 : 15, p < .46 ? 17 : 18, 19, 16, 0, 1 + Math.min(4, Math.floor(p * 5)), 6, 7, p < 6 / 7 ? 8 : 9, 10, 11, ring.yes ? 13 : 12][i]);
+  if (s.id === 'us') { const j = Math.min(2, Math.floor(p * 3)); notes.forEach((a, k) => a.classList.toggle('on', k === j)); prints.forEach((a, k) => a.classList.toggle('on', k <= j)); }
+  if (s.id === 'sweets') { const j = Math.min(6, Math.floor(p * 7)); treats.forEach((a, k) => a.classList.toggle('on', k === j)); }
   for (const c of caps) { if (c.s !== s.id) continue; const o = c.el.style.opacity = Math.min(ss(c.a, c.a + .05, p), 1 - ss(c.b - .05, c.b, p)); c.el.style.visibility = o > .01 ? 'visible' : 'hidden'; }
   s.sc.draw(p, now, dt); cam.updateProjectionMatrix(); R.render(s.sc.scene, cam);
 }
 R.setAnimationLoop(frame);
 </script>
+<script src="lovesong.js"></script>
+<script src="extra.js"></script>
 </body>
 </html>
