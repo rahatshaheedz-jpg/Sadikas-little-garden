@@ -104,8 +104,9 @@ vec3 surf(vec4 p,vec2 l,float u,float v){ // p.w: 0 petal, 1 stem, 2 leaf
 
 /* ---------- renderer ---------- */
 const canvas = $('gl');
-const R = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
-R.setPixelRatio(Math.min(devicePixelRatio, small ? 1.75 : 2)); R.setClearColor(0, 0);
+const R = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !$('newyear'), powerPreference: 'high-performance' });
+R.setPixelRatio(Math.min(devicePixelRatio, $('newyear') ? 1.25 : small ? 1.75 : 2)); // fireworks are soft light, extra pixels only cost speed
+ R.setClearColor(0, 0);
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
 const cam = new THREE.PerspectiveCamera(35, 1, .05, 200);
 let W = 1, H = 1, asp = 1;
@@ -114,7 +115,8 @@ const shift = (x, y) => cam.setViewOffset(W, H, -x * W, -y * H, W, H);
 await Promise.race([Promise.all([document.fonts.load('200px "Pinyon Script"', 'Noor'), document.fonts.load('40px Gloock', 'I love')]), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
 
 /* ---------- word atlas ---------- */
-const atlas = (() => {
+const night = !!$('newyear'); // that page has no flowers and no words, so it skips building them
+const atlas = !night && (() => {
   const c = document.createElement('canvas'); c.width = c.height = 2048;
   const g = c.getContext('2d'), cells = []; g.fillStyle = '#fff'; g.textBaseline = 'middle';
   LOVE.forEach((w, i) => {
@@ -244,7 +246,7 @@ function flower(o) {
 const ball = (m, x, y, z, r, col, sq = 1) => m.grid(5, 4, (u, v) => { const a = u * TAU, b = v * Math.PI; return [x + r * Math.sin(b) * Math.cos(a), y - r * sq * Math.cos(b), z + r * Math.sin(b) * Math.sin(a)]; }, (u, v) => tmp.copy(col).multiplyScalar(.6 + .45 * v));
 const roseO = { nu: 8, n: 34, a: [.3, 1.3], k: [-.7, .15], L: [.7, 1.05], r: [.02, .14], W: [1.5, .78] };
 const peonyO = { n: 46, a: [.3, 1.4], k: [-.8, -.75], L: [.75, 1.15], r: [.02, .2], W: [1, .72], ruf: .05, core: .88, nu: small ? 8 : 10, nv: 9 };
-const F = {
+const F = night ? {} : {
   rose: flower({ ...roseO, col: ['#3d0210', '#c00a2e', '#f0355a'], core: .7 }),
   wrose: flower({ ...roseO, col: ['#dcd3a4', '#fff5e6', '#ffffff'], core: .94 }),
   lily: flower({ n: 6, step: Math.PI / 3, a: [.3, .34], k: [1.15, 1.25], L: [1.5, 1.45], r: [.05, .07], W: [.8, .66], point: 1, ruf: .05, nu: 8, nv: 14, col: ['#b9d68c', '#fffdf5', '#ffffff'], core: 1, stamen: 1 }),
@@ -269,7 +271,7 @@ const lights = (sc, shadow) => {
 };
 
 /* ---------- scene 2: bouquets ---------- */
-const bouquets = (() => {
+const bouquets = !night && (() => {
   const scene = new THREE.Scene(), sky = lights(scene, true);
   const UP = V(0, 1, 0), M = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), v3 = V(0, 0, 0), sc = V(1, 1, 1);
   const dome = (n, max, R0, spin = 0) => Array.from({ length: n }, (_, i) => { const th = Math.sqrt((i + .4) / n) * max, f = i * 2.39996 + spin; return V(Math.sin(th) * Math.cos(f) * R0, Math.cos(th) * R0 * .82, Math.sin(th) * Math.sin(f) * R0); });
@@ -339,7 +341,7 @@ const bouquets = (() => {
 })();
 
 /* ---------- flower pictures, photographed once from the 3D flowers ---------- */
-const shots = (() => {
+const shots = !night && (() => {
   const s = new THREE.Scene(); lights(s); const c = new THREE.PerspectiveCamera(26, 1, .1, 50), m = new THREE.Mesh(F.rose, flowerMat); s.add(m);
   const rt = (w, h) => new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
   const snap = (t, geo, x, y, z, elev, dist, cy) => { m.geometry = geo; c.position.set(0, cy + Math.sin(elev) * dist, Math.cos(elev) * dist); c.lookAt(0, cy, 0); t.viewport.set(x, y, z, z); t.scissor.set(x, y, z, z); t.scissorTest = true; R.setRenderTarget(t); R.render(s, c); };
@@ -739,7 +741,8 @@ seed = small ? 732072091 : 1402209605; const newyear = $('newyear') && (() => {
   const pts = (geo, uniforms, vertexShader, fragmentShader) => [0, 1].map(f => { const o = new THREE.Points(geo, new THREE.ShaderMaterial({ uniforms: { ...uniforms, uFlip: { value: f } }, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader, fragmentShader })); o.frustumCulled = false; scene.add(o); return o; });
   const SPARK = 'varying vec3 c;varying float b;void main(){float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(1.,0.,d);gl_FragColor=vec4(mix(c,vec3(1.),a*a*a*.3),(a*a*.85+a*.15)*b);}';
   const shellG = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(I.length * 3), 3)).setAttribute('aD', new THREE.Float32BufferAttribute(D, 4)).setAttribute('aH', new THREE.Float32BufferAttribute(Hx, 3)).setAttribute('aI', new THREE.Float32BufferAttribute(I, 1));
-  const shells = pts(shellG, { uS: { value: S }, uC: { value: col }, uR: { value: rad }, uTime: time, uPx: px }, `attribute vec4 aD;attribute vec3 aH;attribute float aI;uniform vec4 uS[${K}];uniform vec3 uC[${K}];uniform float uR[${K}];uniform float uTime,uPx,uFlip;varying vec3 c;varying float b;
+  { const n = K * NS * TR, id = []; for (let i = 0; i < n; i++) id.push(i); for (let i = 0; i < n; i += 2) id.push(i); shellG.setIndex(id); }
+  const PER = NS * TR, shells = pts(shellG, { uS: { value: S }, uC: { value: col }, uR: { value: rad }, uTime: time, uPx: px }, `attribute vec4 aD;attribute vec3 aH;attribute float aI;uniform vec4 uS[${K}];uniform vec3 uC[${K}];uniform float uR[${K}];uniform float uTime,uPx,uFlip;varying vec3 c;varying float b;
     void main(){int i=int(aI+.5);vec4 s=uS[i];float age=s.w-aH.z*.4;vec3 p=vec3(s.xy,${Z}.);float z=0.;b=0.;c=uC[i];
       if(age>0.&&age<1.1){float t=age/1.1;p.x+=sin(s.x*3.)*(1.-t)*1.2+(aD.x*.05)*aH.z*4.;p.y=s.y*(1.-(1.-t)*(1.-t));b=step(aD.w,.07)*(1.-aH.z)*.9;c=vec3(1.,.8,.5);z=6.;}
       else if(age>=1.1){float t=age-1.1,wil=step(.5,s.z)*step(s.z,1.5),life=mix(2.1,3.1,wil)*(.72+.28*aD.w);vec3 d=aD.xyz*(.82+.18*aD.w);
@@ -773,13 +776,15 @@ seed = small ? 732072091 : 1402209605; const newyear = $('newyear') && (() => {
   let k = 0, next = 0, seen = -9, t0 = 0, said = 0, half = 14, queue = [];
   const launch = (now, X, Y, type, r) => { const i = k++ % K; at[i] = now; S[i].set(X, Y, type, 0); rad[i] = r; col[i].copy(HUE[Math.floor(Math.random() * HUE.length)]); if (type === 2) col[i].copy(HUE[0]); };
   const any = (now, side) => { const wd = Math.min(half * asp, 24), q = Math.random(), e = Math.random() * 2 - 1; launch(now, (side && asp > 1 ? Math.sign(e) * mix(.62, .9, Math.abs(e)) : e * .85) * wd, side && asp <= 1 ? 3.4 + Math.random() * 1.6 : 6.2 + Math.random() * 6.6, q < .5 ? 0 : q < .7 ? 1 : q < .85 ? 2 : 3, Math.min(6, 2.7 + wd * .15) * (.75 + Math.random() * .4)); };
-  return { scene, finale() { queue = still ? [] : Array.from({ length: 22 }, (_, i) => last + i * .16); }, tap(cx, cy) { if (!still) launch(last - .55, (cx / W - .5) * 2 * half * asp, clamp((HOR - cy / H) * 2 * half, 3, 17), Math.random() < .5 ? 2 : 0, 3.4); }, draw(p, now) {
+  return { scene, pair: cv, past: false, finale() { queue = still ? [] : Array.from({ length: 22 }, (_, i) => last + i * .16); }, tap(cx, cy) { if (!still) launch(last - .55, (cx / W - .5) * 2 * half * asp, clamp((HOR - cy / H) * 2 * half, 3, 17), Math.random() < .5 ? 2 : 0, 3.4); }, draw(p, now) {
     const T = still ? 2 : now; if (now - seen > .5) { t0 = now; next = now + .2; } seen = now;
     cam.fov = 50; half = Math.tan(25 * Math.PI / 180) * -Z; shift(0, HOR - .5); cam.position.set(0, 0, 0); cam.rotation.set(0, 0, 0);
-    if (!still && now > next) { any(now, p < .36 || p > .7); next = now + (p < .36 ? .8 : p < .68 ? 2.4 : .62) * (.6 + Math.random() * .8); }
+    if (!still && now > next) { any(now, p < .36 || p > .7); next = now + (this.past ? 2.6 : p < .36 ? .8 : p < .68 ? 2.4 : .62) * (.6 + Math.random() * .8); }
     while (queue.length && now > queue[0]) { any(now); queue.shift(); }
+    { let a = K, b = -1; for (let i = 0; i < K; i++) if (now - at[i] < 4.6) { a = Math.min(a, i); b = i; }
+      shells.forEach((o, f) => { o.visible = b >= a; o.onBeforeRender = () => shellG.setDrawRange(f ? K * PER + a * PER / 2 : a * PER, (b - a + 1) * PER / (f ? 2 : 1)); }); }
     glow.value.set(0, 0, 0); let sx = 0, sw = .001; for (let i = 0; i < K; i++) { S[i].w = now - at[i]; const f = S[i].w - 1.1, e = f > 0 ? Math.exp(-f * 1.7) * Math.min(1, f * 6) : 0; glow.value.addScaledVector(col[i], e * .3); sx += e * (S[i].x / (half * asp) / 2 + .5); sw += e; } glow.value.clampLength(0, .55); gx.value = mix(gx.value, sx / sw, .08);
-    const m = p > .5 ? 1 : 0; if (m !== tu.uM.value) { tu.uM.value = m; said = now; } const on = p < .34 || p > .7; if (!on) said = now; const start = Math.max(t0, said);
+    const m = p > .5 ? 1 : 0; if (m !== tu.uM.value) { tu.uM.value = m; said = now; } const on = p < .34 || (p > .7 && !this.past); if (!on) said = now; const start = Math.max(t0, said);
     tu.uT.value = still ? 3 : (now - start) % 8.5; tu.uW.value = Math.min(2 * half * asp * .84, 25); tu.uY.value = asp < 1 ? 9.4 : m ? 6.4 : 7.6; spell.forEach(o => o.visible = on);
     lu.uA.value = ss(.32, .44, p) * mix(1, .55, ss(.68, .8, p)); lu.uX.value = Math.min(2 * half * asp, 46); lamps.forEach(o => o.visible = lu.uA.value > .01);
     time.value = T; px.value = R.getPixelRatio() * clamp(H / 800, .85, 1.5); su.uAsp.value = asp;
@@ -892,8 +897,10 @@ const mouse = { x: 0, y: 0, used: false };
 addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = 1 - e.clientY / innerHeight * 2; mouse.used = true; }, { passive: true });
 const secs = [['sad', sad], ['open', open], ['stars', stars], ['newyear', newyear], ['rose', rose], ['bouquets', bouquets], ['portrait', portrait], ['us', bouquets], ['sweets', sweets], ['garden', garden], ['letter', bouquets], ['forever', ring]].filter(([id]) => $(id)).map(([id, sc]) => ({ el: $(id), sc, id }));
 const caps = $$('.cap').map(el => { const [a, b] = el.dataset.r.split(',').map(Number); return { el, a, b, s: el.closest('section').id }; });
+let dawn = 0;
 function size() {
   W = innerWidth; H = $('stage').firstElementChild.clientHeight || innerHeight; asp = W / H; R.setSize(W, H, false); cam.aspect = asp;
+  dawn = $('dawn') && $('dawn').offsetTop + innerHeight * .45;
   secs.forEach(s => { s.top = s.el.offsetTop; s.h = s.el.offsetHeight; });
 }
 new ResizeObserver(size).observe(document.body); addEventListener('resize', size); size();
@@ -929,15 +936,15 @@ const slip = () => { if (slips >= SLIP.length) return cheer(); const b = $('mood
 $('moodyes').onclick = cheer; $('moodno').onclick = slip; $('moodno').onpointerenter = e => { if (e.pointerType === 'mouse' && slips < SLIP.length) slip(); };
 }
 if ($('yr')) {
-$('yr').textContent = YEAR; $('boom').onclick = () => newyear.finale();
+$('yr').textContent = YEAR; $('morning').prepend(newyear.pair); $('boom').onclick = () => newyear.finale();
 let had = null;
-const tick = () => { const w = untilNewYear(new Date()); if (had && !w) { go($('newyear').offsetTop + ($('newyear').offsetHeight - innerHeight) * .9); setTimeout(() => newyear.finale(), still ? 0 : 1200); } had = w; // midnight while she watches
+const tick = () => { const w = untilNewYear(new Date()); if (had && !w && !document.activeElement?.closest('form')) { go($('newyear').offsetTop + ($('newyear').offsetHeight - innerHeight) * .9); setTimeout(() => newyear.finale(), still ? 0 : 1200); } had = w; // midnight while she watches
   $('wait').textContent = w ? `I couldn’t wait. ${w} until ${YEAR}.` : `${YEAR} is here, and I get to spend it with you.`; }; tick(); setInterval(tick, 1000);
 }
 
 // a tap anywhere leaves a few petals
 const petalSVG = '<svg viewBox="0 0 20 20" width="20" height="20"><path d="M10 18C-3 9 4 0 10 6 16 0 23 9 10 18z" fill="currentColor"/></svg>';
-addEventListener('click', e => { if (!e.clientX) return; if (here === 'newyear') e.target.closest('button') || newyear.tap(e.clientX, e.clientY); else burst(e.clientX, e.clientY, 9, 1); });
+addEventListener('click', e => { if (!e.clientX) return; if (e.target.closest('#newyear')) e.target.closest('button') || newyear.tap(e.clientX, e.clientY); else burst(e.clientX, e.clientY, 9, 1); });
 function burst(cx, cy, n, k) {
   if (still) return;
   for (let i = 0; i < n; i++) { const s = document.createElement('span'); s.innerHTML = petalSVG; s.style.cssText = `position:fixed;left:${cx - 10}px;top:${cy - 10}px;pointer-events:none;z-index:9;color:${['#ff3d6e', '#ff9dbd', '#fff0c2'][i % 3]}`; document.body.append(s);
@@ -950,7 +957,8 @@ function frame(ms) {
   const now = ms / 1000, dt = Math.min(.05, now - last); last = now;
   sy = still || Math.abs(scrollY - sy) > innerHeight * 3 ? scrollY : mix(sy, scrollY, 1 - Math.exp(-dt * 9));
   const vh = innerHeight; let i = 0; while (i < secs.length - 1 && sy > secs[i].top + secs[i].h - vh * .5) i++;
-  const s = secs[i]; here = s.id; song?.play(here === 'letter' || here === 'forever'); const p = clamp((sy - s.top) / Math.max(1, s.h - vh)), next = secs[i + 1];
+  const s = secs[i]; here = s.id; if (dawn) { newyear.past = scrollY > s.top + s.h - vh * .55; if (scrollY > dawn) return; } // the letter covers the sky, so let the phone rest
+  song?.play(here === 'letter' || here === 'forever'); const p = clamp((sy - s.top) / Math.max(1, s.h - vh)), next = secs[i + 1];
   // fade through the hand-over between two sections
   const inn = i ? clamp((sy - s.top + vh * .5) / (vh * .5)) : 1, out = next ? clamp((s.top + s.h - vh * .5 - sy) / (vh * .5)) : 1;
   canvas.style.opacity = ss(0, 1, Math.min(inn, out));
