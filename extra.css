@@ -3,10 +3,10 @@
 #menu{position:fixed;top:12px;right:12px;z-index:20;font:400 18px/1.3 "Alegreya Sans",system-ui,sans-serif}
 #menu summary{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;list-style:none;cursor:pointer;color:#c4164a;background:#fffaf6e6;box-shadow:0 4px 16px #0003}
 #menu summary::-webkit-details-marker{display:none}
-#menu nav{position:absolute;right:0;top:56px;width:max-content;padding:8px;border-radius:16px;background:#fffaf6;box-shadow:0 14px 44px #0005}
+#menu nav{max-height:calc(100svh - 84px);overflow:auto;position:absolute;right:0;top:56px;width:max-content;padding:8px;border-radius:16px;background:#fffaf6;box-shadow:0 14px 44px #0005}
 #menu a{display:block;padding:11px 18px;border-radius:10px;color:#4b1226;text-decoration:none}
 #menu .shut{display:flex;justify-content:space-between;align-items:center;gap:26px;color:#4b1226b8}
-#menu small{display:flex;align-items:center;gap:6px;font-size:15px}
+#menu small{display:flex;align-items:center;gap:6px;font-size:15px;font-variant-numeric:tabular-nums}
 #menu a:hover{background:#ffe6ec}
 #menu a[aria-current]{color:#c4164a;font-weight:500}
 #menu :focus-visible{outline:2px solid #c4164a;outline-offset:3px}
@@ -30,3 +30,12 @@ body.solo{margin:0;color:var(--ink);font:400 clamp(18px,1.35vw,21px)/1.5 "Alegre
 #sound{position:fixed;top:12px;right:68px;z-index:20;width:46px;height:46px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#c4164a;background:#fffaf6e6;box-shadow:0 4px 16px #0003}
 #sound[hidden]{display:none}
 #sound:focus-visible{outline:2px solid #c4164a;outline-offset:3px}
+#down{position:fixed;left:50%;bottom:14px;translate:-50%;z-index:5;opacity:0;transition:opacity .8s;pointer-events:none;animation:nudge 1.8s ease-in-out infinite}
+#down.on{opacity:.85}
+@keyframes nudge{50%{transform:translateY(7px)}}
+html.loading::before,html.came::before{content:"";position:fixed;inset:0;z-index:90;background:var(--load,#16061a)}
+html.came::before{pointer-events:none;animation:gone .7s forwards}
+@keyframes gone{to{opacity:0;visibility:hidden}}
+html.loading::after{content:"";position:fixed;inset:0;margin:auto;width:58px;height:58px;z-index:91;background:#ff5c86;-webkit-mask:var(--heart) center/contain no-repeat;mask:var(--heart) center/contain no-repeat;--heart:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 18C-3 9 4 0 10 6 16 0 23 9 10 18z'/%3E%3C/svg%3E");animation:beat 1.1s ease-in-out infinite}
+@keyframes beat{15%,45%{transform:scale(1.18)}30%{transform:scale(1.02)}70%{transform:none}}
+@media(prefers-reduced-motion:reduce){html.loading::after,#down{animation:none}}

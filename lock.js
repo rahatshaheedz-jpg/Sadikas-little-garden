@@ -5,10 +5,15 @@ const OPENS = {
   'home.html': '2026-12-26T00:00',
   'eyes.html': '2026-12-27T00:00',
   'jar.html': '2026-12-28T00:00',
-  'newyear.html': '2026-12-31T19:00',
+  'bored.html': '2026-12-29T00:00',
+  'letters.html': '2026-12-30T00:00',
+  'newyear.html': '2026-12-31T14:00',
 };
 // To look around early, open index.html?peek=yes once on your own phone. index.html?peek=no locks it again.
 // shortcut: the lock trusts the visitor's clock and the files are public, so it is a surprise-keeper, not security; use a server if it must be secret.
 const peek = (() => { try { const v = new URLSearchParams(location.search).get('peek'); if (v === 'yes') localStorage.setItem('noor-peek', '1'); if (v === 'no') localStorage.removeItem('noor-peek'); return localStorage.getItem('noor-peek') === '1'; } catch { return false; } })();
 const opensAt = page => OPENS[page] ? +new Date(OPENS[page]) : 0, locked = page => !peek && Date.now() < opensAt(page);
 { const page = location.pathname.split('/').pop(); if (locked(page)) { document.documentElement.style.display = 'none'; location.replace('locked.html?p=' + page); } }
+// pages with <html class="loading"> show a beating heart until their first picture is drawn
+const loaded = () => document.documentElement.classList.contains('loading') && document.documentElement.classList.replace('loading', 'came');
+setTimeout(loaded, 15000); // never leave anyone stuck on the heart

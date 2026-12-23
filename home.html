@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="loading" style="--load:#4a3a6e">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Our home, one day</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="lock.js"></script>
-<link rel="icon" href="data:,">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 18C-3 9 4 0 10 6 16 0 23 9 10 18z' fill='%23e0245e'/%3E%3C/svg%3E">
+<link rel="modulepreload" crossorigin href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&family=Gloock&family=Pinyon+Script&display=swap">
@@ -66,6 +67,11 @@ const lamps = [], rooms = WIN.map(([x, y], i) => { const g = group(F, x, y - S2,
 { // porch, door, path
   add(F, box(1.5, .1, .9), trim, 0, .0, .42); add(F, box(1.1, .1, .4), trim, 0, -.07, 1); for (const s of [-1, 1]) add(F, box(.07, 1.7, .1), trim, s * .455, .85, .03); add(F, box(1.05, .1, .14), trim, 0, 1.67, .05); add(F, box(.9, 1.7, .05), new THREE.MeshBasicMaterial({ color: '#ffd28a' }), 0, .82, -.6).name = 'hall'; add(F, box(.05, 1.7, .5), mat('#ffdca0'), -.45, .82, -.38); add(F, box(.05, 1.7, .5), mat('#ffdca0'), .45, .82, -.38); }
 const door = group(F, -.42, .02, 0); add(door, box(.84, 1.6, .06), mat('#c4164a', { roughness: .5 }), .42, .8, -.03); add(door, ball(.035), mat('#e8c265', { metalness: .8, roughness: .3 }), .75, .78, .04); { const h = new THREE.Shape(); for (let i = 0; i < 40; i++) { const a = i / 40 * TAU, x = .009 * 16 * Math.sin(a) ** 3, y = .009 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)); i ? h.lineTo(x, y) : h.moveTo(x, y); } var heartG = new THREE.ExtrudeGeometry(h, { depth: .02, bevelSize: .01, bevelThickness: .01 }); add(door, heartG, trim, .42, 1.18, .0); }
+const us = group(F, 0, .05, -.33); { // the two of them, waiting behind the door
+  const skin = mat('#d99a72'), hair = mat('#2a1714'), him = group(us, -.13, 0, 0), her = group(us, .14, 0, .06); us.name = 'us';
+  add(him, new THREE.CapsuleGeometry(.105, .5, 6, 18), mat('#25222e'), 0, .74, 0).scale.set(1.12, 1, .8); for (const s of [-1, 1]) add(him, cyl(.05, .045, .5), mat('#3a4766'), s * .055, .26, 0); add(him, ball(.105), skin, 0, 1.2, 0); add(him, ball(.112), hair, 0, 1.235, -.02).scale.set(1.02, .86, 1);
+  add(her, lathe([[.23, .04], [.2, .3], [.1, .66], [.105, .84], [.05, .93], [0, .94]]), mat('#ffb3c6', { side: 2 }), 0, 0, 0); for (const s of [-1, 1]) add(her, cyl(.026, .024, .2), skin, s * .06, .02, 0); add(her, ball(.095), skin, -.015, 1.03, .01); add(her, ball(.108), hair, -.01, 1.06, -.025); add(her, new THREE.CapsuleGeometry(.088, .24, 6, 16), hair, 0, .88, -.055); her.rotation.z = .07;
+  add(us, heartG, mat('#ff3d6e', { emissive: '#c4164a', emissiveIntensity: .6 }), 0, 1.42, .05).scale.setScalar(.42); }
 const porch = new THREE.PointLight('#ffb866', 0, 7, 1.4); porch.position.set(0, 1.3, 1.1); F.add(porch);
 
 /* ---------- four small dreams ---------- */
@@ -94,12 +100,12 @@ dots(26, i => [1.35, i / 26, -1.7], 'float l=fract(p.y+t*.07);p.y=5.65+l*2.6;p.x
 const say = [...document.querySelectorAll('.dream')], N = say.length - 1, pos = V(0, 0, 0), look = V(0, 0, 0), a = V(0, 0, 0), b = V(0, 0, 0); let p = -1;
 const shot = (i, P, L) => { const tall = asp < 1; if (i > 0 && i < N) { const [x, y] = WIN[i - 1], d = tall ? Math.max(4.4, 1.34 / (2 * Math.tan(.3054) * asp)) : 3.5; P.set(x * (tall ? .96 : .9), y + .1, d); L.set(x, y, 0); } else { const d = tall ? Math.max(13, 6.7 / (2 * Math.tan(.3054) * asp)) : 12.6, e = i ? 0 : 1; P.set(e * 2.6, 2 + e * .5, d); L.set(0, 2.4, 0); } };
 const side = i => asp < 1 ? (i > 0 && i < N ? [0, .16] : [0, -.13]) : i > 0 && i < N ? [-.19, 0] : [-.2, 0];
-R.setAnimationLoop(ms => { const now = still ? 0 : ms / 1000, max = document.documentElement.scrollHeight - innerHeight, want = clamp(scrollY / Math.max(1, max)) * N; p = p < 0 || still ? want : p + (want - p) * .12;
+R.setAnimationLoop(ms => { loaded(); pace(R, ms); const now = still ? 0 : ms / 1000, max = document.documentElement.scrollHeight - innerHeight, want = clamp(scrollY / Math.max(1, max)) * N; p = p < 0 || still ? want : p + (want - p) * .12;
   const i = Math.min(N - 1, Math.floor(p)), f = ss(.22, .78, p - i); shot(i, a, b); pos.copy(a); look.copy(b); shot(i + 1, a, b); pos.lerp(a, f); look.lerp(b, f); scene.fog.near = pos.z + 2; scene.fog.far = pos.z + 22; if (i > 0 && i < N - 1) pos.z += Math.sin(f * Math.PI) * 1.6; const o = side(i), q = side(i + 1); cam.position.copy(pos); cam.lookAt(look); cam.setViewOffset(W, H, W * mix(o[0], q[0], f), H * mix(o[1], q[1], f), W, H); cam.updateProjectionMatrix();
   say.forEach((s, k) => { const v = 1 - ss(.16, .36, Math.abs(p - k)); s.style.opacity = v; s.style.visibility = v > .01 ? 'visible' : 'hidden'; });
   const n = ss(.1, 1.1, p), end = ss(N - .75, N - .1, p); sky.material.uniforms.n.value = n; star.opacity = n * .9; amb.intensity = mix(1.7, .62, n); sun.intensity = mix(2.3, .5, n); sun.color.set('#ffb48a').lerp(a.isVector3 && C('#93a8ff'), n); lamps.forEach(([l, m], k) => { l.intensity = 2.1 * ss(k + .45, k + .85, p) * (1 + .03 * Math.sin(now * 3 + k)); m.intensity = l.intensity * .5; });
   door.rotation.y = -end * 1.75; porch.intensity = end * 9; F.getObjectByName('hall').material.color.set('#ffd28a').multiplyScalar(.15 + end * 1.1); F.getObjectByName('attic').material.color.set('#ffcf7d').multiplyScalar(.12 + end); glow.t.value = now; glow.k.value = n; glow.px.value = H * R.getPixelRatio() / 720;
-  tail.rotation.z = Math.sin(now * 1.6) * .14; cat.getObjectByName('head').rotation.set(0, Math.sin(now * .5) * .35, Math.sin(now * .7) * .06); globe.rotation.y = now * .4; plane.rotation.y = now * .35; chairs.forEach((c, k) => { c.rotation.x = Math.sin(now * 1.5 + k * .5) * .07; }); R.render(scene, cam); });
+  us.rotation.z = Math.sin(now * 1.1) * .025; tail.rotation.z = Math.sin(now * 1.6) * .14; cat.getObjectByName('head').rotation.set(0, Math.sin(now * .5) * .35, Math.sin(now * .7) * .06); globe.rotation.y = now * .4; plane.rotation.y = now * .35; chairs.forEach((c, k) => { c.rotation.x = Math.sin(now * 1.5 + k * .5) * .07; }); R.render(scene, cam); });
 </script>
 </body>
 </html>
