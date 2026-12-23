@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Queen of the night</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&family=Gloock&family=Pinyon+Script&display=swap">
+<link rel="stylesheet" href="extra.css">
+<style>
+body.solo{--ink:#f3f0ff;background:#03040d}
+#gl{cursor:pointer}
+header,footer{text-shadow:0 0 22px #03040d}
+#say>*{transition:opacity .9s}
+.away{opacity:0}
+.fixed header p{max-width:52ch}
+</style>
+</head>
+<body class="solo">
+<canvas id="gl" aria-hidden="true"></canvas>
+<main class="fixed">
+  <header id="say"><h1 id="t">Some flowers wait for the dark</h1><p id="s" aria-live="polite">Touch the sky and wake her up.</p></header>
+  <footer><button class="pill" id="go">Let the moonlight in</button></footer>
+</main>
+<script src="extra.js"></script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+const $ = id => document.getElementById(id), TAU = Math.PI * 2, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const V = (x, y, z) => new THREE.Vector3(x, y, z), C = h => new THREE.Color(h); let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const R = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, alpha: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, .05, 200); let W = 1, H = 1, asp = 1;
+const size = () => { W = innerWidth; H = $('gl').clientHeight || innerHeight; asp = W / H; R.setSize(W, H, false); cam.aspect = asp; }; addEventListener('resize', size); size();
+const small = Math.min(innerWidth, innerHeight) < 600, u = { uT: { value: 0 }, uF: { value: 0 }, uB: { value: 0 }, uA: { value: 0 }, uP: { value: 1 }, uW: { value: 0 } };
+const NOISE = `float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
+  float land(vec2 q){float m=exp(-dot(q-vec2(0.,-.6),q-vec2(0.,-.6))*.55)*.62;return m+(ns(q*.55+3.)*.9+ns(q*1.7)*.22-.42)*smoothstep(1.,4.5,length(q-vec2(0.,1.)))*smoothstep(3.,-1.5,q.y);}`;
+const DOT = 'varying vec3 c;varying float b;void main(){float d=length(gl_PointCoord-.5)*2.,a=smoothstep(1.,0.,d);gl_FragColor=vec4(c+a*a*a*.25,a*a*b);}';
+const cloud = (attrs, vertexShader, order = 0, parent = scene) => { const g = new THREE.BufferGeometry(), n = Object.values(attrs)[0]; for (const [k, [a, s]] of Object.entries(attrs)) g.setAttribute(k, new THREE.Float32BufferAttribute(a, s)); if (!attrs.position) g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(n[0].length / n[1] * 3), 3));
+  const o = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'uniform float uT,uF,uB,uA,uP,uW;varying vec3 c;varying float b;' + vertexShader, fragmentShader: DOT })); o.frustumCulled = false; o.renderOrder = order; parent.add(o); return o; };
+
+/* ---------- sky: moon glow and one long beam ---------- */
+const MOON = V(2.7, 3.25, -5), sky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: { ...u, uM: { value: new THREE.Vector2(.8, .8) }, uC: { value: new THREE.Vector2(.5, .5) }, uS: { value: 1 } }, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,1.,1.);}', fragmentShader: `uniform vec2 uM,uC;uniform float uS,uA,uT,uB;varying vec2 v;void main(){vec2 a=vec2(uS,1.),q=(v-uM)*a,d=normalize((uC-uM)*a);float l=dot(q,d),x=abs(q.x*d.y-q.y*d.x),w=.05+max(l,0.)*.3;
+  float beam=smoothstep(w,0.,x)*smoothstep(-.02,.1,l)*exp(-l*1.5)*(.9+.1*sin(uT*.7+x*30.));vec3 c=mix(vec3(.012,.014,.045),vec3(.02,.022,.1),v.y);c+=vec3(.08,.13,.55)*exp(-length(q)*3.2)*uA+vec3(.13,.17,.55)*beam*uA*(1.-.45*uB);c+=vec3(.2,.16,.26)*exp(-length((v-uC)*a)*3.6)*uB*.75;gl_FragColor=vec4(c,1.);}` })); sky.frustumCulled = false; sky.renderOrder = -5; scene.add(sky);
+{ const p = [], r = []; for (let i = 0; i < 700; i++) { p.push((rnd() - .5) * 34, rnd() * 14 - 3, -12); r.push(rnd()); } cloud({ position: [p, 3], r: [r, 1] }, 'attribute float r;void main(){c=vec3(.8,.84,1.);b=(.2+.5*r)*(.6+.4*sin(uT*(.7+r*2.)+r*80.));gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=uP*(1.6+2.*r*r);}', -4); }
+{ const p = [], n = small ? 5000 : 9000; for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + .5) / n, a = i * 2.39996, s = Math.sqrt(1 - y * y); if (s * Math.sin(a) > -.1) p.push(s * Math.cos(a), y, s * Math.sin(a)); } const m = cloud({ position: [p, 3] }, NOISE + 'void main(){vec3 n=position;float t=ns(n.xy*2.6+4.)*.65+ns(n.xy*7.)*.35;c=mix(vec3(.28,.42,1.),vec3(.86,.92,1.),smoothstep(.3,.7,t));b=uA*(.16+.75*smoothstep(.28,.75,t))*(.35+.65*smoothstep(-.7,.7,n.x*-.4+n.y*.5+n.z*.6));gl_Position=projectionMatrix*modelViewMatrix*vec4(n,1.);gl_PointSize=uP*2.6;}', -3); m.position.copy(MOON); m.scale.setScalar(.82); m.name = 'moon'; }
+
+/* ---------- the ground, drawn in dew ---------- */
+{ const p = [], r = []; const n = small ? 15000 : 30000; for (let i = 0; i < n; i++) { const z = 3.2 - 9 * rnd() ** 1.1, row = rnd() < .45; p.push((rnd() - .5) * (9 + (3.2 - z) * 1.7), row ? Math.round(z * 5) / 5 : z); r.push(rnd()); }
+  cloud({ q: [p, 2], r: [r, 1] }, NOISE + `attribute vec2 q;attribute float r;void main(){float y=land(q)-1.72,w=step(y,-1.67);vec3 p=vec3(q.x,max(y,-1.7),q.y);p.y+=w*sin(uT*1.2+q.x*4.+q.y*6.)*.008;c=mix(vec3(.16,.5,.36),vec3(.75,.95,.9),pow(r,5.));c=mix(c,vec3(.25,.35,.75),w);float near=exp(-dot(q,q)*.22);c+=vec3(.8,.75,.5)*near*uB*.35;b=(.3+.7*pow(r,5.))*(.45+.55*uA)*mix(1.,.45,w)*(1.+near*uB);b*=.75+.25*sin(uT*2.+r*90.);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);gl_PointSize=uP*(2.3+2.6*pow(r,6.));}`, -2);
+  const a = [], s = []; for (let k = 0; k < 15; k++) for (let i = 0; i < 170; i++) { a.push(k / 15 * TAU + .2, i / 170, rnd()); s.push(rnd()); } // glowing roots
+  cloud({ q: [a, 3], r: [s, 1] }, NOISE + `attribute vec3 q;attribute float r;void main(){float d=q.y*1.55,a=q.x+.22*sin(q.y*5.+q.x*7.);vec2 g=vec2(cos(a)*d*1.15,sin(a)*d-.6+.35);g+=(q.z-.5)*.02;vec3 p=vec3(g.x,land(g)-1.7,g.y);float on=smoothstep(q.y,q.y+.12,uW*1.15);c=mix(vec3(1.,.8,.35),vec3(.7,1.,.75),q.y);b=on*(1.-q.y*.75)*(.5+.4*sin(uT*2.4-q.y*9.+q.x*3.));gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);gl_PointSize=uP*2.7;}`, -1); }
+
+/* ---------- petals: one surface shared by the dust and the thin skin ---------- */
+const PET = `vec3 pet(float phi,float t,float w,float u,float v,float B){float o=smoothstep(0.,1.,clamp(B*1.5-(1.-min(t,1.))*.5,0.,1.));
+  float a=mix(1.5,mix(1.3,.1,min(t,1.1)),o),k=mix(.12,mix(.75,.42,t),o),L=mix(.62,1.42,t)*mix(.72,1.,o),e=a+k*v,r=.05+.1*t+L*(sin(e)-sin(a))/k*1.,y=L*(cos(a)-cos(e))/k;
+  float W=w*pow(max(sin(3.1416*pow(clamp(v,0.,1.),.78)),0.),.62)*mix(.7,1.,o);y+=u*u*W*.55-.02*t;r-=u*u*W*.12;vec2 d=vec2(cos(phi),sin(phi)),s=vec2(-d.y,d.x);vec2 q=d*r+s*u*W;return vec3(q.x,y+.012*sin(uT*1.3+phi*3.)*v,q.y);}
+  vec3 tilt(vec3 p){float x=1.02+.03*sin(uT*.6);p.yz=mat2(cos(x),sin(x),-sin(x),cos(x))*p.yz;return p;}`;
+const bloom = new THREE.Group(); scene.add(bloom); const petals = []; [[6, .05], [8, .26], [10, .5], [12, .74], [13, 1]].forEach(([n, t], l) => { for (let i = 0; i < n; i++) petals.push([(i + l * .37 + rnd() * .12) / n * TAU, t + (rnd() - .5) * .05, mix(.24, .43, t)]); });
+{ const a = [], q = [], per = small ? 620 : 1250; const put = (p, k, u_, v) => { a.push(...p, k); q.push(u_, v, rnd(), rnd()); };
+  petals.forEach(p => { const n = Math.round(per * (.45 + .75 * p[1])); for (let i = 0; i < n; i++) { const m = rnd(), v = rnd() ** .8; if (m < .2) put(p, 1, (rnd() < .5 ? -1 : 1) * (1 - rnd() * .03), v); else if (m < .42) { const vein = Math.round((rnd() * 2 - 1) * 4) / 4.6; put(p, 2, vein * (.35 + .65 * v), v); } else put(p, 0, rnd() * 2 - 1, v); } });
+  for (let k = 0; k < 30; k++) { const p = [(k + rnd() * .5) / 30 * TAU, 1.3 + rnd() * .4, .045 + rnd() * .02]; for (let i = 0; i < (small ? 300 : 560); i++) put(p, 3, rnd() * 2 - 1, rnd()); }
+  for (let k = 0; k < 64; k++) { const p = [rnd() * TAU, -.35 + rnd() * .3, .008]; for (let i = 0; i < 26; i++) put(p, i > 19 ? 5 : 4, rnd() * 2 - 1, i > 19 ? 1 : i / 20); }
+  cloud({ a: [a, 4], q: [q, 4] }, PET + `attribute vec4 a,q;void main(){float g=smoothstep(0.,1.,clamp(uF*1.8-q.z*.8,0.,1.));vec3 p=tilt(pet(a.x,a.y,a.z,q.x,q.y,uB));float s=q.w*6.283,h=q.z*2.-1.;vec3 f=vec3(cos(s)*sqrt(1.-h*h),h,sin(s)*sqrt(1.-h*h))*(.25+1.7*fract(q.z*7.3+q.w))*smoothstep(0.,.35,uF);float tw=(1.-g)*3.;f.xy=mat2(cos(tw),sin(tw),-sin(tw),cos(tw))*f.xy;p=mix(f,p,g);
+    vec3 w=mix(vec3(1.,.97,.86),vec3(.95,.95,1.),smoothstep(.0,.9,a.y));c=w;float al=.2;if(a.w>.5){c=mix(w,vec3(.95,.85,1.),.35);al=.52;}if(a.w>1.5){c=w;al=.34;}if(a.w>2.5){c=mix(vec3(.9,.38,.12),vec3(1.,.7,.36),q.y);al=1.;}if(a.w>3.5){c=vec3(1.,.88,.45);al=.5;}if(a.w>4.5)al=.9;
+    if(a.w<2.5)al*=mix(.3,1.05,smoothstep(0.,.8,a.y));c=mix(mix(vec3(.75,.55,1.),vec3(1.,.8,.85),q.w),c,g);b=smoothstep(.0,.12,uF)*mix(.5,al,g)*(.8+.2*sin(uT*3.+q.z*120.));vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=uP*(1.5+1.7*q.w*q.w+step(4.5,a.w)*2.4)*8.2/-m.z;}`, 3, bloom);
+  const g = new THREE.InstancedBufferGeometry(), pl = new THREE.PlaneGeometry(2, 1, 8, 16); g.index = pl.index; g.attributes.position = pl.attributes.position; g.instanceCount = petals.length; g.setAttribute('a', new THREE.InstancedBufferAttribute(new Float32Array(petals.flat()), 3));
+  const skin = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthTest: false, depthWrite: false, side: 2, blending: THREE.AdditiveBlending, vertexShader: 'uniform float uT,uB;attribute vec3 a;varying vec3 k;' + PET + 'void main(){float v=position.y+.5;k=vec3(position.x,v,a.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(tilt(pet(a.x,a.y,a.z,position.x,v,uB)),1.);}', fragmentShader: 'uniform float uF;varying vec3 k;void main(){float e=.045+.09*pow(abs(k.x),5.)+.07*pow(k.y,7.);gl_FragColor=vec4(mix(vec3(1.,.9,.68),vec3(1.,.97,.95),k.z),e*mix(.6,1.5,k.z)*smoothstep(.75,1.,uF));}' })); skin.frustumCulled = false; skin.renderOrder = 2; bloom.add(skin); }
+
+/* ---------- lotuses, golden buds, butterflies ---------- */
+{ const at = [[-3, -.4], [-2.35, 1.35], [2.55, .9], [3.5, -1], [-4.2, -2], [1.35, 1.95], [-1.1, 2.1], [4.6, .5]], a = [], q = []; at.forEach(([x, z], i) => { for (let k = 0; k < 11; k++) for (let j = 0; j < 46; j++) { a.push(x, z, .26 + .1 * (i % 3), k * 2.4 + i); q.push(rnd() * 2 - 1, rnd(), k < 5 ? .35 : .85); } });
+  cloud({ a: [a, 4], q: [q, 3] }, PET + `attribute vec4 a;attribute vec3 q;void main(){vec3 p=pet(a.w,q.z,.3,q.x,q.y,.35+.55*uB)*a.z*1.25;p+=vec3(a.x,-1.66+.012*sin(uT+a.x),a.y);c=mix(vec3(1.,.72,.88),vec3(1.),q.y);b=.85*(.25+.75*uA);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);gl_PointSize=uP*2.7;}`);
+  const s = [], t = []; [[-3.05, -.15, -.5, .35, .36], [-2.1, -.55, .2, -.35, .4], [2.35, -.75, .55, -.75, .52], [3.7, -.2, -1, .4, .4], [-4.1, .35, -1.4, .2, .4]].forEach(b => { for (let i = 0; i < 900; i++) { s.push(b[0], b[1], b[2], b[3]); t.push(i / 900, rnd() * TAU, b[4]); } });
+  cloud({ a: [s, 4], q: [t, 3] }, `attribute vec4 a;attribute vec3 q;void main(){float r=.36*pow(sin(3.1416*q.x),.8),st=abs(sin(q.y*4.));vec3 p=vec3(cos(q.y)*r,(q.x-.5)*1.5,sin(q.y)*r)*q.z;float z=a.w+.08*sin(uT*.8+a.x);p.xy=mat2(cos(z),sin(z),-sin(z),cos(z))*p.xy;p+=a.xyz;p.y+=.05*sin(uT*.7+a.x*2.);c=mix(vec3(1.,.5,.14),vec3(1.,.86,.5),st*st);b=(.3+.7*st*st)*(.2+.8*uA)*step(0.,sin(q.y)+.35);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);gl_PointSize=uP*3.;}`);
+  const PATH = `vec3 path(float t,float k){float d=k*2.1;return vec3((2.5+.5*sin(k*9.))*sin(t*.31+d)+.5*sin(t*.83+d*2.),.75+.7*sin(t*.43+d*3.)+.22*sin(t*1.1+d),.6+1.1*cos(t*.31+d));}`, e = [], f = []; const NB = 4;
+  for (let k = 0; k < NB; k++) { for (let i = 0; i < 620; i++) { const w = rnd() < .62, th = rnd() * TAU, r = rnd() ** .42 * (w ? 1 : .68) * (.72 + .28 * Math.abs(Math.sin(2 * th))); e.push(k, i % 2 ? 1 : -1, w ? 0 : 1, 0); f.push(.5 + r * .5 * Math.cos(th) * (w ? 1 : .85), (w ? .32 : -.3) + r * .42 * Math.sin(th), r); } for (let i = 0; i < 950; i++) { e.push(k, 0, 0, 1); f.push(rnd() ** 1.3, rnd() - .5, rnd() - .5); } }
+  cloud({ a: [e, 4], q: [f, 3] }, PATH + `attribute vec4 a;attribute vec3 q;void main(){vec3 col=a.x<.5?vec3(1.,.62,.3):a.x<1.5?vec3(.82,.5,1.):a.x<2.5?vec3(1.,.5,.75):vec3(.5,.7,1.);vec3 p;float z;
+    if(a.w<.5){vec3 o=path(uT,a.x),d=normalize(path(uT+.1,a.x)-o);float fl=.1+.85*abs(sin(uT*6.5+a.x*2.));p=vec3(q.x*cos(fl)*a.y,q.y,q.x*sin(fl));float r=-atan(d.x,max(.6,abs(d.y)))*.45;p.xy=mat2(cos(r),sin(r),-sin(r),cos(r))*p.xy;p=p*.3+o;c=mix(col,vec3(1.),smoothstep(.75,.2,q.z)*.6);b=.75+.25*smoothstep(.8,1.,q.z);z=3.;}
+    else{float l=q.x*5.2;p=path(uT-l,a.x)+vec3(q.y,q.z,q.y*q.z)*(.05+.34*q.x);p.y-=l*l*.012;c=mix(col,vec3(.75,.6,1.),q.x);b=(1.-q.x)*(.55+.45*sin(uT*4.+q.y*80.));z=2.2+2.4*fract(q.y*37.);}
+    b*=uB;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);gl_PointSize=uP*z;}`, 4); }
+const spark = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), new THREE.ShaderMaterial({ uniforms: { k: { value: 0 } }, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'varying vec2 v;void main(){v=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float k;varying vec2 v;void main(){float d=length(v)*2.;gl_FragColor=vec4(mix(vec3(.75,.7,1.),vec3(1.,.97,.9),exp(-d*9.)),(exp(-d*d*90.)+exp(-d*7.)*.45)*k*smoothstep(1.,.5,d));}' })); spark.renderOrder = 6; scene.add(spark);
+
+/* ---------- one night, from dark to open ---------- */
+let t0 = -1, mx = 0, my = 0, px = 0, py = 0, now = 0; const wake = () => { t0 = now; $('go').disabled = true; $('say').classList.add('go'); for (const k of ['t', 's']) $(k).classList.add('away'); setTimeout(() => { $('t').textContent = 'Queen of the night'; $('s').textContent = 'She opens when everything else goes dark. Noor means light, and you do the same for me.'; for (const k of ['t', 's']) $(k).classList.remove('away'); $('go').disabled = false; $('go').textContent = 'Let her bloom again'; }, still ? 0 : 6800); };
+$('go').onclick = e => { e.stopPropagation(); wake(); }; $('gl').onclick = () => t0 < 0 && wake(); addEventListener('pointermove', e => { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; }, { passive: true });
+const v3 = V(0, 0, 0), HEART = V(0, .3, 0);
+R.setAnimationLoop(ms => { now = ms / 1000; const t = t0 < 0 ? -1 : still ? 99 : now - t0, tall = asp < 1; px = mix(px, still ? 0 : mx, .04); py = mix(py, still ? 0 : my, .04);
+  const fall = ss(.2, 2.2, t), form = ss(2.6, 5.6, t); u.uT.value = still ? 3 : now; u.uA.value = mix(.5, 1, ss(0, 1.6, t)); u.uW.value = ss(2, 3.4, t); u.uF.value = t < 2.1 ? 0 : clamp(ss(2.1, 3.1, t) * .36 + form * .64); u.uB.value = ss(4.6, 8.6, t); u.uP.value = R.getPixelRatio() * clamp(H / 820, .85, 1.5);
+  const d = tall ? Math.max(9.6, 3.95 / asp) : 7.6; cam.position.set(px * .55, .55 - py * .2, d); cam.lookAt(0, .32, 0); cam.setViewOffset(W, H, 0, -H * (tall ? .02 : .06), W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  const mo = scene.getObjectByName('moon'); mo.position.x = tall ? 1.5 : MOON.x + 1; mo.position.y = tall ? 2.95 : 2.2; mo.scale.setScalar(tall ? .55 : .8); const s = sky.material.uniforms; v3.copy(mo.position).project(cam); s.uM.value.set(v3.x / 2 + .5, v3.y / 2 + .5); v3.copy(HEART).project(cam); s.uC.value.set(v3.x / 2 + .5, v3.y / 2 + .5); s.uS.value = asp;
+  bloom.position.copy(HEART); bloom.rotation.z = still ? 0 : now * .03; bloom.scale.setScalar(tall ? .8 : .92);
+  spark.position.copy(mo.position).lerp(HEART, fall); spark.position.x += Math.sin(fall * Math.PI) * -.7; spark.scale.setScalar(.35 + fall * .5 + ss(2.1, 2.5, t) * 1.5); spark.material.uniforms.k.value = t < 0 ? 0 : ss(.1, .5, t) * (1 - ss(2.5, 4.4, t) * .93) * (t > 6 ? 1 - ss(6, 8, t) * .7 : 1); R.render(scene, cam); });
+</script>
+</body>
+</html>

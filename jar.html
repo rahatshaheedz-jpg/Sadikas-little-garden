@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The love jar</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&family=Gloock&family=Pinyon+Script&display=swap">
+<link rel="stylesheet" href="extra.css">
+<style>
+body.solo{--ink:#17324a;background:#b7d8ec}
+#gl{touch-action:none;cursor:grab}
+footer{display:grid;gap:10px;justify-items:center}
+.plain{min-height:44px;padding:0 14px;text-decoration:underline;text-underline-offset:4px}
+#note{position:fixed;inset:0;margin:auto;width:min(380px,84vw);height:fit-content;border:0;padding:0;background:none;overflow:visible;perspective:900px}
+#note::backdrop{background:#17324a66}
+#paper{padding:46px 34px 30px;text-align:center;color:#4b1226;box-shadow:0 26px 70px #17324a66;transform-origin:50% 0;animation:unfold .8s cubic-bezier(.2,.8,.2,1) both;background:linear-gradient(90deg,#0000 49.7%,#00000012 50%,#0000 50.6%),linear-gradient(#0000 49.7%,#00000014 50%,#0000 50.8%),var(--c)}
+#paper p:first-child{font:400 27px/1.3 Gloock,Georgia,serif;text-wrap:balance}
+#paper .from{margin:22px 0 14px;font:400 32px/1 "Pinyon Script",cursive}
+@keyframes unfold{0%{transform:rotateX(-88deg) scale(.4);opacity:0}45%{opacity:1}100%{transform:none}}
+#kept{position:fixed;inset:0;margin:auto;width:min(560px,92vw);max-height:80svh;border:0;border-radius:18px;padding:28px 26px;background:#fffaf6;color:#4b1226;overflow:auto}
+#kept::backdrop{background:#17324a88}
+#kept h2{font:400 30px/1.1 Gloock,Georgia,serif;margin-bottom:14px}
+#kept li{padding:12px 0;border-top:1px solid #4b122622;list-style:none}
+#kept ul{padding:0;margin:0 0 18px}
+</style>
+</head>
+<body class="solo">
+<canvas id="gl" aria-hidden="true"></canvas>
+<main class="fixed">
+  <header><h1>For the hours I’m not beside you</h1><p id="left" aria-live="polite"></p></header>
+  <footer><button class="pill" id="take">Take one out</button><button class="plain" id="open" hidden></button></footer>
+</main>
+<dialog id="note" aria-label="A note from the jar"><div id="paper"><p id="words"></p><p class="from">yours</p><button class="pill" id="keep">Keep it</button></div></dialog>
+<dialog id="kept" aria-label="Notes you kept"><h2>The ones you’ve opened</h2><ul id="list"></ul><button class="pill" id="shut">Close</button></dialog>
+<script src="extra.js"></script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+const $ = id => document.getElementById(id), TAU = Math.PI * 2, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const V = (x, y, z) => new THREE.Vector3(x, y, z), C = h => new THREE.Color(h); let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const R = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, alpha: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, .05, 200); let W = 1, H = 1, asp = 1;
+const size = () => { W = innerWidth; H = $('gl').clientHeight || innerHeight; asp = W / H; R.setSize(W, H, false); cam.aspect = asp; }; addEventListener('resize', size); size();
+
+// One line, one folded heart. Add or change them freely.
+const NOTES = [
+  'You are my favourite notification.', 'If you’re reading this, drink some water. Then smile. In that order.', 'I would share my last Ferrero Rocher with you. I’d be brave about it.', 'Your name means light. I check it every day and it’s still true.', 'I like who I am when I’m talking to you.',
+  'Somewhere right now I’m thinking of something you said.', 'You don’t have to be okay to be loved.', 'This one is worth one hot cake. Show it to me.', 'I still get a little nervous when you call. The good kind.', 'You make “nothing much” sound like good news.',
+  'White roses remind me of you. So do most things.', 'Whatever today was, it’s nearly over, and I’m proud of you.', 'You laughed once and I never fully recovered.', 'I’d pick you in every version of this life.', 'This note is a hug. Hold it for ten seconds.',
+  'Please never apologise for feeling a lot.', 'My day has two parts: before you text, and after.', 'You are allowed to rest. I’ll keep watch.', 'One Kinder Joy, owed to you. No expiry date.', 'I love the way you say my name.',
+  'If I could send you one thing right now, it would be me.', 'You are braver than the thing you’re worried about.', 'The moon is up there somewhere. Tell her I said hi.', 'I keep finding new reasons. I’ve stopped counting.', 'You were never hard to love. Not for one minute.',
+  'Good morning, if it’s morning. Good night, if it’s not. I love you in both.', 'I hope something small goes really well for you today.', 'Your happiness is on my to-do list. Top of it.', 'This is a coupon for winning our next argument.', 'I’d wait in any queue with you.',
+  'Lilies are lovely. You’re still ahead.', 'Even your silence is my kind of company.', 'Be gentle with yourself. That’s someone I love you’re talking to.', 'I saved you the last bite. I always will.', 'You make me want to be on time.',
+  'When you doubt yourself, borrow my eyes for a minute.', 'I’m not perfect at this. I’m just never going to stop trying.', 'Put on the lip gloss. Go be unstoppable.', 'Every song is a little bit about you now.', 'I want all the boring days with you too.',
+  'You’re the first person I want to tell.', 'Close your eyes. Count to three. I’m there.', 'Thank you for being soft in a loud world.', 'You are my calm and my butterflies.', 'If today hurts, lean on me. I’ve got the time.',
+  'I hope you know how much of my smile is yours.', 'Same you, same me, a hundred years. Deal?', 'I love you. That’s the whole note.',
+];
+const A_DAY = 3, KEY = 'noor-jar', TINT = ['#ff8fae', '#ffd27a', '#fff3e6', '#f2577f', '#c9b0ff', '#ffb59a'];
+
+/* ---------- what has been opened, remembered on this phone ---------- */
+const dayOf = d => d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate();
+let S = { day: 0, n: 0, seen: [] }; try { const s = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(s?.seen)) S = { day: +s.day || 0, n: +s.n || 0, seen: s.seen.filter(i => NOTES[i]) }; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+function draw_(s, day, roll = Math.random()) { // next state and the note it picks, or null when today's are gone
+  const n = s.day === day ? s.n : 0; if (n >= A_DAY) return null;
+  const old = s.seen.length >= NOTES.length ? [] : s.seen, rest = NOTES.map((_, i) => i).filter(i => !old.includes(i)), i = rest[Math.floor(roll * rest.length)];
+  return { i, s: { day, n: n + 1, seen: [...old, i] } };
+}
+{ let s = { day: 1, n: 0, seen: [] }, k = 0; for (let d = 1; d <= 16; d++) while (true) { const r = draw_(s, d, .5); if (!r) break; s = r.s; k++; } console.assert(k === 48 && new Set(s.seen).size === NOTES.length && NOTES.length === 48 && draw_(s, 17, 0).s.seen.length === 1 && draw_(s, 16) === null, 'jar: three a day, no repeats until it is empty'); }
+const today = () => dayOf(new Date()), leftNow = () => A_DAY - (S.day === today() ? S.n : 0);
+function words() {
+  const l = leftNow(); $('left').textContent = l === 3 ? 'Three little notes a day. Take one whenever you miss me.' : l ? `${l === 2 ? 'Two' : 'One'} more for today. No rush.` : 'That’s all for today. Come back tomorrow, I’ll still mean it.';
+  $('take').disabled = !l || busy; $('open').hidden = !S.seen.length; $('open').textContent = S.seen.length === 1 ? 'Read the one you kept' : `Read the ${S.seen.length} you kept`;
+}
+
+/* ---------- light, table, jar ---------- */
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.NeutralToneMapping;
+{ const room = new THREE.Scene(); room.background = C('#a9c6d8'); for (const [x, y, z, w, h, k] of [[-5, 3, 2, 3, 6, 7], [5, 3, 3, 1.2, 6, 4], [0, 7, 0, 7, 5, 2.5], [0, -5, 0, 12, 12, .7]]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: C('#fffaf2').multiplyScalar(k), side: 2 })); b.position.set(x, y, z); b.lookAt(0, 0, 0); room.add(b); } const pm = new THREE.PMREMGenerator(R); scene.environment = pm.fromScene(room, .02).texture; scene.environmentIntensity = .75; }
+const sun = new THREE.DirectionalLight('#fff0dc', 2.3); sun.position.set(-3.2, 6, 3.6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 7; sun.shadow.normalBias = .02; Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 5, bottom: -3, near: 1, far: 16 }); scene.add(sun);
+const mat = (color, roughness, o = {}) => new THREE.MeshStandardMaterial({ color, roughness, ...o }), add = (p, g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ color: '#17324a', opacity: .2 })); floor.receiveShadow = true; floor.position.y = -.17; scene.add(floor);
+const lathe = (pts, n = 72) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), n);
+{ const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128; const x = cv.getContext('2d'); x.fillStyle = '#d9a878'; x.fillRect(0, 0, 512, 128); for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(120,70,35,${rnd() * .16})`; x.fillRect(0, rnd() * 128, 512, 1 + rnd() * 2.5); } const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; add(scene, lathe([[0, 0], [1.75, 0], [1.8, -.04], [1.8, -.13], [1.75, -.17], [0, -.17]]), mat('#fff', .55, { map: t })); }
+const jar = new THREE.Group(); scene.add(jar); const RAD = 1.12, TOP = 2.5;
+const glassPts = [[0, .02], [.98, .02], [1.12, .08], [1.19, .22], [1.2, .5], [1.2, 2.05], [1.14, 2.32], [.98, 2.5], [.9, 2.58], [.9, 2.84], [.95, 2.87], [.95, 2.93], [.88, 2.94]];
+const glass = side => new THREE.MeshPhysicalMaterial({ color: '#eaf6ff', roughness: .03, metalness: 0, transparent: true, opacity: side === 1 ? .12 : .16, side, depthWrite: false, clearcoat: 1, envMapIntensity: 1.7 });
+const rimV = 'varying vec3 n,e;void main(){vec4 m=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;e=-m.xyz;gl_Position=projectionMatrix*m;}', rimF = 'varying vec3 n,e;void main(){float f=1.-abs(dot(normalize(n),normalize(e)));gl_FragColor=vec4(mix(vec3(1.),vec3(.55,.75,.9),f*.5),pow(f,3.2)*.75);}';
+for (const [s, o] of [[1, 1], [0, 6]]) { const g = new THREE.Mesh(lathe(glassPts), glass(s)); g.renderOrder = o; jar.add(g); } const rim = new THREE.Mesh(lathe(glassPts), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: rimV, fragmentShader: rimF })); rim.renderOrder = 7; jar.add(rim);
+const lid = new THREE.Group(); jar.add(lid); add(lid, lathe([[0, 3.2], [.93, 3.2], [1, 3.16], [1.0, 2.96], [.86, 2.95], [.84, 2.72], [0, 2.7]]), mat('#c98f5e', .85)); add(lid, lathe([[0, 3.42], [.1, 3.42], [.17, 3.35], [.17, 3.28], [.09, 3.2]]), mat('#c4164a', .35));
+{ // ribbon round the neck, and a paper tag
+  const silk = mat('#c4164a', .4, { side: 2 }); add(jar, new THREE.TorusGeometry(.925, .045, 12, 80).scale(1, 1, 1.5).rotateX(Math.PI / 2), silk, 0, 2.68, 0);
+  const strip = (f, w) => { const p = [], ix = []; for (let i = 0; i <= 40; i++) { const [x, y, z, k = 1] = f(i / 40); p.push(x, y + w * k / 2, z, x, y - w * k / 2, z); if (i < 40) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return add(jar, g, silk); };
+  for (const s of [-1, 1]) { strip(t => [s * .36 * Math.sin(Math.PI * t), 2.68 + .13 * Math.sin(Math.PI * t) + .03 * Math.sin(TAU * t), 1.0 + .13 * Math.sin(TAU * t), .35 + Math.sin(Math.PI * t)], .13); const tail = strip(t => [s * (.03 + .2 * t), 2.66 - .5 * t, 1.0 + .1 * t + .03 * Math.sin(t * 7)], .1); } add(jar, new THREE.SphereGeometry(.075, 20, 16), silk, 0, 2.68, 1.03);
+  await Promise.race([document.fonts.load('100px "Pinyon Script"', 'for'), new Promise(r => setTimeout(r, 2000))]).catch(() => {});
+  const cv = document.createElement('canvas'); cv.width = 640; cv.height = 400; const x = cv.getContext('2d'); x.fillStyle = '#fffaf0'; x.fillRect(0, 0, 640, 400); x.strokeStyle = '#c4164a'; x.lineWidth = 5; x.strokeRect(22, 22, 596, 356); x.fillStyle = '#8f0c31'; x.textAlign = 'center'; x.font = '84px "Pinyon Script",cursive'; x.fillText('open when you', 320, 150); x.font = '150px "Pinyon Script",cursive'; x.fillText('miss me', 310, 290); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const lab = new THREE.Mesh(new THREE.CylinderGeometry(1.212, 1.212, .72, 40, 1, true, -.48, .96), mat('#fff', .8, { map: t })); lab.position.y = 1.12; lab.renderOrder = 8; lab.castShadow = true; jar.add(lab);
+}
+
+/* ---------- paper hearts that really tumble ---------- */
+const hs = new THREE.Shape(); for (let i = 0; i < 28; i++) { const a = i / 28 * TAU, x = .0112 * 16 * Math.sin(a) ** 3, y = .0112 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)); i ? hs.lineTo(x, y) : hs.moveTo(x, y); }
+const hg = new THREE.ExtrudeGeometry(hs, { depth: .035, bevelSize: .035, bevelThickness: .055, bevelSegments: 2 }).center(), N = NOTES.length, hearts = new THREE.InstancedMesh(hg, mat('#fff', .7, { flatShading: true }), N); hearts.castShadow = hearts.receiveShadow = true; hearts.frustumCulled = false; hearts.renderOrder = 3; jar.add(hearts);
+const r0 = .2, B = Array.from({ length: N }, (_, i) => { hearts.setColorAt(i, C(TINT[i % TINT.length])); return { p: V((rnd() - .5) * 1.3, .3 + i * .05, (rnd() - .5) * 1.3), o: V(0, 0, 0), q: new THREE.Quaternion().random(), live: true }; });
+{ const gone = S.seen.length >= N ? 0 : S.seen.length; for (let i = 0; i < gone; i++) B[N - 1 - i].live = false; } B.forEach(b => b.o.copy(b.p));
+const G = V(0, -9, 0), d = V(0, 0, 0), qd = new THREE.Quaternion(), ax = V(0, 0, 0);
+function step(h) {
+  for (const b of B) if (b.live) { d.copy(b.p).sub(b.o).multiplyScalar(.985); b.o.copy(b.p); if (d.length() > .22) d.setLength(.22); b.p.add(d).addScaledVector(G, h * h); }
+  for (let k = 0; k < 4; k++) { for (let i = 0; i < N; i++) { const a = B[i]; if (!a.live) continue; for (let j = i + 1; j < N; j++) { const b = B[j]; if (!b.live) continue; d.copy(a.p).sub(b.p); const l = d.lengthSq(); if (l < 4 * r0 * r0 && l > 1e-9) { const s = Math.sqrt(l); d.multiplyScalar((2 * r0 - s) / s * .5); a.p.add(d); b.p.sub(d); } } const r = Math.hypot(a.p.x, a.p.z), m = RAD - r0; if (r > m) { a.p.x *= m / r; a.p.z *= m / r; } if (a.p.y < r0 + .04) a.p.y = r0 + .04; if (a.p.y > TOP - r0) a.p.y = TOP - r0; } }
+  for (const b of B) if (b.live) { d.copy(b.p).sub(b.o); const l = d.length(); if (l > .0012) { ax.set(d.z, 0, -d.x).addScaledVector(V(0, 1, 0), d.y * .3).normalize(); b.q.premultiply(qd.setFromAxisAngle(ax, l / r0 * .8)); } if (l < .0006) b.o.copy(b.p); }
+}
+for (let i = 0; i < 260; i++) step(1 / 60);
+
+/* ---------- taking one out ---------- */
+let busy = false, fly = null, tilt = 0, tv = 0, down = null, moved = 0, last = 0;
+function take() {
+  if (busy) return; const r = draw_(S, today()); if (!r) return words();
+  if (r.s.seen.length === 1) B.forEach((b, i) => { if (!b.live) { b.live = true; b.p.set((rnd() - .5) * .9, 2 + i * .005, (rnd() - .5) * .9); b.o.copy(b.p); } });
+  const live = B.filter(b => b.live), b = live.sort((a, c) => c.p.y - a.p.y)[0], tint = TINT[B.indexOf(b) % TINT.length]; b.live = false; S = r.s; save(); busy = true; words(); fly = { b, t: 0, from: b.p.clone(), q: b.q.clone(), i: r.i, tint };
+}
+function reveal() { $('words').textContent = NOTES[fly.i]; $('paper').style.setProperty('--c', fly.tint === '#f2577f' ? '#ffb3c5' : fly.tint); $('note').showModal(); }
+$('take').onclick = take; $('keep').onclick = () => $('note').close(); $('note').addEventListener('close', () => { fly = null; busy = false; words(); }); $('note').onclick = e => { if (e.target === $('note')) $('note').close(); };
+$('open').onclick = () => { $('list').replaceChildren(...S.seen.map(i => Object.assign(document.createElement('li'), { textContent: NOTES[i] })).reverse()); $('kept').showModal(); }; $('shut').onclick = () => $('kept').close(); $('kept').onclick = e => { if (e.target === $('kept')) $('kept').close(); };
+const gl = $('gl'); gl.onpointerdown = e => { down = e.clientX; moved = 0; gl.setPointerCapture(e.pointerId); }; gl.onpointermove = e => { if (down === null) return; const k = (e.clientX - down) / Math.min(W, 700); down = e.clientX; moved += Math.abs(k); tv += k * 9; }; gl.onpointerup = gl.onpointercancel = e => { if (down !== null && moved < .02 && e.type === 'pointerup') take(); down = null; };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) words(); }); words();
+
+const M = new THREE.Matrix4(), one = V(1, 1, 1), zero = V(0, 0, 0), v = V(0, 0, 0), qf = new THREE.Quaternion(), flat = new THREE.Quaternion(), out = V(0, 3.9, .3), near = V(0, 0, 0); let acc = 0;
+R.setAnimationLoop(ms => { const now = ms / 1000, dt = Math.min(.05, now - last); last = now; const tall = asp < 1;
+  tv += (-tilt * 60 - tv * 5) * dt; tilt = clamp(tilt + tv * dt, -.42, .42); jar.rotation.z = -tilt; jar.position.x = tilt * .5; jar.rotation.y = still ? 0 : Math.sin(now * .4) * .1; G.set(-Math.sin(tilt) * 9 - tv * 3.2, -9 * Math.cos(tilt), 0);
+  acc += dt; while (acc > 1 / 60) { step(1 / 60); acc -= 1 / 60; }
+  const D = tall ? Math.max(10.4, 3.5 / asp / .63) : 11; cam.position.set(0, 3, D); cam.setViewOffset(W, H, 0, -H * (tall ? .015 : .03), W, H); cam.lookAt(0, 1.55, 0); cam.updateProjectionMatrix();
+  B.forEach((b, i) => { if (fly?.b === b) return; hearts.setMatrixAt(i, M.compose(b.p, b.q, b.live ? one : zero)); });
+  let up = 0; if (fly) { fly.t += still ? 9 : dt; const t = fly.t; up = ss(0, .45, t) * (1 - ss(1.5, 2.1, t)); near.set(0, 2.1, D - 3.4); v.copy(fly.from).lerp(out, ss(.3, 1, t)); if (t > .85) v.lerp(near, ss(.85, 1.6, t)); qf.slerpQuaternions(fly.q, flat, ss(.4, 1.5, t)); const s = 1 + ss(.9, 1.6, t) * 1.2; hearts.setMatrixAt(B.indexOf(fly.b), M.compose(v, qf, fly.done ? zero : V(s, s, s))); if (t > 1.6 && !fly.done) { fly.done = true; reveal(); } }
+  lid.position.set(up * 1.5, up * .75, 0); lid.rotation.z = -up * .55; hearts.instanceMatrix.needsUpdate = true; R.render(scene, cam); });
+</script>
+</body>
+</html>
