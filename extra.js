@@ -2,7 +2,7 @@
 {
   const here = location.pathname.split('/').pop() || 'index.html', m = document.createElement('details'); m.id = 'menu';
   m.innerHTML = '<summary aria-label="Other pages for you"><svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><path d="M10 18C-3 9 4 0 10 6 16 0 23 9 10 18z" fill="currentColor"/></svg></summary><nav>' +
-    [['index.html', 'For Noor'], ['moon.html', 'Our moon'], ['bloom.html', 'Queen of the night'], ['jar.html', 'The love jar'], ['eyes.html', 'Your eyes'], ['home.html', 'Our home, one day']].map(([u, t]) => `<a href="${u}"${u === here ? ' aria-current="page"' : ''}>${t}</a>`).join('') + '</nav>';
+    [['index.html', 'For Noor'], ['sad.html', 'Is my baby sad?'], ['newyear.html', 'Happy New Year'], ['moon.html', 'Our moon'], ['bloom.html', 'Queen of the night'], ['jar.html', 'The love jar'], ['eyes.html', 'Your eyes'], ['home.html', 'Our home, one day']].map(([u, t]) => `<a href="${u}"${u === here ? ' aria-current="page"' : ''}>${t}</a>`).join('') + '</nav>';
   document.body.append(m);
   addEventListener('click', e => { if (!m.contains(e.target)) m.open = false; });
   addEventListener('keydown', e => { if (e.key === 'Escape') m.open = false; });
