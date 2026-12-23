@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open when…</title>
+<meta name="robots" content="noindex,nofollow">
+<script src="lock.js"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 18C-3 9 4 0 10 6 16 0 23 9 10 18z' fill='%23e0245e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&family=Gloock&family=Pinyon+Script&display=swap">
+<link rel="stylesheet" href="extra.css">
+<style>
+body.solo{--ink:#fff3dc;background:#1d4a41;min-height:100svh}
+main{max-width:1180px;margin:auto;padding:clamp(76px,12svh,120px) 0 60px;text-align:center}
+.solo main>p{margin:12px 20px 34px}
+#line{display:flex;flex-wrap:wrap;justify-content:center;row-gap:26px}
+#line button{position:relative;width:min(292px,50vw);padding:46px 0 0;font-size:clamp(18px,1.6vw,22px);line-height:1.25}
+#line .wire{position:absolute;left:0;top:0;width:100%;height:40px;overflow:visible}
+#line .hang{display:block;width:78%;margin:-22px auto 12px;transform-origin:50% 0;animation:sway 5.5s ease-in-out infinite alternate;animation-delay:var(--d);filter:drop-shadow(0 12px 16px #0a211c88)}
+#line svg{display:block;overflow:visible}
+#line button:hover .flap,#line button:focus-visible .flap{transform:scaleY(.72)}
+.flap{transform-origin:0 0;transition:transform .35s}
+#line .bulb{animation:glow 3.4s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes sway{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
+@keyframes glow{50%{opacity:.45}}
+.solo #sheet{position:fixed;inset:0;margin:auto;width:min(560px,92vw);height:fit-content;max-height:88svh;border:0;padding:0;background:none;overflow:visible}
+#sheet::backdrop{background:#0a211cb8}
+#sheet[open] #page{animation:out .75s cubic-bezier(.2,.9,.25,1) both}
+@keyframes out{from{transform:translateY(46vh) scale(.72) rotate(-5deg);opacity:0}}
+#page{max-height:88svh;overflow:auto;padding:clamp(30px,6vw,52px) clamp(24px,6vw,52px) 30px;color:#3f1a26;background:linear-gradient(#0000 calc(1.62em - 1px),#4b122614 0) 0 0/100% 1.62em local,var(--c,#fffaf6);font-size:clamp(19px,1.6vw,22px);line-height:1.62}
+#page h2{font:400 clamp(30px,4vw,40px)/1.15 Gloock,Georgia,serif;margin-bottom:.6em;text-wrap:balance}
+.solo #page h2{margin-bottom:.6em}
+.solo #page p+p{margin-top:.9em}
+.solo #page .sc{margin-top:.5em;font:400 42px/1.1 "Pinyon Script",cursive;color:#b3123f}
+#extra{display:grid;justify-items:center;text-align:center}
+#extra:not(:empty){margin:1.4em 0}
+#extra .pill{background:#0000;color:#a90f3d;box-shadow:inset 0 0 0 2px #c4164a}
+#extra .pill:hover{background:#c4164a14}
+#breath{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:#8fb7e8;animation:breath 9s ease-in-out infinite;color:#17324a}
+@keyframes breath{0%,100%{transform:scale(.62)}42%,52%{transform:scale(1)}}
+.solo .pill{background:#c4164a;color:#fff}
+.solo .pill:hover{background:#a90f3d}
+.solo #page>.pill{margin-top:1.3em}
+@media(prefers-reduced-motion:reduce){#line .hang,#line .bulb,#breath{animation:none!important}}
+</style>
+</head>
+<body class="solo">
+<main>
+  <h1>Open when…</h1>
+  <p>Seven letters. You don’t have to read them all. Just the one you need today.</p>
+  <div id="line"></div>
+</main>
+<dialog id="sheet" aria-labelledby="h"><div id="page"><h2 id="h"></h2><div id="text"></div><div id="extra"></div><p class="sc">Yours, always</p><button class="pill" id="fold">Fold it back</button></div></dialog>
+<script src="extra.js"></script>
+<script>
+// label on the envelope, its colour, the letter. Rewrite any of them in your own words.
+const LETTERS = [
+  ['you miss me', '#ff9db5', ['Close your eyes for a second. Wherever I am, I’m probably doing something very ordinary, and you’re in the middle of it anyway.', 'Missing someone is just love with nowhere to sit down. So come and sit here. Read this twice. Then text me, even if it’s only a dot. I’ll know what it means.']],
+  ['you can’t sleep', '#a9c8f2', ['Nothing has to be solved tonight. Whatever it is, it will still be there in the morning, and so will I.', 'Put the phone on the pillow and breathe with this for a minute. Slowly in, slowly out. I’m right here on the other side of the dark.'], 'breath'],
+  ['we’ve had a fight', '#ffd37a', ['I wrote this on a day when we were fine, so that you’d have it on a day when we’re not.', 'I’m on your side, even when I’m being an idiot about it. I don’t want to win. I want us. Give me a minute, or give me a call. I’ll say sorry first. I promised.']],
+  ['you don’t feel pretty', '#ffc3ab', ['I wish you could borrow my eyes for five minutes. The mirror only gets your face, and only when you’re checking it for mistakes.', 'I get your laugh a second before it happens. I get you tired, and half asleep, and pretending not to smile. There has never been a version of you I wanted to look away from.']],
+  ['you did something great', '#b8e0b0', ['I knew it. I’d like everyone to know that I knew it first.', 'Now tell me all of it, from the beginning, and don’t make it sound smaller than it was. I’m so proud of you that I’m a little unbearable about it.'], 'party'],
+  ['you’re scared', '#d3bdf5', ['Being brave doesn’t feel brave from the inside. It feels exactly like this.', 'You’ve been frightened before, and you’re still here, which means you’re better at this than you think. Take one small step. Only the next one. I’m holding your other hand the whole way.']],
+  ['you need to laugh', '#ffe07d', ['Emergency supply. I am not proud of any of these.'], 'joke'],
+];
+const JOKES = ['Are you a hot cake? Because I’d wait in any line for you.', 'I asked the moon for advice about you. It said it was just a phase. It lied.', 'You must be a Kinder Joy. Sweet on one side, surprise on the other, and I’m never ready for either.', 'I told my pillow about you. Now it’s jealous.', 'I was going to be cool about you. That lasted four seconds.', 'My phone is at 2% and so am I. We both need you to charge us.'];
+const $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, HEART = 'M10 18C-3 9 4 0 10 6 16 0 23 9 10 18z', dark = c => `color-mix(in srgb,${c},#5a1f2e 22%)`, soft = c => `color-mix(in srgb,${c},#fffaf6 80%)`;
+$('line').innerHTML = LETTERS.map(([t, c], i) => `<button style="--d:${-i * 1.3}s"><svg class="wire" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0Q50 42 100 0" fill="none" stroke="#0e2b25" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><svg class="wire" aria-hidden="true">${[14, 86].map(x => `<g class="bulb" style="--d:${-(i * 7 + x) % 3.4}s"><circle cx="${x}%" cy="17" r="13" fill="#ffd98a" opacity=".22"/><circle cx="${x}%" cy="17" r="5" fill="#ffe7ae"/></g>`).join('')}</svg>
+  <span class="hang"><svg viewBox="0 0 220 168" aria-hidden="true"><rect y="18" width="220" height="150" rx="5" fill="${dark(c)}"/><path d="M0 164V24l110 78 110-78v140q0 4-4 4H4q-4 0-4-4z" fill="${c}"/><path d="M3 167l92-72q15-11 30 0l92 72z" fill="color-mix(in srgb,${c},#fff 26%)"/><g transform="translate(0 18)"><path class="flap" d="M0 4q0-4 5-4h210q5 0 5 4l-98 72q-12 9-24 0z" fill="color-mix(in srgb,${c},#5a1f2e 9%)"/></g><g transform="translate(110 96)"><circle r="19" fill="#b3123f"/><path transform="translate(-10 -9)" d="${HEART}" fill="#ffd9e2"/></g><path d="M104 0h12v34h-12z" fill="#d9a566"/><path d="M104 13h12" stroke="#8a5a2a" stroke-width="3"/></svg></span>${t}</button>`).join('');
+function open(i) {
+  const [t, c, text, extra] = LETTERS[i]; $('h').textContent = `For when ${t}`; $('page').style.setProperty('--c', soft(c)); $('text').replaceChildren(...text.map(x => Object.assign(document.createElement('p'), { textContent: x }))); $('extra').replaceChildren();
+  if (extra === 'breath') $('extra').innerHTML = '<div id="breath">in, and out</div>';
+  if (extra === 'joke') { let n = 0; const p = document.createElement('p'), b = Object.assign(document.createElement('button'), { className: 'pill', textContent: 'Another one' }); p.setAttribute('aria-live', 'polite'); p.textContent = JOKES[0]; p.style.cssText = 'font:400 1.3em/1.35 Gloock,serif;min-height:4.2em;margin-bottom:14px'; b.onclick = () => { p.textContent = JOKES[++n % JOKES.length]; }; $('extra').append(p, b); }
+  $('sheet').showModal(); $('page').scrollTop = 0; if (extra === 'party') party();
+}
+function party() { if (calm) return; for (let i = 0; i < 70; i++) { const s = document.createElement('i'), x = Math.random() * innerWidth; s.innerHTML = `<svg viewBox="0 0 20 20" width="${12 + Math.random() * 16}"><path d="${HEART}" fill="${['#ff5c86', '#ffd37a', '#b8e0b0', '#a9c8f2', '#fff'][i % 5]}"/></svg>`; s.style.cssText = `position:fixed;left:${x}px;top:-30px;pointer-events:none`; $('sheet').append(s); s.animate([{ transform: 'none' }, { transform: `translate(${(Math.random() - .5) * 200}px,${innerHeight + 80}px) rotate(${Math.random() * 720 - 360}deg)` }], { duration: 2200 + Math.random() * 2200, delay: Math.random() * 900, easing: 'cubic-bezier(.3,.1,.7,1)' }).onfinish = () => s.remove(); } }
+[...$('line').children].forEach((b, i) => b.onclick = () => open(i)); $('fold').onclick = () => $('sheet').close(); $('sheet').addEventListener('close', () => $('sheet').querySelectorAll('i').forEach(x => x.remove())); $('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').close(); };
+</script>
+</body>
+</html>

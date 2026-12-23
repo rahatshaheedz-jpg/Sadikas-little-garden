@@ -202,8 +202,8 @@ const rose = $('rose') && (() => {
     [0, 0, .5, 7.6, 0, -.85, 0, .08, 1], [.16, 0, .8, 7, 0, -.6, 0, .3, 1], [.36, 0, 2.6, 5.2, 0, .1, 0, .85, 1], [.52, 0, 4.4, 2.7, 0, .2, 0, 1, 1],
     [.66, .05, 1.35, 1.62, 0, .3, .72, 1, 0], [.78, .22, 1.2, 1.55, .15, .28, .74, 1, 0], [1, 0, 1.9, 7.2, 0, -.55, 0, 1, 1]];
   let t0 = -1;
-  return { scene, draw(p, now) {
-    if (t0 < 0) t0 = now; const form = still ? 1 : clamp((now - t0) / 3.6 + p * 8);
+  return { scene, form: 0, draw(p, now) {
+    if (t0 < 0) t0 = now; const form = this.form = still ? 1 : clamp((now - t0) / 3.6 + p * 8);
     let i = 0; while (i < keys.length - 2 && p > keys[i + 1][0]) i++;
     const a = keys[i], b = keys[i + 1], t = ss(a[0], b[0], p), k = a.map((x, j) => mix(x, b[j], t));
     const f = mix(1, Math.max(1, .82 / asp), k[8]), wide = asp > 1 ? (1 - ss(.1, .3, p)) * .2 + ss(.84, .97, p) * .2 : 0;
@@ -575,9 +575,9 @@ const ring = $('forever') && (() => {
   let yes = 0;
   return { scene, yes: false, draw(p, now, dt) {
     const open = ss(.16, .46, p), up = ss(.4, .72, p), tall = asp < 1; yes = mix(yes, this.yes ? 1 : 0, still ? 1 : 1 - Math.exp(-dt * 2.5));
-    lid.rotation.x = -1.82 * open; hang(); r.position.y = .35 + up * 1.22 - yes * (asp < 1 ? .5 : .1); box.position.y = -4 * yes * yes; box.visible = yes < .97; r.rotation.y = (still ? .5 : up * Math.sin(now * .6) * .36 + yes * TAU); r.rotation.x = up * 1.02; r.scale.setScalar(.55 + up * 1.05 + yes * .35); glint.position.z = up * .5; glint.position.y = r.position.y - .1; gu.uA.value = up * (.85 + yes * .15); gu.uPx.value = R.getPixelRatio() * (1 + yes * .4); du.uTime.value = still ? 0 : now;
+    lid.rotation.x = -1.82 * open; hang(); r.position.y = .35 + up * 1.22 - yes * (tall ? -.12 : .1); box.position.y = -4 * yes * yes; box.visible = yes < .97; r.rotation.y = (still ? .5 : up * Math.sin(now * .6) * .36 + yes * TAU); r.rotation.x = up * 1.02; r.scale.setScalar(.55 + up * 1.05 + yes * .35); glint.position.z = up * .5; glint.position.y = r.position.y - .1; gu.uA.value = up * (.85 + yes * .15); gu.uPx.value = R.getPixelRatio() * (1 + yes * .4); du.uTime.value = still ? 0 : now;
     g.rotation.y = still ? .2 : mix(.45, 0, open) + Math.sin(now * .4) * .1; r.rotation.y -= g.rotation.y;
-    const d = (tall ? Math.max(7, 4.5 / asp) : 9) - up * .4 - yes * (tall ? 1.9 : .8); cam.fov = 35; shift(0, tall ? .02 : .09); cam.position.set(0, d * .43, d * .94); cam.lookAt(0, mix(.75, 1.32, up), 0);
+    const d = (tall ? Math.max(7, 4.5 / asp) : 9) - up * .4 - yes * (tall ? .5 : .8); cam.fov = 35; shift(0, tall ? .02 : .09); cam.position.set(0, d * .43, d * .94); cam.lookAt(0, mix(.75, 1.32, up), 0);
   } };
 })();
 
@@ -711,6 +711,7 @@ seed = small ? 435235428 : 1853750013; const sad = $('sad') && (() => {
 const YEAR = new Date().getFullYear() + (new Date().getMonth() > 5 ? 1 : 0);
 function untilNewYear(d) { // words for the wait, or '' once the year is here
   let m = Math.ceil((new Date(d.getFullYear() + 1, 0, 1) - d) / 6e4); if (d.getMonth() < 6) return '';
+  if (m === 1) { const s = Math.ceil((new Date(d.getFullYear() + 1, 0, 1) - d) / 1e3); return `${s} second${s === 1 ? '' : 's'}`; }
   const say = (n, w) => n ? [`${n} ${w}${n === 1 ? '' : 's'}`] : [], l = [...say(Math.floor(m / 1440), 'day'), ...say(Math.floor(m / 60) % 24, 'hour'), ...say(m % 60, 'minute')];
   return l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l.at(-1) : l[0];
 }
@@ -923,13 +924,15 @@ $('orbs').innerHTML = STARS.map((s, i) => `<button aria-pressed="false" aria-lab
 [...$('orbs').children].forEach((b, i) => { if (STARS[i][0]) b.style.backgroundImage = `url(${PHOTOS[STARS[i][0]]})`; b.onclick = () => showStar(b.getAttribute('aria-pressed') === 'true' ? -1 : i); });
 // "Not yet" slips away a few times, then gives in
 const SLIP = ['Hmm, no', 'Too slow', 'Try the other one', 'Almost', 'Okay, yes']; let slips = 0;
-const cheer = () => { stars.boom = last; $('better').textContent = 'There’s that smile'; $('smile').textContent = 'I’d move every star again to see it.'; $('mood').hidden = true; for (let k = 0; k < 7; k++) setTimeout(() => burst(innerWidth * (.1 + Math.random() * .8), innerHeight * (.3 + Math.random() * .5), 10, 2.2), k * 200); };
+const cheer = () => { stars.boom = last; $('better').textContent = 'There’s that smile'; $('smile').textContent = 'I’d move every star again to see it.'; $('mood').hidden = true; $('after').hidden = false; for (let k = 0; k < 7; k++) setTimeout(() => burst(innerWidth * (.1 + Math.random() * .8), innerHeight * (.3 + Math.random() * .5), 10, 2.2), k * 200); };
 const slip = () => { if (slips >= SLIP.length) return cheer(); const b = $('moodno'); b.textContent = SLIP[slips++]; if (slips === SLIP.length) { b.style.transform = ''; return; } const o = b.offsetLeft, m = 16, x = m + Math.random() * (innerWidth - b.offsetWidth - m * 2), left = b.offsetParent.getBoundingClientRect().left; b.style.transform = `translate(${x - left - o}px,${innerHeight * (.12 + Math.random() * .4)}px)`; };
 $('moodyes').onclick = cheer; $('moodno').onclick = slip; $('moodno').onpointerenter = e => { if (e.pointerType === 'mouse' && slips < SLIP.length) slip(); };
 }
 if ($('yr')) {
 $('yr').textContent = YEAR; $('boom').onclick = () => newyear.finale();
-const tick = () => { const w = untilNewYear(new Date()); $('wait').textContent = w ? `I couldn’t wait. ${w} until ${YEAR}.` : `${YEAR} is here, and I get to spend it with you.`; }; tick(); setInterval(tick, 1000);
+let had = null;
+const tick = () => { const w = untilNewYear(new Date()); if (had && !w) { go($('newyear').offsetTop + ($('newyear').offsetHeight - innerHeight) * .9); setTimeout(() => newyear.finale(), still ? 0 : 1200); } had = w; // midnight while she watches
+  $('wait').textContent = w ? `I couldn’t wait. ${w} until ${YEAR}.` : `${YEAR} is here, and I get to spend it with you.`; }; tick(); setInterval(tick, 1000);
 }
 
 // a tap anywhere leaves a few petals
@@ -943,6 +946,7 @@ function burst(cx, cy, n, k) {
 
 let sy = scrollY, last = 0, here = secs[0].id;
 function frame(ms) {
+  loaded(); pace(R, ms);
   const now = ms / 1000, dt = Math.min(.05, now - last); last = now;
   sy = still || Math.abs(scrollY - sy) > innerHeight * 3 ? scrollY : mix(sy, scrollY, 1 - Math.exp(-dt * 9));
   const vh = innerHeight; let i = 0; while (i < secs.length - 1 && sy > secs[i].top + secs[i].h - vh * .5) i++;
@@ -953,7 +957,7 @@ function frame(ms) {
   setWorld({ sad: p < .55 ? 14 : 15, open: p < .46 ? 17 : 18, stars: 19, newyear: 16, rose: 0, bouquets: 1 + Math.min(4, Math.floor(p * 5)), portrait: 6, us: 7, sweets: p < 6 / 7 ? 8 : 9, garden: 10, letter: 11, forever: ring?.yes ? 13 : 12 }[s.id]);
   if (s.id === 'us') { const j = Math.min(2, Math.floor(p * 3)); notes.forEach((a, k) => a.classList.toggle('on', k === j)); prints.forEach((a, k) => a.classList.toggle('on', k <= j)); }
   if (s.id === 'sweets') { const j = Math.min(6, Math.floor(p * 7)); treats.forEach((a, k) => a.classList.toggle('on', k === j)); }
-  for (const c of caps) { if (c.s !== s.id) continue; const o = c.el.style.opacity = Math.min(ss(c.a, c.a + .05, p), 1 - ss(c.b - .05, c.b, p)); c.el.style.visibility = o > .01 ? 'visible' : 'hidden'; }
+  for (const c of caps) { if (c.s !== s.id) continue; const o = c.el.style.opacity = (c.a < 0 && c.s === 'rose' ? ss(.55, .95, rose.form) : 1) * Math.min(ss(c.a, c.a + .05, p), 1 - ss(c.b - .05, c.b, p)); c.el.style.visibility = o > .01 ? 'visible' : 'hidden'; }
   s.sc.draw(p, now, dt); cam.updateProjectionMatrix(); R.render(s.sc.scene, cam);
 }
 R.setAnimationLoop(frame);

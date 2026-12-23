@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" class="loading" style="--load:#ffcb45">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bored?</title>
+<meta name="robots" content="noindex,nofollow">
+<script src="lock.js"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 18C-3 9 4 0 10 6 16 0 23 9 10 18z' fill='%23e0245e'/%3E%3C/svg%3E">
+<link rel="modulepreload" crossorigin href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&family=Gloock&family=Pinyon+Script&display=swap">
+<link rel="stylesheet" href="extra.css">
+<style>
+body.solo{--ink:#4a2200;background:#ffcb45}
+#gl{touch-action:none}
+.solo .pill{background:#c4164a;color:#fff}
+.solo .pill:hover{background:#a90f3d}
+.fixed header{transition:opacity .4s}
+.fixed footer{display:grid;gap:8px;justify-items:center}
+.plain{min-height:44px;padding:0 14px;text-decoration:underline;text-underline-offset:4px}
+#score{position:fixed;top:14px;left:18px;font:400 30px/1.2 Gloock,Georgia,serif;font-variant-numeric:tabular-nums}
+#score small{font:400 17px "Alegreya Sans",sans-serif}
+#oops{position:fixed;left:0;right:0;top:17svh;text-align:center;font:400 clamp(26px,3vw,40px)/1.2 Gloock,Georgia,serif;opacity:0;pointer-events:none;transition:opacity .3s;padding:0 20px}
+#oops.on{opacity:1}
+.solo dialog{position:fixed;inset:0;margin:auto;border:0;border-radius:20px;color:#4b1226;background:#fffaf6;text-align:center;max-height:86svh;overflow:auto}
+dialog::backdrop{background:#4a220088}
+#card{width:min(430px,92vw);height:fit-content;padding:30px 24px 26px}
+dialog h2{font:400 31px/1.12 Gloock,Georgia,serif;text-wrap:balance}
+#ticket{position:relative;aspect-ratio:16/9;margin:20px 0 14px;border-radius:12px;overflow:hidden;background:#ffe3ea;display:grid;place-items:center;padding:20px}
+.solo #ticket{margin:20px 0 14px}
+#prize{user-select:none;-webkit-user-select:none;font:400 25px/1.25 Gloock,Georgia,serif;color:#a90f3d;text-wrap:balance}
+.solo #foil{position:absolute;z-index:1;display:block;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .6s}
+#mine{width:min(560px,92vw);height:fit-content;padding:28px 26px;text-align:left}
+#mine ul{padding:0;margin:14px 0 18px}
+#mine li{list-style:none;padding:13px 0;border-top:1px solid #4b122622}
+.solo #acts{margin-top:14px}
+.solo #mine ul{margin:14px 0 18px}
+#acts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px}
+</style>
+</head>
+<body class="solo">
+<canvas id="gl" aria-label="A basket. Move it left and right to catch what falls."></canvas>
+<div id="score" hidden><span id="n">0</span> <small>of 15</small></div>
+<p id="oops" aria-live="polite"></p>
+<main class="fixed">
+  <header id="intro"><h1>Bored? Catch everything I throw at you</h1><p>Slide the basket with your finger. Get 15 and you win something real. Mind the bad moods.</p></header>
+  <footer id="foot"><button class="pill" id="go">Start throwing</button><button class="plain" id="open" hidden></button></footer>
+</main>
+<dialog id="card" aria-labelledby="won"><h2 id="won">You caught it all. Scratch here.</h2><div id="ticket"><p id="prize"></p><canvas id="foil" aria-hidden="true"></canvas></div><p id="how">Rub the gold with your finger.</p><div id="acts"><button class="plain" id="peel">Just show me</button><button class="pill" id="more" hidden>Play again</button><button class="plain" id="done" hidden>Close</button></div></dialog>
+<dialog id="mine" aria-labelledby="mt"><h2 id="mt">Your coupons</h2><p>Send me a screenshot of any of them. I have to say yes.</p><ul id="list"></ul><button class="pill" id="shut">Close</button></dialog>
+<script src="extra.js"></script>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+const $ = id => document.getElementById(id), TAU = Math.PI * 2, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const V = (x, y, z) => new THREE.Vector3(x, y, z), C = h => new THREE.Color(h); let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const R = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, alpha: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, .05, 200); let W = 1, H = 1, asp = 1;
+const size = () => { W = innerWidth; H = $('gl').clientHeight || innerHeight; asp = W / H; R.setSize(W, H, false); cam.aspect = asp; }; addEventListener('resize', size); size();
+
+// What the player can win. These are promises, so change any you can't keep.
+const COUPONS = ['One hot cake breakfast, made by me', 'I say sorry first. No questions.', 'One very long hug, any time, any place', 'You pick the movie and I don’t complain', 'One box of Ferrero Rocher, delivered', 'A whole evening with my phone put away', 'One 2 a.m. call. I will pick up.', 'You win one argument. Any one.', 'A long walk, wherever you point', 'One Kinder Joy date, toys included'];
+const GOAL = 15, KEY = 'noor-coupons', tally = $('n');
+let mine = []; try { const v = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(v)) mine = [...new Set(v)].filter(i => COUPONS[i]); } catch {}
+
+/* ---------- light and materials ---------- */
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.NeutralToneMapping;
+{ const room = new THREE.Scene(); room.background = C('#ffe2a0'); for (const [x, y, z, w, h, k] of [[-5, 4, 4, 4, 5, 5], [5, 3, 3, 2, 6, 3], [0, 7, 1, 7, 5, 3], [0, -5, 0, 12, 12, .8]]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: C('#fffaf0').multiplyScalar(k), side: 2 })); b.position.set(x, y, z); b.lookAt(0, 0, 0); room.add(b); } const pm = new THREE.PMREMGenerator(R); scene.environment = pm.fromScene(room, .03).texture; scene.environmentIntensity = .7; }
+const sun = new THREE.DirectionalLight('#fff3dc', 2.2); sun.position.set(-3, 7, 6); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.normalBias = .03; sun.shadow.radius = 5; Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 7, bottom: -6, near: 1, far: 22 }); scene.add(sun);
+const mat = (color, roughness = .6, o = {}) => new THREE.MeshStandardMaterial({ color, roughness, ...o }), add = (p, g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+const ball = (r, n = 28) => new THREE.SphereGeometry(r, n, Math.round(n * .7)), cyl = (a, b, h, n = 36) => new THREE.CylinderGeometry(a, b, h, n), lathe = p => new THREE.LatheGeometry(p.map(q => new THREE.Vector2(...q)), 56);
+const heartS = new THREE.Shape(); for (let i = 0; i < 44; i++) { const a = i / 44 * TAU, x = .024 * 16 * Math.sin(a) ** 3, y = .024 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)); i ? heartS.lineTo(x, y) : heartS.moveTo(x, y); } const heartG = new THREE.ExtrudeGeometry(heartS, { depth: .08, bevelSize: .07, bevelThickness: .1, bevelSegments: 6 }).center();
+
+/* ---------- the things she loves, and one she doesn't ---------- */
+const gold = mat('#e3a93a', .3, { metalness: .85, flatShading: true }), foil = new THREE.IcosahedronGeometry(.36, 5); { const p = foil.attributes.position, v = V(0, 0, 0); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const k = 1 + .055 * Math.sin(v.x * 23 + v.y * 9) * Math.sin(v.y * 19 - v.z * 13) + .035 * Math.sin(v.z * 31 + v.x * 17); p.setXYZ(i, v.x * k, v.y * k, v.z * k); } foil.computeVertexNormals(); }
+const MAKE = {
+  heart: g => add(g, heartG, mat('#ff3d6e', .22)),
+  rocher: g => { add(g, foil, gold); add(g, new THREE.CylinderGeometry(.42, .27, .3, 40, 1, true), mat('#5a2d16', .7, { side: 2 }), 0, -.2, 0); add(g, cyl(.1, .1, .02), mat('#fff6e0'), 0, .36, 0); },
+  egg: g => { const e = new THREE.Group(); g.add(e); e.scale.set(1, 1.28, 1); add(e, new THREE.SphereGeometry(.34, 36, 20, 0, TAU, 0, Math.PI / 2), mat('#ff7fb0', .25)); add(e, new THREE.SphereGeometry(.34, 36, 20, 0, TAU, Math.PI / 2, Math.PI / 2), mat('#ffffff', .25)); add(e, new THREE.TorusGeometry(.34, .025, 10, 48).rotateX(Math.PI / 2), mat('#ffd3e2', .3)); },
+  cake: g => { for (let i = 0; i < 4; i++) { add(g, cyl(.42, .42, .07), mat('#f7dfa6', .8), rnd() * .04, -.2 + i * .115, 0); add(g, cyl(.43, .415, .045), mat('#dc9240', .7), rnd() * .04, -.15 + i * .115, 0); } add(g, cyl(.3, .33, .025), mat('#8a3c0a', .12), 0, .235, 0); add(g, new THREE.BoxGeometry(.17, .08, .17), mat('#fff1a3', .4), 0, .285, 0).rotation.y = .5; },
+  rose: g => { g.scale.setScalar(1.35); const w = mat('#fffaf2', .6, { side: 2 }); add(g, ball(.13), w, 0, .02, 0); for (let l = 0; l < 3; l++) for (let i = 0; i < 3 + l * 2; i++) { const a = i / (3 + l * 2) * TAU + l * .7, r = .06 + l * .1, m = add(g, new THREE.SphereGeometry(.2 + l * .045, 18, 14, -.95, 1.9, .5, 1.5), w, Math.cos(a) * r * .5, -.02 - l * .03, Math.sin(a) * r * .5); m.rotation.set(0, -a, 0); m.rotateZ(-.12 - l * .26); } for (let i = 0; i < 3; i++) { const f = add(g, ball(.16), mat('#4f8a58'), Math.cos(i * 2.1) * .17, -.17, Math.sin(i * 2.1) * .17); f.scale.set(1.25, .22, .75); f.rotation.y = -i * 2.1; } },
+  gloss: g => { add(g, cyl(.15, .15, .42), mat('#ff6f9c', .12), 0, -.16, 0); add(g, cyl(.155, .155, .05), mat('#fff'), 0, .07, 0); add(g, cyl(.13, .13, .36), mat('#e3a93a', .25, { metalness: .85 }), 0, .27, 0); g.rotation.z = .4; },
+  mood: g => { const m = mat('#75809a', .9), k = mat('#2b3145', .5); for (const [x, y, r] of [[-.3, -.05, .27], [0, .1, .36], [.32, -.03, .28], [.05, -.13, .29]]) add(g, ball(r), m, x, y, 0); for (const s of [-1, 1]) { add(g, ball(.045), k, s * .13, .05, .34); const b = add(g, new THREE.CapsuleGeometry(.02, .12, 4, 8), k, s * .14, .16, .34); b.rotation.z = Math.PI / 2 - s * .45; } const f = add(g, new THREE.TorusGeometry(.08, .02, 8, 20, Math.PI), k, 0, -.13, .335); f.name = 'face'; },
+};
+const GOOD = ['heart', 'rocher', 'egg', 'cake', 'rose', 'gloss'], pool = Object.keys(MAKE).flatMap(type => [0, 1, 2].map(() => { const g = new THREE.Group(), o = new THREE.Group(); MAKE[type](g); o.add(g); o.visible = false; scene.add(o); return { type, o, live: false }; }));
+
+/* ---------- the basket ---------- */
+const basket = new THREE.Group(), pile = new THREE.Group(); scene.add(basket); basket.add(pile);
+{ const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#a8652c'; x.fillRect(0, 0, 128, 128); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const v = (i + j) % 2, q = x.createLinearGradient(i * 32, j * 32, i * 32 + (v ? 32 : 0), j * 32 + (v ? 0 : 32)); q.addColorStop(0, '#8d5122'); q.addColorStop(.5, '#e0a05a'); q.addColorStop(1, '#8d5122'); x.fillStyle = q; x.fillRect(i * 32 + 1, j * 32 + 1, 30, 30); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 2); t.anisotropy = 8;
+  add(basket, lathe([[0, -.42], [.62, -.42], [.74, -.1], [.85, .3], [.8, .3], [.7, -.08], [.58, -.34], [0, -.34]]), mat('#fff', .8, { map: t, side: 2 })); add(basket, new THREE.TorusGeometry(.84, .065, 12, 60).rotateX(Math.PI / 2), mat('#c98442', .7), 0, .31, 0); const cloth = new THREE.TorusGeometry(.8, .1, 10, 90); { const p = cloth.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getY(i), p.getX(i)); p.setZ(i, p.getZ(i) + Math.sin(a * 14) * .035); } } add(basket, cloth.rotateX(Math.PI / 2), mat('#ff8fae', .8), 0, .3, 0); add(basket, heartG, mat('#c4164a', .3), 0, -.05, .84).scale.setScalar(.42); }
+
+/* ---------- small sounds, made on the spot ---------- */
+let A; const note = (f, t = 0, v = .1, type = 'sine', d = .35) => { if (!A || A.state !== 'running') return; const o = A.createOscillator(), g = A.createGain(), s = A.currentTime + t; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(v, s + .012); g.gain.exponentialRampToValueAtTime(.0001, s + d); o.connect(g).connect(A.destination); o.start(s); o.stop(s + d + .02); };
+const TUNE = [0, 2, 4, 7, 9], pitch = i => 440 * 2 ** ((TUNE[i % 5] + 12 * Math.floor(i / 5)) / 12);
+
+/* ---------- playing ---------- */
+let playing = false, score = 0, want = 0, bx = 0, squash = 0, shake = 0, wait = 1, sent = 0, last = 0, half = 3, halfW = 2, keys = 0, oopsT; const FLOOR = () => -half + (asp < 1 ? 1.5 : 1.25);
+const say = t => { $('oops').textContent = t; $('oops').classList.add('on'); clearTimeout(oopsT); oopsT = setTimeout(() => $('oops').classList.remove('on'), 1300); };
+const BAD = ['Not that one. That’s a bad mood.', 'Shoo. We don’t keep those.', 'I’ll carry that one. Keep going.'], NICE = { 5: 'Look at you go', 10: 'Nearly. Five more.' };
+function throwOne() { const bad = playing && sent > 2 && Math.random() < .2, type = bad ? 'mood' : GOOD[Math.floor(Math.random() * GOOD.length)], p = pool.find(p => !p.live && p.type === type) || pool.find(p => !p.live && p.type !== 'mood'); if (!p) return; sent++;
+  p.live = true; p.o.visible = true; p.o.position.set((Math.random() * 2 - 1) * clamp(halfW - .7, .5, 3.6), playing ? half + .8 : half * .22, 0); p.o.scale.setScalar(playing ? 1 : .01); p.v = 1.5 + Math.random() * .5 + (playing ? score * .075 : 0); p.sw = Math.random() * TAU; p.x0 = p.o.position.x; p.r = [Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 1.4 - .7]; p.o.rotation.set(0, 0, 0); }
+function caught(p) { p.live = false; p.o.visible = false; if (p.type === 'mood') { score = Math.max(0, score - 1); shake = 1; if (pile.children.length > score) pile.remove(pile.children.at(-1)); say(BAD[Math.floor(Math.random() * BAD.length)]); note(170, 0, .12, 'triangle', .4); note(140, .12, .12, 'triangle', .5); }
+  else { const c = p.o.children[0].clone(), i = score, a = i * 2.4, r = i % 15 < 6 ? .34 : .22; c.scale.setScalar(.74); c.position.set(Math.cos(a) * r, .12 + i * .035, Math.sin(a) * r); c.rotation.set(rnd() - .5, rnd() * 6, rnd() - .5); pile.add(c); score++; squash = 1; note(pitch(i), 0, .1); note(pitch(i) * 2, .05, .035); if (NICE[score]) say(NICE[score]); }
+  tally.textContent = score; if (score >= GOAL) win(); }
+function start() { A ??= new (window.AudioContext || window.webkitAudioContext)(); A.resume(); playing = true; score = sent = 0; pile.clear(); tally.textContent = 0; wait = .3; for (const p of pool) { p.live = false; p.o.visible = false; } $('intro').style.opacity = 0; $('foot').hidden = true; $('score').hidden = false; $('gl').focus?.(); }
+function idle() { playing = false; $('intro').style.opacity = 1; $('foot').hidden = false; $('score').hidden = true; $('open').hidden = !mine.length; $('open').textContent = mine.length === 1 ? 'See the coupon you won' : `See the ${mine.length} coupons you won`; }
+$('go').onclick = start;
+const gl = $('gl'), aim = e => { want = (e.clientX / W * 2 - 1) * halfW; }; gl.onpointerdown = e => { gl.setPointerCapture(e.pointerId); aim(e); }; gl.onpointermove = aim;
+addEventListener('keydown', e => { if (e.key === 'ArrowLeft') keys = -1; if (e.key === 'ArrowRight') keys = 1; }); addEventListener('keyup', e => { if (/^Arrow/.test(e.key)) keys = 0; });
+
+/* ---------- winning: a card to scratch ---------- */
+const F = $('foil'), x = F.getContext('2d', { willReadFrequently: true }); let rub = null, moves = 0;
+function win() {
+  playing = false; [0, 4, 7, 12].forEach((s, i) => note(523 * 2 ** (s / 12), i * .11, .1, 'sine', .7)); const left = COUPONS.map((_, i) => i).filter(i => !mine.includes(i)), full = !left.length, from = full ? mine : left, i = from[Math.floor(Math.random() * from.length)];
+  if (!full) { mine.push(i); try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch {} } // saved before scratching, so closing early never loses it
+  $('prize').textContent = COUPONS[i]; $('prize').setAttribute('aria-hidden', 'true'); $('won').textContent = full ? 'You’ve won them all. Here’s one again.' : 'You caught it all. Scratch here.'; $('how').textContent = 'Rub the gold with your finger.'; $('peel').hidden = false; $('more').hidden = $('done').hidden = true; F.style.opacity = 1; F.style.pointerEvents = '';
+  setTimeout(() => { $('card').showModal(); const w = F.width = F.clientWidth * 2, h = F.height = F.clientHeight * 2, g = x.createLinearGradient(0, 0, w, h); ['#c98f2c', '#f7dc8c', '#d9a441', '#fff0b8', '#c98f2c'].forEach((c, k) => g.addColorStop(k / 4, c)); x.globalCompositeOperation = 'source-over'; x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = '#a56a1433'; for (let a = 0; a < 9; a++) for (let b = 0; b < 6; b++) { x.save(); x.translate((a + (b % 2) / 2) * w / 8, b * h / 5); x.scale(w / 620, w / 620); x.fill(new Path2D('M10 18C-3 9 4 0 10 6 16 0 23 9 10 18z')); x.restore(); } x.globalCompositeOperation = 'destination-out'; x.lineWidth = w * .13; x.lineCap = x.lineJoin = 'round'; moves = 0; }, 700);
+}
+const reveal = () => { F.style.opacity = 0; F.style.pointerEvents = 'none'; $('prize').removeAttribute('aria-hidden'); $('how').textContent = 'It’s yours. Screenshot it and send it to me.'; $('peel').hidden = true; $('more').hidden = $('done').hidden = false; };
+const at = e => { const b = F.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * F.width, (e.clientY - b.top) / b.height * F.height]; };
+F.onpointerdown = e => { rub = at(e); F.setPointerCapture(e.pointerId); }; F.onpointermove = e => { if (!rub) return; const q = at(e); x.beginPath(); x.moveTo(...rub); x.lineTo(...q); x.stroke(); rub = q; if (++moves % 8 === 0) { const d = x.getImageData(0, 0, F.width, F.height).data; let c = 0, n = 0; for (let i = 3; i < d.length; i += 4 * 97) { n++; if (!d[i]) c++; } if (c / n > .5) { rub = null; reveal(); } } }; F.onpointerup = F.onpointercancel = () => { rub = null; };
+$('peel').onclick = reveal; $('more').onclick = () => { $('card').close(); start(); }; $('done').onclick = () => $('card').close(); $('card').addEventListener('close', () => playing || idle());
+$('open').onclick = () => { $('list').replaceChildren(...mine.map(i => Object.assign(document.createElement('li'), { textContent: COUPONS[i] }))); $('mine').showModal(); }; $('shut').onclick = () => $('mine').close(); idle();
+
+R.setAnimationLoop(ms => { loaded(); pace(R, ms); const now = ms / 1000, dt = Math.min(.05, now - last); last = now;
+  cam.position.set(0, .5, 12); cam.lookAt(0, 0, 0); cam.updateProjectionMatrix(); half = 12 * Math.tan(35 * Math.PI / 360); halfW = half * asp;
+  want = clamp(want + keys * dt * 7, -halfW + .8, halfW - .8); const was = bx; bx = mix(bx, playing || keys ? want : still ? 0 : Math.sin(now * .6) * Math.min(1.6, halfW * .5), 1 - Math.exp(-dt * 16)); squash *= Math.exp(-dt * 7); shake *= Math.exp(-dt * 4);
+  const fy = FLOOR() + (playing ? 0 : asp < 1 ? .9 : .75); basket.position.set(bx, mix(basket.position.y || fy, fy, .1), 0); basket.rotation.z = clamp((was - bx) * 1.6, -.3, .3) + Math.sin(now * 38) * .14 * shake; basket.rotation.x = .16; basket.scale.set(1 + squash * .1, 1 - squash * .14, 1 + squash * .1);
+  if (!document.querySelector('dialog[open]') && (playing || !still)) { wait -= dt; if (wait <= 0) { throwOne(); wait = playing ? Math.max(.5, 1.05 - score * .03) : 1.3; } }
+  for (const p of pool) if (p.live) { const o = p.o, y0 = o.position.y; o.scale.setScalar(Math.min(1, o.scale.x + dt * 3)); o.position.y -= p.v * dt; o.position.x = clamp(p.x0 + Math.sin(now * 1.3 + p.sw) * .28, -halfW + .4, halfW - .4); if (p.type === 'mood') o.rotation.z = Math.sin(now * 3) * .12; else { o.rotation.x += p.r[0] * dt; o.rotation.y += p.r[1] * dt * 1.6; o.rotation.z += p.r[2] * dt; }
+    const rim = basket.position.y + .38; if (y0 >= rim && o.position.y < rim && Math.abs(o.position.x - bx) < .98) { if (playing) caught(p); else { p.live = false; o.visible = false; squash = .7; } } else if (o.position.y < -half - 1) { p.live = false; o.visible = false; } }
+  R.render(scene, cam); });
+</script>
+</body>
+</html>

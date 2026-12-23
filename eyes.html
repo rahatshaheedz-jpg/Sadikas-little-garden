@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="loading" style="--load:#050407">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Your eyes</title>
 <meta name="robots" content="noindex,nofollow">
 <script src="lock.js"></script>
-<link rel="icon" href="data:,">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 18C-3 9 4 0 10 6 16 0 23 9 10 18z' fill='%23e0245e'/%3E%3C/svg%3E">
+<link rel="modulepreload" crossorigin href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&family=Gloock&family=Pinyon+Script&display=swap">
@@ -92,7 +93,7 @@ let begun = false, t0 = null, sunny = false, sun = 0; const words = () => { $('t
 $('go').onclick = () => { begun = true; t0 = null; $('gate').classList.add('gone'); };
 $('sun').onclick = () => { sunny = !sunny; words(); }; $('again').onclick = () => { t0 = null; sunny = false; sun = 0; words(); };
 addEventListener('pointermove', e => { const c = $('gl').getBoundingClientRect(), E = u.uE.value; u.uQ.value.set(e.clientX - W / 2 - E.x, H / 2 - (e.clientY - c.top) - E.y); }, { passive: true }); addEventListener('pointerup', e => e.pointerType === 'touch' && u.uQ.value.set(9e3, 9e3));
-let last = 0; R.setAnimationLoop(ms => { const now = ms / 1000, dt = Math.min(.05, now - last); last = now; t0 ??= now + 1; const t = !begun ? -1 : still ? 99 : now - t0, d = t - TYPE - 1.3;
+let last = 0; R.setAnimationLoop(ms => { loaded(); pace(R, ms); const now = ms / 1000, dt = Math.min(.05, now - last); last = now; t0 ??= now + 1; const t = !begun ? -1 : still ? 99 : now - t0, d = t - TYPE - 1.3;
   letters.forEach((l, i) => { l.style.opacity = +(t > i * .062 + (i >= lines[0].children.length ? .4 : 0)); }); $('say').style.opacity = d > 0 ? 0 : 1; dust.visible = d > 0 && d < 9;
   song.play(d > 2.2); u.uT.value = still ? 4 : now; u.uA.value = clamp(d / 2); u.uB.value = clamp((d - 1.7) / 3.4); u.uK.value = ss(4.7, 6.2, d); u.uP.value = R.getPixelRatio(); document.body.classList.toggle('on', d > 5.2); sun = still ? +sunny : clamp(sun + (sunny ? dt : -dt) / 2.4); u.uC.value = sun * sun * (3 - 2 * sun); R.render(scene, o); });
 </script>
