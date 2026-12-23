@@ -18,12 +18,6 @@ body.solo{pointer-events:none}
 #gl,#menu,#acts,#rise{pointer-events:auto}
 #gl{touch-action:pan-y;cursor:grab}
 #road{height:560svh}
-#write{display:flex;gap:6px;padding:4px 4px 4px 20px;border-radius:29px;background:#f4efe41f}
-#write input{font:inherit;color:inherit;background:none;border:0;outline:0;width:min(200px,42vw);min-width:0}
-#write:focus-within{box-shadow:0 0 0 2px #f4efe4}
-#write input::placeholder{color:#f4efe4b8}
-#said a{color:#ffe08a;text-underline-offset:4px;white-space:nowrap;padding:8px 0}
-[hidden]{display:none!important}
 #tea{position:fixed;pointer-events:none;z-index:0}
 #tea path{fill:none;stroke-linecap:round}
 #tea .s{stroke:#dfe6ff;stroke-width:5;filter:blur(4px);opacity:0;animation:steam 4.5s ease-in-out infinite}
@@ -54,7 +48,7 @@ input{font:inherit;color:inherit;background:none;border:0;color-scheme:dark;min-
   <header><h1>Wherever you are, we share this one</h1><p id="hint">Turn it with your finger. I wrote something on the side nobody sees.</p></header>
   <footer>
     <p id="said" aria-live="polite"></p>
-    <div class="row"><form id="write" hidden><input id="mine" maxlength="24" autocomplete="off" placeholder="Write back to me" aria-label="What do you want to write on the moon?"><button class="pill">Write it</button></form><label id="when">Show me the moon on <input type="date" id="day" min="1950-01-01" max="2100-12-31"></label><button class="pill" id="first" hidden>The night I found you</button><button class="pill" id="turn">Turn it around</button><button class="pill" id="come">Come sit with me</button></div>
+    <div class="row"><label>Show me the moon on <input type="date" id="day" min="1950-01-01" max="2100-12-31"></label><button class="pill" id="first" hidden>The night I found you</button><button class="pill" id="turn">Turn it around</button><button class="pill" id="come">Come sit with me</button></div>
   </footer>
 </main>
 <div id="road"></div>
@@ -89,7 +83,7 @@ console.assert(nameOf(phase(Date.UTC(2026, 11, 24, 1, 28))) === 'full moon' && n
 
 /* ---------- what I wrote on the far side ---------- */
 await Promise.race([document.fonts.load('120px "Pinyon Script"', 'Sadika'), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
-const tc = document.createElement('canvas'); tc.width = tc.height = 1024; const g = tc.getContext('2d'); g.fillStyle = g.strokeStyle = '#fff'; g.lineWidth = 7; g.textAlign = 'center'; g.save(); g.translate(0, 168); g.font = '132px "Pinyon Script",cursive'; g.fillText('I love you,', 512, 190); g.strokeText('I love you,', 512, 190); g.font = '215px "Pinyon Script",cursive'; g.fillText('Sadika', 505, 400); g.strokeText('Sadika', 505, 400); g.restore();
+const tc = document.createElement('canvas'); tc.width = 1024; tc.height = 512; const g = tc.getContext('2d'); g.fillStyle = g.strokeStyle = '#fff'; g.lineWidth = 7; g.textAlign = 'center'; g.font = '132px "Pinyon Script",cursive'; g.fillText('I love you,', 512, 190); g.strokeText('I love you,', 512, 190); g.font = '215px "Pinyon Script",cursive'; g.fillText('Sadika', 505, 400); g.strokeText('Sadika', 505, 400);
 const small = Math.min(innerWidth, innerHeight) < 600, pic = async (src, colour) => { const i = new Image(); i.src = src; await i.decode(); const t = new THREE.Texture(i); if (colour) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true; return t; };
 const [colour, relief] = await Promise.all([pic(MOONMAP.colour, true), pic(MOONMAP.relief)]); relief.generateMipmaps = false; relief.minFilter = THREE.LinearFilter; // two slope pictures stacked, so no mipmaps across the seam
 
@@ -98,12 +92,12 @@ const u = { uC: { value: colour }, uH: { value: relief }, uW: { value: new THREE
 const moon = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 100), new THREE.ShaderMaterial({ uniforms: u, vertexShader: 'varying vec2 v;varying vec3 o,w;void main(){v=uv;o=normal;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}', fragmentShader: `uniform sampler2D uC,uH,uW;uniform vec3 uL;uniform mat4 modelMatrix;varying vec2 v;varying vec3 o,w;
   float slope(vec2 p){float e=texture2D(uH,p).r*2.-1.;return e*abs(e)*.6;}
   void main(){vec3 n=normalize(o);vec2 p=vec2(v.x+.25,v.y);vec3 k=texture2D(uC,p).rgb;float y=clamp(v.y,.001,.999)*.5;float sx=slope(vec2(p.x,y+.5)),sy=slope(vec2(p.x,y));
-    vec3 t=normalize(cross(vec3(0.,1.,0.),n)+vec3(1e-5,0.,0.)),b=cross(n,t);vec3 q=normalize(n-(t*sx+b*sy)*1.9);
+    vec3 t=normalize(cross(vec3(0.,1.,0.),n)+vec3(1e-5,0.,0.)),b=cross(n,t);vec3 q=normalize(n-(t*sx+b*sy)*1.9*smoothstep(.02,.6,dot(normalize(mat3(modelMatrix)*n),normalize(cameraPosition-w))));
     q=normalize(mat3(modelMatrix)*q);vec3 g=normalize(mat3(modelMatrix)*n),e=normalize(cameraPosition-w);float s=dot(g,uL),m0=max(0.,dot(q,uL))*smoothstep(-.03,.1,s),m=max(.0,dot(g,e));
     // moon dust sends light straight back, so a full moon is as bright at its edge as in the middle
     float d=mix(m0,1.6*m0/(m0+m+.12),.72);
     k=pow(k,vec3(1.6))*vec3(1.,.975,.93)*2.75;vec3 r=k*(d+vec3(.010,.013,.022)*(.5+.5*m));
-    vec2 z=vec2((v.x-.75)/.31+.5,(v.y-.5)/.62+.5);vec3 ink=z.y<.35?vec3(.10,.05,.36):vec3(.62,.02,.07);float i=z.x>0.&&z.x<1.&&z.y>0.&&z.y<1.?texture2D(uW,z).a:0.;r=mix(r,ink*(.35+.75*d),i*.94);
+    vec2 z=vec2((v.x-.75)/.37+.5,(v.y-.5)/.37+.5);float i=z.x>0.&&z.x<1.&&z.y>0.&&z.y<1.?texture2D(uW,z).a:0.;r=mix(r,vec3(.56,.006,.05)*(.35+.75*d),i*.97);
     r=r/(1.+.18*r);gl_FragColor=vec4(r,1.);
 #include <colorspace_fragment>
   }` })); moon.rotation.order = 'XYZ'; moon.material.transparent = true; scene.add(moon); // drawn with the see-through things, so the sky stays behind it
@@ -136,20 +130,8 @@ const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')
 function show(day) { // evenings are when people look up, so a chosen day means 9 pm
   const t = day === today ? new Date() : new Date(day + 'T21:00'); if (isNaN(t)) return; f = phase(+t); $('day').value = day;
   const n = nameOf(f), when = t.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), past = day < today, full = Math.round(lit(f) * 100);
-  dated = day === today ? `Tonight it’s a ${n}, ${full}% lit. Look up. I’m looking too.` : day === OUR_NIGHT ? `${when}. A ${n}, ${full}% lit, and somewhere under it, you.` : `${when} ${past ? 'had' : 'will have'} a ${n}, ${full}% lit.${past ? '' : ' Let’s watch it together.'}`; if (!back) $('said').textContent = dated;
+  $('said').textContent = day === today ? `Tonight it’s a ${n}, ${full}% lit. Look up. I’m looking too.` : day === OUR_NIGHT ? `${when}. A ${n}, ${full}% lit, and somewhere under it, you.` : `${when} ${past ? 'had' : 'will have'} a ${n}, ${full}% lit.${past ? '' : ' Let’s watch it together.'}`;
 }
-/* ---------- her side of the conversation, written under mine ---------- */
-let back = false, mine = '', dated = '', from = false; const keep = v => { try { return v === undefined ? localStorage.getItem('noor-moon') || '' : localStorage.setItem('noor-moon', v); } catch { return ''; } };
-const ink = (text, ms) => { const t0 = performance.now(), mid = [...text.matchAll(/\s+/g)].map(m => m.index).sort((a, b) => Math.abs(a - text.length / 2) - Math.abs(b - text.length / 2))[0], lines = text.length > 11 && mid ? [text.slice(0, mid), text.slice(mid).trim()] : [text]; // long ones go on two lines, so they stay readable on the curve
-  g.font = '150px "Pinyon Script",cursive'; const s = Math.min(150, 150 * 860 / Math.max(...lines.map(l => g.measureText(l).width))); g.font = `${s}px "Pinyon Script",cursive`; g.lineWidth = 6;
-  const step = () => { if (text !== mine) return; const k = ms ? clamp((performance.now() - t0) / ms) : 1; g.clearRect(0, 668, 1024, 356); lines.forEach((l, i) => { const w = g.measureText(l).width + 80, y = (lines.length > 1 ? 780 : 830) + i * 128; g.save(); g.beginPath(); g.rect(512 - w / 2, y - 150, w * clamp(k * lines.length - i), 230); g.clip(); g.fillText(l, 512, y); g.strokeText(l, 512, y); g.restore(); }); u.uW.value.needsUpdate = true; if (k < 1) requestAnimationFrame(step); }; step(); };
-const side = () => { $('turn').textContent = back ? 'Back to our side' : 'Turn it around'; $('write').hidden = !back; $('when').hidden = back; const s = $('said');
-  s.textContent = !back ? dated : from ? 'You wrote this up here for me. I’m never washing it off.' : mine ? 'It’s up there now, right under mine. ' : 'Nobody on Earth can see this side. Just us.';
-  if (back && mine && !from) { const a = document.createElement('a'); a.textContent = 'Send it to me'; a.target = '_blank'; a.rel = 'noopener'; a.href = 'https://wa.me/?text=' + encodeURIComponent(`I wrote you something on our moon 🤍 ${location.origin}${location.pathname}#w=${encodeURIComponent(mine)}`); s.append(a); } };
-$('write').onsubmit = e => { e.preventDefault(); const t = $('mine').value.trim(); if (!t) return $('mine').focus(); mine = t; from = false; keep(t); $('mine').value = ''; $('mine').blur(); ink(t, still ? 0 : 1800); side(); };
-try { mine = [...decodeURIComponent(location.hash.match(/^#w=(.*)/)?.[1] ?? '')].slice(0, 24).join(''); } catch {} from = !!mine; mine ||= keep(); // the link she sends opens on her words
-if (mine) ink(mine); if (from) setTimeout(() => $('turn').click(), 1500);
-
 $('day').onchange = e => e.target.value && show(e.target.value); $('first').hidden = !OUR_NIGHT; $('first').onclick = () => show(OUR_NIGHT); show(OUR_NIGHT || today); shown = f - (still ? 0 : .3);
 
 /* ---------- coming down to sit together ---------- */
@@ -170,7 +152,7 @@ let last = 0;
 R.setAnimationLoop(ms => { loaded(); pace(R, ms); const now = ms / 1000, dt = Math.min(.05, now - last); last = now;
   const tall = asp < 1, d = Math.max(tall ? 5.4 : 6, 3.75 / asp); cam.position.set(0, 0, d); cam.setViewOffset(W, H, 0, H * (tall ? .0 : -.0), W, H);
   if (goal !== null) { yaw = mix(yaw, goal, still ? 1 : 1 - Math.exp(-dt * 2.6)); pitch = mix(pitch, 0, .05); if (Math.abs(yaw - goal) < .002) goal = null; } else if (!down) { yaw += vy; vy *= Math.exp(-dt * 3); if (!still) yaw += Math.sin(now * .3) * .0002; } else vy *= Math.exp(-dt * 14); // a finger that has stopped shouldn't fling it
-  if (back !== Math.cos(yaw) < 0) { back = !back; side(); }
+  $('turn').textContent = Math.cos(yaw) > 0 ? 'Turn it around' : 'Back to our side';
   let k = f - shown; k -= Math.round(k); shown += k * (still ? 1 : 1 - Math.exp(-dt * 2.2)); const a = shown * TAU; u.uL.value.set(Math.sin(a), .04, -Math.cos(a)).normalize();
   if (now > shotAt + 1.2) { shotAt = now + 5 + Math.random() * 6; const s = Math.random() < .5 ? -1 : 1; shoot.userData = { x: s * (.3 + Math.random() * 1.3) * Math.min(1.3, asp), y: 1.7 + Math.random() * .8 }; shoot.rotation.z = -Math.PI / 2 + s * 1.05; }
   { const t = (now - shotAt) / 1.1, a = shoot.rotation.z, o = shoot.userData; shoot.visible = !still && t > 0 && t < 1 && 'x' in o; if (shoot.visible) { shoot.position.set(o.x + Math.cos(a) * t * 3.2, o.y + Math.sin(a) * t * 3.2 + ss(.05, 1, sy / innerHeight) * .5, -3); shoot.material.uniforms.k.value = Math.sin(t * Math.PI) * .9; } }
