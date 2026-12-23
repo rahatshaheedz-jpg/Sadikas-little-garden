@@ -21,7 +21,7 @@ let paceT = 0, paceN = 0, paceP = 0;
 function pace(R, ms) {
   if (ms - paceP > 400) { paceT = ms + 1500; paceN = 0; } paceP = ms; // just loaded, or back from another tab
   if (ms < paceT) return; paceN++;
-  if (ms - paceT > 1500) { const q = R.getPixelRatio(); if (paceN / (ms - paceT) * 1000 < 27 && q > 1) R.setPixelRatio(Math.max(1, q * .8)); paceT = ms; paceN = 0; }
+  if (ms - paceT > 1000) { const q = R.getPixelRatio(); if (paceN / (ms - paceT) * 1000 < 45 && q > .8) R.setPixelRatio(Math.max(.8, q * .82)); paceT = ms; paceN = 0; }
 }
 // one looping song per page: a page sets window.SONG first, then says song.play(true or false)
 const song = window.SONG && (() => {

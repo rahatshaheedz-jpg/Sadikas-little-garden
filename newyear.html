@@ -13,7 +13,61 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&family=Gloock&family=Pinyon+Script&display=swap">
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="extra.css">
-<style>html{background:#070a22}</style>
+<style>
+html{background:#070a22}
+.after{position:relative;padding:0 max(20px,calc(50vw - 560px));color:#fff4e2;text-align:center}
+.after p{margin-inline:auto}
+/* a wish, on a paper lantern */
+#wishes{min-height:112svh;display:grid;align-content:center;justify-items:center;text-shadow:0 0 18px #070a22,0 0 40px #070a22}
+#wishes form{display:grid;justify-items:center;margin-top:26px}
+.paper{position:relative;width:200px;height:250px;display:grid;place-items:center;padding:26px 20px 40px;clip-path:polygon(12% 0,88% 0,100% 16%,86% 100%,14% 100%,0 16%);background:radial-gradient(circle at 50% 92%,#fff0b0,#ffc05a 34%,#f0803a 78%,#d9602e);color:#5a1a08;text-shadow:none;font:400 22px/1.25 Gloock,Georgia,serif;text-align:center;overflow-wrap:anywhere}
+.paper::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#8a2f1022 0 1px,#0000 1px 33.3%)}
+#wish27{position:relative;width:100%;height:150px;resize:none;border:0;background:none;color:inherit;font:inherit;text-align:center;outline:none}
+#wish27::placeholder{color:#7a2c10;opacity:.85}
+.paper:focus-within{filter:brightness(1.1)}
+.fly{position:absolute;z-index:8;pointer-events:none}
+#sent{min-height:3em;margin-top:14px;max-width:34ch}
+/* the letter, folded once */
+#dawn{padding-top:42svh;padding-bottom:16svh;background:linear-gradient(#0a0c2800,#120f33 42svh,#2c1d56 60%,#5b2f6d)}
+#sheet27{width:min(640px,100%);margin:34px auto 0;text-align:left;color:#3c1730;background:#fff8ee;box-shadow:0 30px 70px #0a052090}
+#unfold{position:relative;display:grid;gap:4px;width:100%;padding:34px 24px 40px;text-align:center;font:400 clamp(25px,3.4vw,32px)/1.2 Gloock,Georgia,serif;background:linear-gradient(#fff8ee 70%,#f3e2d0)}
+#unfold small{font:400 19px/1.4 "Alegreya Sans",sans-serif}
+#unfold svg{justify-self:center;margin-bottom:10px}
+#folded{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows 1s cubic-bezier(.4,0,.15,1),visibility 0s 1s}
+#sheet27.on #folded{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows 1s cubic-bezier(.4,0,.15,1)}
+#folded>div{overflow:hidden}
+#folded p{max-width:58ch;margin:0 auto 1.05em;padding:0 clamp(22px,6vw,48px);font-size:clamp(19px,1.5vw,22px);line-height:1.6}
+#folded p:first-child{padding-top:26px}
+#folded .sc{font:400 46px/1.1 "Pinyon Script",cursive;color:#b3123f;padding-bottom:26px}
+/* twelve promises on a tear-off calendar */
+#year{padding-top:12svh;padding-bottom:14svh;background:linear-gradient(#5b2f6d,#b04f72 38%,#f08a6c 78%,#ffb37a)}
+#months{display:grid;grid-template-columns:repeat(4,1fr);gap:26px 20px;margin-top:44px;text-align:left}
+.leaf{position:relative;perspective:900px;min-height:268px;display:grid;color:#3c1730}
+.leaf>*{grid-area:1/1}
+.vow{display:grid;grid-template-rows:1fr auto;padding:34px 18px 10px;background:#fff8ee;font-size:19px;line-height:1.4;visibility:hidden;box-shadow:0 14px 26px #5b1a3a33}
+.vow b{display:block;font:400 21px/1.2 Gloock,Georgia,serif;color:var(--m);margin-bottom:8px}
+.vow label{display:flex;align-items:center;gap:10px;min-height:46px;cursor:pointer;color:#6b3550}
+.vow input{width:22px;height:22px;margin:0;accent-color:#c4164a}
+.tear{position:relative;display:grid;align-content:start;padding:0 16px 14px;background:#fff;text-align:center;transform-origin:50% 0;transition:transform .75s cubic-bezier(.5,0,.6,1),opacity .3s .45s,visibility 0s .75s;box-shadow:0 14px 26px #5b1a3a33}
+.tear strong{display:block;margin:0 -16px 12px;padding:26px 0 12px;background:var(--m);color:#fff;font:400 24px/1 Gloock,Georgia,serif}
+.tear i{display:grid;grid-template-columns:repeat(7,1fr);font:400 14px/1.75 "Alegreya Sans",sans-serif;font-variant-numeric:tabular-nums;color:#5a3448}
+.tear .day{justify-self:center;width:1.75em;border-radius:50%;background:var(--m);color:#fff}
+.leaf.on .tear{transform:rotateX(88deg) translateY(-12px);opacity:0;visibility:hidden}
+.leaf.on .vow{visibility:visible}
+.leaf::after{content:"";position:absolute;left:50%;top:9px;width:9px;height:9px;translate:-50%;border-radius:50%;background:#5b1a3a;box-shadow:-46px 0 #5b1a3a,46px 0 #5b1a3a}
+#kept27{margin-top:34px;color:#4a1330;font-weight:500}
+/* the first morning */
+#morning{min-height:118svh;padding-bottom:44svh;padding-top:12svh;overflow:hidden;color:#5a1a2c;background:radial-gradient(circle at 50% 82%,#fff6cf 0 11vmin,#ffe39a 11.4vmin,#ffc87a00 60vmin),linear-gradient(#ffb37a,#ffd39a 55%,#ffe9c0 82%,#e79a78 82.1%,#a85a6c)}
+#morning canvas{position:absolute;left:50%;bottom:0;translate:-50%;width:min(560px,112vw)}
+#seal{position:relative;margin-top:22px}
+#stamp{display:inline-grid;justify-items:center;gap:4px;margin-top:20px;padding:14px 26px;border:3px solid #b3123f;border-radius:8px;color:#b3123f;font:400 24px/1.25 Gloock,Georgia,serif;rotate:-4deg}
+#stamp.hit{animation:hit .45s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes hit{from{transform:scale(2.4);opacity:0}}
+#morning a.home{display:inline-block;margin-top:14px;padding:12px;color:inherit;text-underline-offset:4px}
+@media(max-width:900px){#months{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){#months{grid-template-columns:1fr 1fr;gap:18px 12px}.vow{padding:32px 13px 6px;font-size:18px;line-height:1.32}.tear{padding:0 9px 10px}.tear strong{margin:0 -9px 10px}.tear i{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.tear,#folded{transition:none!important}#stamp.hit{animation:none}}
+</style>
 </head>
 <body>
 <div id="stage" aria-hidden="true"><div id="base"></div><div id="wipe"></div><div id="ghost"></div><canvas id="gl"></canvas></div>
@@ -24,9 +78,93 @@
   <div class="cap top glow" data-r=".38,.64"><h2>Every sad day, let go</h2><p>One lantern for each of them. Watch how small they get.</p></div>
   <div class="cap top glow" data-r=".7,2"><h2><span id="yr"></span> is ours</h2><p>More hot cakes, more sea, more of your laugh, and the same hand to hold.</p><button id="boom" class="gold">Light up the whole sky</button></div>
 </div></section>
+
+<section id="wishes" class="after">
+  <h2>Now send up one of yours</h2>
+  <p>Write a wish on the lantern. I won’t see it. That’s how they come true.</p>
+  <form id="wishform"><div class="paper"><textarea id="wish27" maxlength="70" required aria-label="Your wish" placeholder="In 2027 I want…"></textarea></div><button class="gold">Let it go up</button></form>
+  <p id="sent" aria-live="polite"></p>
+</section>
+
+<section id="dawn" class="after">
+  <h2>I wrote this before midnight</h2>
+  <div id="sheet27">
+    <button id="unfold" aria-expanded="false" aria-controls="folded"><svg viewBox="0 0 20 20" width="44" height="44" aria-hidden="true"><path d="M10 18C-3 9 4 0 10 6 16 0 23 9 10 18z" fill="#b3123f"/></svg>For Sadika<small>Unfold it</small></button>
+    <div id="folded"><div>
+      <p>My love,</p>
+      <p>It’s the last day of the year, and everyone is making lists. Wake up early. Save money. Drink more water. I tried to write mine, and every line turned into you.</p>
+      <p>So here is the truth about my year instead. There were days I was tired and said nothing. There were days I got it wrong, and you let me come back anyway. And there were the ordinary ones, the days nobody takes a photo of, when you said something silly and I thought: this is it. This is what people are looking for.</p>
+      <p>Thank you for every one of those. Thank you for staying on the hard ones.</p>
+      <p>I can’t promise you a perfect year. I can promise you won’t walk through it alone. When it’s good, I’ll be the loudest one clapping. When it’s bad, I’ll bring hot cakes and sit on the floor with you until it isn’t.</p>
+      <p>If I get one wish at midnight, I’m not spending it on anything new. I just want this again. You, and another year, and then another.</p>
+      <p>Happy New Year, Sadika.</p>
+      <p class="sc">Yours, always</p>
+    </div></div>
+  </div>
+</section>
+
+<section id="year" class="after">
+  <h2>Twelve months, twelve promises</h2>
+  <p>Tear off a month to see what I owe you. Tick it when I’ve kept it, and come back to check on me.</p>
+  <div id="months"></div>
+  <p id="kept27" aria-live="polite"></p>
+</section>
+
+<section id="morning" class="after">
+  <h2>And then the sun comes up, and it’s still us</h2>
+  <p>Those were my promises. I only need one back: stay.</p>
+  <div id="seal"><button class="gold" id="stay">I’m staying</button></div>
+  <a class="home" href="index.html">Go back to the rose</a>
+</section>
 </main>
 
 <script src="extra.js"></script>
+<script>
+{
+// One promise a month. Change any of them to your own words.
+const PROMISES = [
+  'The first hot cake of the year is yours. So is the second.',
+  'Flowers on a day that isn’t Valentine’s, so you know nobody told me to.',
+  'One evening a week with my phone face down and my eyes on you.',
+  'Pohela Boishakh with you. You choose what we wear. I won’t argue.',
+  'When it’s too hot to be nice, I’ll be nice anyway.',
+  'The first real rain, we go out in it. No umbrella.',
+  'If we fight, we don’t sleep on it. I’ll call first.',
+  'I’ll ask about your day, and stay for the long version.',
+  'On the 1st I’ll be the first to say it. Cake, lip gloss, all of it.',
+  'A trip to somewhere with a horizon. You get the window seat.',
+  'White roses, for no reason at all.',
+  'We open this page again, and you mark me out of twelve.',
+];
+const TINT = ['#3f6fa8', '#c4406c', '#b8602a', '#c4164a', '#b04a1e', '#2f7f86', '#2d6b5b', '#4c5fae', '#a8246a', '#8a5a1c', '#7a4a96', '#a3203c'];
+const $ = id => document.getElementById(id), KEY = 'noor-2027', calm = matchMedia('(prefers-reduced-motion:reduce)').matches, HEART = 'M10 18C-3 9 4 0 10 6 16 0 23 9 10 18z';
+let me = { open: [], kept: [], stay: '' }; try { const v = JSON.parse(localStorage.getItem(KEY)); if (v) me = { open: [].concat(v.open ?? []), kept: [].concat(v.kept ?? []), stay: String(v.stay ?? '') }; } catch {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch {} }, put = (list, i, on) => { me[list] = me[list].filter(x => x !== i); if (on) me[list].push(i); save(); };
+
+/* the wish */
+$('wishform').onsubmit = e => {
+  e.preventDefault(); const t = $('wish27').value.trim(); if (!t) return; const from = document.querySelector('.paper').getBoundingClientRect(), f = document.createElement('div');
+  f.className = 'paper fly'; f.textContent = t; f.style.left = from.left + 'px'; f.style.top = from.top + scrollY + 'px'; $('wish27').value = ''; $('wish27').blur();
+  $('sent').textContent = 'There it goes. Whatever it says, I hope I’m allowed to help.'; if (calm) return; document.body.append(f); $('wishform').firstElementChild.animate([{ opacity: 0 }, { opacity: 0, offset: .8 }, { opacity: 1 }], 6000);
+  f.animate([{ transform: 'none' }, { transform: `translate(26px,${-from.top * .45}px) scale(.72) rotate(3deg)`, offset: .4 }, { transform: `translate(-20px,${-from.top * .85}px) scale(.34) rotate(-3deg)`, opacity: 1, offset: .8 }, { transform: `translate(10px,${-from.top - 140}px) scale(.16)`, opacity: 0 }], { duration: 8000, easing: 'cubic-bezier(.4,0,.6,1)' }).onfinish = () => f.remove();
+};
+$('wish27').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('wishform').requestSubmit(); } };
+
+/* the letter */
+$('unfold').onclick = () => { const on = $('sheet27').classList.toggle('on'); $('unfold').setAttribute('aria-expanded', on); $('unfold').lastElementChild.textContent = on ? 'Fold it back' : 'Unfold it'; };
+
+/* the promises */
+const tally = () => { const n = me.kept.length; $('kept27').textContent = n === 12 ? 'Twelve out of twelve. Told you.' : n ? `${n} of 12 kept so far` : ''; };
+$('months').innerHTML = PROMISES.map((p, m) => { const d = new Date(2027, m, 1), name = d.toLocaleDateString('en-GB', { month: 'long' }), pad = (d.getDay() + 6) % 7, n = new Date(2027, m + 1, 0).getDate();
+  return `<div class="leaf" style="--m:${TINT[m]}"><div class="vow"><p><b>${name}</b>${p}</p><label><input type="checkbox"> Kept it</label></div><button class="tear" aria-label="Tear off ${name}"><strong>${name}</strong><i aria-hidden="true">${'<span></span>'.repeat(pad)}${Array.from({ length: n }, (_, k) => `<span${m === 8 && !k ? ' class="day"' : ''}>${k + 1}</span>`).join('')}</i></button></div>`; }).join('');
+[...$('months').children].forEach((l, i) => { const [box, tear] = [l.querySelector('input'), l.querySelector('.tear')]; l.classList.toggle('on', me.open.includes(i)); box.checked = me.kept.includes(i);
+  tear.onclick = () => { l.classList.add('on'); put('open', i, true); box.focus({ preventScroll: true }); }; box.onchange = () => { put('kept', i, box.checked); tally(); }; }); tally();
+
+/* the seal */
+const seal = hit => { $('seal').innerHTML = `<div id="stamp"${hit ? ' class="hit"' : ''} role="status"><svg viewBox="0 0 20 20" width="30" height="30" aria-hidden="true"><path d="${HEART}" fill="currentColor"/></svg><span></span></div>`; $('stamp').lastElementChild.textContent = `Staying, since ${me.stay}`; };
+$('stay').onclick = () => { me.stay = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); save(); seal(true); }; if (me.stay) seal();
+}
+</script>
 <script src="site.js"></script>
 </body>
 </html>

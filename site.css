@@ -18,7 +18,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 section{position:relative}
 .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
-.cap{position:absolute;opacity:0;left:clamp(22px,7vw,120px);bottom:14%;max-width:min(560px,86vw)}
+.cap{position:absolute;opacity:0;will-change:opacity;left:clamp(22px,7vw,120px);bottom:14%;max-width:min(560px,86vw)}
 .cap.first{opacity:1;bottom:auto;top:50%;translate:0 -50%}
 .cap.top{bottom:auto;top:clamp(36px,7%,90px);left:0;right:0;margin:auto;text-align:center}
 .cap.top p{margin-inline:auto;max-width:60ch}
