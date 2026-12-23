@@ -2,11 +2,11 @@
 const OPENS = {
   'moon.html': '2026-12-24T00:00',
   'bloom.html': '2026-12-25T00:00',
-  'home.html': '2026-12-26T00:00',
+  'letters.html': '2026-12-26T00:00',
   'eyes.html': '2026-12-27T00:00',
   'jar.html': '2026-12-28T00:00',
   'bored.html': '2026-12-29T00:00',
-  'letters.html': '2026-12-30T00:00',
+  'home.html': '2026-12-30T00:00',
   'newyear.html': '2026-12-31T14:00',
 };
 // To look around early, open index.html?peek=yes once on your own phone. index.html?peek=no locks it again and forgets the jar notes, coupons, wishes and ticks you tried.
