@@ -33,6 +33,7 @@ input{font:inherit;color:inherit;background:none;border:0;color-scheme:dark;min-
     <div class="row"><label>Show me the moon on <input type="date" id="day" min="1950-01-01" max="2100-12-31"></label><button class="pill" id="first" hidden>The night I found you</button><button class="pill" id="turn">Turn it around</button></div>
   </footer>
 </main>
+<script src="moonmap.js"></script>
 <script src="extra.js"></script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
@@ -54,38 +55,27 @@ const NAMES = ['new moon', 'young crescent', 'half moon, growing', 'nearly full 
 const nameOf = f => NAMES[Math.round(f * 8) % 8];
 console.assert(nameOf(phase(Date.UTC(2026, 11, 24, 1, 28))) === 'full moon' && nameOf(phase(Date.UTC(2026, 7, 12, 17, 37))) === 'new moon', 'moon phases');
 
-/* ---------- the surface, painted once ---------- */
+/* ---------- what I wrote on the far side ---------- */
 await Promise.race([document.fonts.load('120px "Pinyon Script"', 'Sadika'), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
 const tc = document.createElement('canvas'); tc.width = 1024; tc.height = 512; const g = tc.getContext('2d'); g.fillStyle = g.strokeStyle = '#fff'; g.lineWidth = 7; g.textAlign = 'center'; g.font = '132px "Pinyon Script",cursive'; g.fillText('I love you,', 512, 190); g.strokeText('I love you,', 512, 190); g.font = '215px "Pinyon Script",cursive'; g.fillText('Sadika', 505, 400); g.strokeText('Sadika', 505, 400);
-const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)), qs = new THREE.Scene(); qs.add(quad);
-const small = Math.min(innerWidth, innerHeight) < 600, map = new THREE.WebGLRenderTarget(small ? 2048 : 3072, small ? 1024 : 1536, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, wrapS: THREE.RepeatWrapping, anisotropy: 8 });
-quad.frustumCulled = false; quad.material = new THREE.ShaderMaterial({ uniforms: { uW: { value: new THREE.CanvasTexture(tc) } }, depthTest: false, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `uniform sampler2D uW;varying vec2 v;
-  vec3 h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
-  float n(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i).x,h3(i+vec3(1,0,0)).x,f.x),mix(h3(i+vec3(0,1,0)).x,h3(i+vec3(1,1,0)).x,f.x),f.y),mix(mix(h3(i+vec3(0,0,1)).x,h3(i+vec3(1,0,1)).x,f.x),mix(h3(i+vec3(0,1,1)).x,h3(i+vec3(1,1,1)).x,f.x),f.y),f.z);}
-  float fb(vec3 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*n(p);p=p*2.03+7.1;a*=.5;}return s;}
-  vec2 crater(vec3 d,float s,float dens){vec3 p=d*s,c=floor(p);float H=0.,B=0.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)for(int z=-1;z<=1;z++){vec3 q=c+vec3(x,y,z),r=h3(q+s);if(r.x>dens)continue;vec3 o=q+.25+.5*h3(q+s*2.);float w=.16+.34*r.y*r.y,t=length(p-normalize(o)*s)/w;if(abs(length(o)-s)>.5)continue;
-    if(t<1.)H+=w*(t*t*t-1.)*.8;H+=w*.42*exp(-pow((t-1.)*5.,2.));B+=(exp(-t*t*1.2)*.5+.5*exp(-pow((t-1.)*4.,2.)))*step(.72,r.z)*.4;}return vec2(H/s,B);}
-  float rays(vec3 d,vec3 c,float k){float a=acos(clamp(dot(d,normalize(c)),-1.,1.));vec3 t=normalize(cross(c,vec3(.3,1.,.2))),b=cross(normalize(c),t);float f=atan(dot(d,b),dot(d,t));return exp(-a*k)*(.35+.9*pow(n(vec3(cos(f)*13.,sin(f)*13.,k)),4.)*4.)*smoothstep(.0,.05,a)+exp(-a*a*900.);}
-  void main(){float p=v.x*6.28318,t=(1.-v.y)*3.14159;vec3 d=vec3(-cos(p)*sin(t),cos(t),sin(p)*sin(t));
-    vec3 w=d+.35*(vec3(fb(d*2.),fb(d*2.+9.),fb(d*2.+19.))-.5);float sea=smoothstep(.47,.6,fb(w*1.55+3.7)+.13*d.z+.05*d.y-.06*d.x*d.x);
-    float h=fb(d*5.)*.05+fb(d*22.)*.012;float b=0.;vec2 c;vec2 z=vec2((v.x-.75)/.165,(v.y-.5)/.15);float calm=(1.-sea*.72)*(1.-.9*smoothstep(1.15,.75,length(z)));
-    c=crater(d,3.2,.35);h+=c.x*calm;b+=c.y*.3;c=crater(d,7.,.5);h+=c.x*calm;b+=c.y;c=crater(d,15.,.55);h+=c.x*calm;b+=c.y;c=crater(d,32.,.6);h+=c.x*mix(.35,.9,step(.3,calm));b+=c.y*.8;c=crater(d,66.,.6);h+=c.x*.8;b+=c.y*.5;
-    float al=mix(.74,.33,sea)*(.78+.44*fb(d*9.))+b*.13+rays(d,vec3(-.18,-.72,.66),2.6)*.17+rays(d,vec3(-.52,.2,.8),4.5)*.2;
-    vec2 q=vec2((v.x-.75)/.31+.5,(v.y-.5)/.31+.5);float e=q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.?texture2D(uW,q).a:0.;
-    gl_FragColor=vec4(al,h,e,sea);}` });
-R.setRenderTarget(map); R.render(qs, cam); R.setRenderTarget(null);
+const small = Math.min(innerWidth, innerHeight) < 600, pic = async (src, colour) => { const i = new Image(); i.src = src; await i.decode(); const t = new THREE.Texture(i); if (colour) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true; return t; };
+const [colour, relief] = await Promise.all([pic(MOONMAP.colour, true), pic(MOONMAP.relief)]); relief.generateMipmaps = false; relief.minFilter = THREE.LinearFilter; // two slope pictures stacked, so no mipmaps across the seam
 
 /* ---------- moon, halo, stars ---------- */
-const u = { uM: { value: map.texture }, uL: { value: V(1, 0, 0) }, uPx: { value: new THREE.Vector2(1 / 2048, 1 / 1024) } };
-const moon = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 100), new THREE.ShaderMaterial({ uniforms: u, vertexShader: 'varying vec2 v;varying vec3 o,w;void main(){v=uv;o=normal;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}', fragmentShader: `uniform sampler2D uM;uniform vec3 uL;uniform vec2 uPx;uniform mat4 modelMatrix;varying vec2 v;varying vec3 o,w;
-  void main(){vec3 n=normalize(o);vec4 m=texture2D(uM,v);float x=texture2D(uM,v+vec2(uPx.x,0.)).g-texture2D(uM,v-vec2(uPx.x,0.)).g,y=texture2D(uM,v+vec2(0.,uPx.y)).g-texture2D(uM,v-vec2(0.,uPx.y)).g;
-    float c=max(.12,sqrt(1.-n.y*n.y));vec3 t=normalize(cross(vec3(0.,1.,0.),n)+vec3(1e-5,0.,0.)),b=cross(n,t);vec3 q=normalize(n-t*x/(uPx.x*12.566*c)*.62-b*y/(uPx.y*6.283)*.62);
-    q=normalize(mat3(modelMatrix)*q);vec3 g=normalize(mat3(modelMatrix)*n);float s=dot(g,uL),d=max(0.,dot(q,uL))*smoothstep(-.06,.14,s);vec3 e=normalize(cameraPosition-w);
-    vec3 k=mix(vec3(1.,.965,.89),vec3(.82,.84,.9),m.a)*m.r;vec3 r=k*(pow(d,.8)*1.02+vec3(.012,.016,.03)*(.6+.4*dot(g,e)));r=mix(r,vec3(.72,.035,.1)*(.7+.35*d),m.b);
-    gl_FragColor=vec4(r,1.);
+const u = { uC: { value: colour }, uH: { value: relief }, uW: { value: new THREE.CanvasTexture(tc) }, uL: { value: V(1, 0, 0) } };
+const moon = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 100), new THREE.ShaderMaterial({ uniforms: u, vertexShader: 'varying vec2 v;varying vec3 o,w;void main(){v=uv;o=normal;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}', fragmentShader: `uniform sampler2D uC,uH,uW;uniform vec3 uL;uniform mat4 modelMatrix;varying vec2 v;varying vec3 o,w;
+  float slope(vec2 p){float e=texture2D(uH,p).r*2.-1.;return e*abs(e)*.6;}
+  void main(){vec3 n=normalize(o);vec2 p=vec2(v.x+.25,v.y);vec3 k=texture2D(uC,p).rgb;float y=clamp(v.y,.001,.999)*.5;float sx=slope(vec2(p.x,y+.5)),sy=slope(vec2(p.x,y));
+    vec3 t=normalize(cross(vec3(0.,1.,0.),n)+vec3(1e-5,0.,0.)),b=cross(n,t);vec3 q=normalize(n-(t*sx+b*sy)*1.9);
+    q=normalize(mat3(modelMatrix)*q);vec3 g=normalize(mat3(modelMatrix)*n),e=normalize(cameraPosition-w);float s=dot(g,uL),m0=max(0.,dot(q,uL))*smoothstep(-.03,.1,s),m=max(.0,dot(g,e));
+    // moon dust sends light straight back, so a full moon is as bright at its edge as in the middle
+    float d=mix(m0,1.6*m0/(m0+m+.12),.72);
+    k=pow(k,vec3(1.6))*vec3(1.,.975,.93)*2.75;vec3 r=k*(d+vec3(.010,.013,.022)*(.5+.5*m));
+    vec2 z=vec2((v.x-.75)/.31+.5,(v.y-.5)/.31+.5);float i=z.x>0.&&z.x<1.&&z.y>0.&&z.y<1.?texture2D(uW,z).a:0.;r=mix(r,vec3(.62,.02,.07)*(.35+.75*d),i*.94);
+    r=r/(1.+.18*r);gl_FragColor=vec4(r,1.);
 #include <colorspace_fragment>
   }` })); moon.rotation.order = 'XYZ'; scene.add(moon);
-const halo = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'varying vec2 v;void main(){v=(uv-.5)*9.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float uA;varying vec2 v;void main(){float d=length(v);gl_FragColor=vec4(vec3(.55,.6,.95)*uA*(exp(-max(0.,d-.98)*2.6)*.42+exp(-max(0.,d-.98)*12.)*.3)*smoothstep(4.4,2.,d),1.);}' })); halo.position.z = -.6; scene.add(halo);
+const halo = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'varying vec2 v;void main(){v=(uv-.5)*9.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float uA;varying vec2 v;void main(){float d=length(v);gl_FragColor=vec4(vec3(.86,.87,.95)*uA*(exp(-max(0.,d-.98)*3.2)*.13+exp(-max(0.,d-.98)*16.)*.2)*smoothstep(4.4,2.,d),1.);}' })); halo.position.z = -.6; scene.add(halo);
 const NS = 1400, sp = [], sr = []; for (let i = 0; i < NS; i++) { sp.push((rnd() - .5) * 46, (rnd() - .5) * 40, -14 - rnd() * 8); sr.push(rnd()); } const su = { uT: { value: 0 }, uP: { value: 1 } };
 scene.add(new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)).setAttribute('r', new THREE.Float32BufferAttribute(sr, 1)), new THREE.ShaderMaterial({ uniforms: su, transparent: true, depthWrite: false, vertexShader: 'attribute float r;uniform float uT,uP;varying float a;void main(){a=(.25+.75*r*r)*(.65+.35*sin(uT*(.6+r*2.)+r*90.));gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=uP*(1.4+2.4*pow(r,8.));}', fragmentShader: 'varying float a;void main(){gl_FragColor=vec4(.9,.92,1.,a*smoothstep(.5,.2,length(gl_PointCoord-.5)));}' })));
 
