@@ -18,7 +18,17 @@ body.solo{pointer-events:none}
 #gl,#menu,#acts,#rise{pointer-events:auto}
 #gl{touch-action:pan-y;cursor:grab}
 #road{height:560svh}
-.solo canvas#two{z-index:0;inset:auto auto 0 50%;translate:-50%;width:min(470px,108vw,58svh);height:auto;opacity:0}
+#write{display:flex;gap:6px;padding:4px 4px 4px 20px;border-radius:29px;background:#f4efe41f}
+#write input{font:inherit;color:inherit;background:none;border:0;outline:0;width:min(200px,42vw);min-width:0}
+#write:focus-within{box-shadow:0 0 0 2px #f4efe4}
+#write input::placeholder{color:#f4efe4b8}
+#said a{color:#ffe08a;text-underline-offset:4px;white-space:nowrap;padding:8px 0}
+[hidden]{display:none!important}
+#tea{position:fixed;pointer-events:none;z-index:0}
+#tea path{fill:none;stroke-linecap:round}
+#tea .s{stroke:#dfe6ff;stroke-width:5;filter:blur(4px);opacity:0;animation:steam 4.5s ease-in-out infinite}
+@keyframes steam{0%{opacity:0;transform:translateY(12px)}40%{opacity:.6}100%{opacity:0;transform:translateY(-34px)}}
+#tea,.solo canvas#two{z-index:0;inset:auto auto 0 50%;translate:-50%;width:min(470px,108vw,58svh);height:auto;opacity:0}
 .say{position:fixed;left:22px;right:22px;top:39svh;margin:auto;max-width:700px;text-align:center;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .7s,transform .7s,visibility .7s;text-shadow:0 0 16px #050a20,0 0 34px #050a20}
 .say.on{opacity:1;visibility:visible;transform:none;transition-delay:.25s}
 .say h2{font:400 clamp(28px,3.5vw,46px)/1.12 Gloock,Georgia,serif;text-wrap:balance}
@@ -41,13 +51,14 @@ input{font:inherit;color:inherit;background:none;border:0;color-scheme:dark;min-
 <body class="solo">
 <canvas id="gl" aria-label="The moon. Drag to turn it."></canvas>
 <main class="fixed">
-  <header><h1>Wherever you are, we share this one</h1><p id="hint">Turn it with your finger. I wrote something on the side nobody sees. Then come and sit with me.</p></header>
+  <header><h1>Wherever you are, we share this one</h1><p id="hint">Turn it with your finger. I wrote something on the side nobody sees.</p></header>
   <footer>
     <p id="said" aria-live="polite"></p>
-    <div class="row"><label>Show me the moon on <input type="date" id="day" min="1950-01-01" max="2100-12-31"></label><button class="pill" id="first" hidden>The night I found you</button><button class="pill" id="turn">Turn it around</button><button class="pill" id="come">Come sit with me</button></div>
+    <div class="row"><form id="write" hidden><input id="mine" maxlength="24" autocomplete="off" placeholder="Write back to me" aria-label="What do you want to write on the moon?"><button class="pill">Write it</button></form><label id="when">Show me the moon on <input type="date" id="day" min="1950-01-01" max="2100-12-31"></label><button class="pill" id="first" hidden>The night I found you</button><button class="pill" id="turn">Turn it around</button><button class="pill" id="come">Come sit with me</button></div>
   </footer>
 </main>
 <div id="road"></div>
+<svg id="tea" viewBox="0 0 1024 560" aria-hidden="true"><linearGradient id="cup" x2="0" y2="1"><stop stop-color="#c3cdf0"/><stop offset="1" stop-color="#39426b"/></linearGradient><g><path class="s" d="M716 372c-14-16 12-26 0-44"/><path class="s" style="animation-delay:-2.2s" d="M784 372c14-16-12-26 0-44"/><path style="fill:url(#cup)" d="M692 388h48l-5 40h-38z"/><path style="fill:url(#cup)" d="M760 388h48l-5 40h-38z"/><path stroke="#7f8bb8" stroke-width="6" d="M692 396c-18-2-18 22 3 22M808 396c18-2 18 22-3 22"/><path stroke="#f3f5ff" stroke-width="5" d="M692 388h48M760 388h48"/></g></svg>
 <div class="say"><h2>I want to watch this with you</h2><p>Not over a call. Not from two different windows. The same step, the same shawl, and your head right here.</p></div>
 <div class="say"><h2>You’d talk, and I’d say it’s beautiful</h2><p>I wouldn’t be looking at the moon.</p></div>
 <div class="say"><h2>It’s the one thing we can both see tonight</h2><p>So when I miss you, I look up. It feels less like distance, and more like a very big rooftop.</p></div>
@@ -78,7 +89,7 @@ console.assert(nameOf(phase(Date.UTC(2026, 11, 24, 1, 28))) === 'full moon' && n
 
 /* ---------- what I wrote on the far side ---------- */
 await Promise.race([document.fonts.load('120px "Pinyon Script"', 'Sadika'), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
-const tc = document.createElement('canvas'); tc.width = 1024; tc.height = 512; const g = tc.getContext('2d'); g.fillStyle = g.strokeStyle = '#fff'; g.lineWidth = 7; g.textAlign = 'center'; g.font = '132px "Pinyon Script",cursive'; g.fillText('I love you,', 512, 190); g.strokeText('I love you,', 512, 190); g.font = '215px "Pinyon Script",cursive'; g.fillText('Sadika', 505, 400); g.strokeText('Sadika', 505, 400);
+const tc = document.createElement('canvas'); tc.width = tc.height = 1024; const g = tc.getContext('2d'); g.fillStyle = g.strokeStyle = '#fff'; g.lineWidth = 7; g.textAlign = 'center'; g.save(); g.translate(0, 168); g.font = '132px "Pinyon Script",cursive'; g.fillText('I love you,', 512, 190); g.strokeText('I love you,', 512, 190); g.font = '215px "Pinyon Script",cursive'; g.fillText('Sadika', 505, 400); g.strokeText('Sadika', 505, 400); g.restore();
 const small = Math.min(innerWidth, innerHeight) < 600, pic = async (src, colour) => { const i = new Image(); i.src = src; await i.decode(); const t = new THREE.Texture(i); if (colour) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true; return t; };
 const [colour, relief] = await Promise.all([pic(MOONMAP.colour, true), pic(MOONMAP.relief)]); relief.generateMipmaps = false; relief.minFilter = THREE.LinearFilter; // two slope pictures stacked, so no mipmaps across the seam
 
@@ -92,11 +103,11 @@ const moon = new THREE.Mesh(new THREE.SphereGeometry(1, 160, 100), new THREE.Sha
     // moon dust sends light straight back, so a full moon is as bright at its edge as in the middle
     float d=mix(m0,1.6*m0/(m0+m+.12),.72);
     k=pow(k,vec3(1.6))*vec3(1.,.975,.93)*2.75;vec3 r=k*(d+vec3(.010,.013,.022)*(.5+.5*m));
-    vec2 z=vec2((v.x-.75)/.31+.5,(v.y-.5)/.31+.5);float i=z.x>0.&&z.x<1.&&z.y>0.&&z.y<1.?texture2D(uW,z).a:0.;r=mix(r,vec3(.62,.02,.07)*(.35+.75*d),i*.94);
+    vec2 z=vec2((v.x-.75)/.31+.5,(v.y-.5)/.62+.5);vec3 ink=z.y<.35?vec3(.10,.05,.36):vec3(.62,.02,.07);float i=z.x>0.&&z.x<1.&&z.y>0.&&z.y<1.?texture2D(uW,z).a:0.;r=mix(r,ink*(.35+.75*d),i*.94);
     r=r/(1.+.18*r);gl_FragColor=vec4(r,1.);
 #include <colorspace_fragment>
   }` })); moon.rotation.order = 'XYZ'; moon.material.transparent = true; scene.add(moon); // drawn with the see-through things, so the sky stays behind it
-const halo = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'varying vec2 v;void main(){v=(uv-.5)*9.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float uA;varying vec2 v;void main(){float d=length(v);gl_FragColor=vec4(vec3(.86,.87,.95)*uA*(exp(-max(0.,d-.98)*3.2)*.13+exp(-max(0.,d-.98)*16.)*.2)*smoothstep(4.4,2.,d),1.);}' })); halo.position.z = -.6; scene.add(halo);
+const halo = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 }, uQ: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'varying vec2 v;void main(){v=(uv-.5)*9.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float uA,uQ;varying vec2 v;void main(){float d=length(v),e=(d-2.08)/.16;vec3 ring=vec3(exp(-(e+.55)*(e+.55)),exp(-e*e)*.92,exp(-(e-.6)*(e-.6)))*(.75+.25*sin(atan(v.y,v.x)*3.+1.));gl_FragColor=vec4(vec3(.86,.87,.95)*uA*(exp(-max(0.,d-.98)*3.2)*.13+exp(-max(0.,d-.98)*16.)*.2)*smoothstep(4.4,2.,d)+ring*uA*uA*uQ*.085,1.);}' })); halo.position.z = -.6; scene.add(halo);
 const NS = 1400, sp = [], sr = []; for (let i = 0; i < NS; i++) { sp.push((rnd() - .5) * 46, (rnd() - .5) * 40, -14 - rnd() * 8); sr.push(rnd()); } const su = { uT: { value: 0 }, uP: { value: 1 } };
 scene.add(new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)).setAttribute('r', new THREE.Float32BufferAttribute(sr, 1)), new THREE.ShaderMaterial({ uniforms: su, transparent: true, depthWrite: false, vertexShader: 'attribute float r;uniform float uT,uP;varying float a;void main(){a=(.25+.75*r*r)*(.65+.35*sin(uT*(.6+r*2.)+r*90.));gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=uP*(1.4+2.4*pow(r,8.));}', fragmentShader: 'varying float a;void main(){gl_FragColor=vec4(.9,.92,1.,a*smoothstep(.5,.2,length(gl_PointCoord-.5)));}' })));
 
@@ -105,8 +116,12 @@ const NOISE = 'float h(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+33.3);
 const w = { uQ: { value: 0 }, uHor: { value: -.3 }, uMoon: { value: new THREE.Vector2(.5, .5) }, uAsp: { value: 1 }, uT: su.uT, uB: { value: 1 } };
 const veil = (order, body) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: w, transparent: true, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `uniform float uQ,uHor,uAsp,uT,uB;uniform vec2 uMoon;varying vec2 v;${NOISE}void main(){vec2 m=vec2((v.x-uMoon.x)*uAsp,v.y-uMoon.y);float far=length(m);${body}}` })); o.frustumCulled = false; o.renderOrder = order; scene.add(o); return o; };
 const sky = veil(-5, 'float y=clamp((v.y-uHor)/(1.-uHor),0.,1.);vec3 c=mix(vec3(.13,.19,.36),vec3(.018,.03,.085),pow(y,.5));c+=vec3(.2,.23,.33)*uB*exp(-far*3.4);gl_FragColor=vec4(c,uQ);');
+const deep = veil(-6, 'vec2 p=vec2(v.x*uAsp,v.y);float t=(p.x-uAsp*.5)*.62+(p.y-.5)*.79;vec2 a=p*2.6;float f=n(a+3.)*.5+n(a*2.3)*.28+n(a*5.1+7.)*.15+n(a*11.)*.07;float band=exp(-pow((t+.05*sin(p.y*6.))/.2,2.));vec3 c=vec3(.012,.016,.045)+vec3(.10,.085,.17)*band*smoothstep(.25,.8,f)+vec3(.12,.05,.09)*band*band*smoothstep(.5,.85,f);vec2 g=p*210.;float s=h(floor(g));c+=step(1.-.035*band-.004,s)*smoothstep(.45,.1,length(fract(g)-.5))*vec3(.55,.56,.66)*(.35+.65*h(floor(g)+5.));gl_FragColor=vec4(c,1.-uQ);');
 const cloud = veil(4, 'if(v.y<uHor)discard;vec2 p=vec2(v.x*uAsp*1.5+uT*.012,(v.y-uHor)*5.2);float f=n(p)*.5+n(p*2.1+vec2(uT*.01,3.))*.27+n(p*4.3+9.)*.14+n(p*9.+vec2(0.,uT*.02))*.09;float a=smoothstep(.5,.78,f)*smoothstep(uHor,uHor+.12,v.y);float near=exp(-far*3.6)*uB;gl_FragColor=vec4(mix(vec3(.09,.13,.25),vec3(.86,.88,.96),near),a*uQ*mix(.38,.62,near));');
 const sea = veil(5, 'float x=v.x*uAsp,hill=.012+.012*sin(x*3.4+1.)+.008*sin(x*8.1);float y=v.y-uHor;if(y>hill)discard;vec3 c;if(y>0.){c=vec3(.03,.05,.115)*mix(1.,1.8,smoothstep(hill,hill*.2,y));float k=floor(x*70.);c+=step(.62,h(vec2(k,4.)))*smoothstep(.0024,0.,length(vec2((fract(x*70.)-.5)/70.,y-.003-h(vec2(k,9.))*.008)))*vec3(1.,.78,.45);}else{float d=-y/max(uHor,.01),z=1./(d+.07);c=mix(vec3(.10,.15,.29),vec3(.012,.022,.06),pow(d,.55));float a=n(vec2(m.x*z*7.+uT*.15,z*19.-uT*.7)),b=n(vec2(m.x*z*17.-uT*.25,z*43.+uT*1.1)),g=a*.55+b*.45;c+=vec3(.05,.07,.12)*(g-.5)*(1.-d*.5);float wide=.03+.13*d,path=exp(-m.x*m.x/(wide*wide));c+=vec3(.93,.93,.9)*uB*path*(smoothstep(.5,.74,g)*1.05+.1*(1.-d))*(1.-d*.62);}gl_FragColor=vec4(c,1.);');
+
+// fireflies over the water, once we're sitting there
+const flies = (() => { const p = []; for (let i = 0; i < 26; i++) p.push(rnd(), rnd(), rnd()); const o = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(p, 3)), new THREE.ShaderMaterial({ uniforms: { ...w, uP: su.uP }, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'uniform float uT,uP,uQ;varying float a;void main(){vec3 p=position;float s=p.z*40.;vec2 q=vec2(p.x*2.-1.,-.95+p.y*p.y*.95)+vec2(sin(uT*.31+s)+.5*sin(uT*.83+s*2.),cos(uT*.42+s*1.7))*.055;a=uQ*uQ*pow(.5+.5*sin(uT*(.8+p.z)+s*3.),2.5);gl_Position=vec4(q,0.,1.);gl_PointSize=uP*(12.+12.*p.z);}', fragmentShader: 'varying float a;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vec3(1.,.8,.36)*(exp(-d*d*42.)*1.2+exp(-d*d*6.)*.26)*a*smoothstep(1.,.6,d),1.);}' })); o.frustumCulled = false; o.renderOrder = 6; scene.add(o); return o; })();
 
 // a shooting star now and then
 const shoot = new THREE.Mesh(new THREE.PlaneGeometry(2.6, .035), new THREE.ShaderMaterial({ uniforms: { k: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float k;varying vec2 v;void main(){float y=1.-abs(v.y-.5)*2.;gl_FragColor=vec4(.92,.95,1.,k*pow(v.x,2.5)*y*y);}' })); scene.add(shoot); let shotAt = 3;
@@ -121,12 +136,24 @@ const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')
 function show(day) { // evenings are when people look up, so a chosen day means 9 pm
   const t = day === today ? new Date() : new Date(day + 'T21:00'); if (isNaN(t)) return; f = phase(+t); $('day').value = day;
   const n = nameOf(f), when = t.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), past = day < today, full = Math.round(lit(f) * 100);
-  $('said').textContent = day === today ? `Tonight it’s a ${n}, ${full}% lit. Look up. I’m looking too.` : day === OUR_NIGHT ? `${when}. A ${n}, ${full}% lit, and somewhere under it, you.` : `${when} ${past ? 'had' : 'will have'} a ${n}, ${full}% lit.${past ? '' : ' Let’s watch it together.'}`;
+  dated = day === today ? `Tonight it’s a ${n}, ${full}% lit. Look up. I’m looking too.` : day === OUR_NIGHT ? `${when}. A ${n}, ${full}% lit, and somewhere under it, you.` : `${when} ${past ? 'had' : 'will have'} a ${n}, ${full}% lit.${past ? '' : ' Let’s watch it together.'}`; if (!back) $('said').textContent = dated;
 }
+/* ---------- her side of the conversation, written under mine ---------- */
+let back = false, mine = '', dated = '', from = false; const keep = v => { try { return v === undefined ? localStorage.getItem('noor-moon') || '' : localStorage.setItem('noor-moon', v); } catch { return ''; } };
+const ink = (text, ms) => { const t0 = performance.now(), mid = [...text.matchAll(/\s+/g)].map(m => m.index).sort((a, b) => Math.abs(a - text.length / 2) - Math.abs(b - text.length / 2))[0], lines = text.length > 11 && mid ? [text.slice(0, mid), text.slice(mid).trim()] : [text]; // long ones go on two lines, so they stay readable on the curve
+  g.font = '150px "Pinyon Script",cursive'; const s = Math.min(150, 150 * 860 / Math.max(...lines.map(l => g.measureText(l).width))); g.font = `${s}px "Pinyon Script",cursive`; g.lineWidth = 6;
+  const step = () => { if (text !== mine) return; const k = ms ? clamp((performance.now() - t0) / ms) : 1; g.clearRect(0, 668, 1024, 356); lines.forEach((l, i) => { const w = g.measureText(l).width + 80, y = (lines.length > 1 ? 780 : 830) + i * 128; g.save(); g.beginPath(); g.rect(512 - w / 2, y - 150, w * clamp(k * lines.length - i), 230); g.clip(); g.fillText(l, 512, y); g.strokeText(l, 512, y); g.restore(); }); u.uW.value.needsUpdate = true; if (k < 1) requestAnimationFrame(step); }; step(); };
+const side = () => { $('turn').textContent = back ? 'Back to our side' : 'Turn it around'; $('write').hidden = !back; $('when').hidden = back; const s = $('said');
+  s.textContent = !back ? dated : from ? 'You wrote this up here for me. I’m never washing it off.' : mine ? 'It’s up there now, right under mine. ' : 'Nobody on Earth can see this side. Just us.';
+  if (back && mine && !from) { const a = document.createElement('a'); a.textContent = 'Send it to me'; a.target = '_blank'; a.rel = 'noopener'; a.href = 'https://wa.me/?text=' + encodeURIComponent(`I wrote you something on our moon 🤍 ${location.origin}${location.pathname}#w=${encodeURIComponent(mine)}`); s.append(a); } };
+$('write').onsubmit = e => { e.preventDefault(); const t = $('mine').value.trim(); if (!t) return $('mine').focus(); mine = t; from = false; keep(t); $('mine').value = ''; $('mine').blur(); ink(t, still ? 0 : 1800); side(); };
+try { mine = [...decodeURIComponent(location.hash.match(/^#w=(.*)/)?.[1] ?? '')].slice(0, 24).join(''); } catch {} from = !!mine; mine ||= keep(); // the link she sends opens on her words
+if (mine) ink(mine); if (from) setTimeout(() => $('turn').click(), 1500);
+
 $('day').onchange = e => e.target.value && show(e.target.value); $('first').hidden = !OUR_NIGHT; $('first').onclick = () => show(OUR_NIGHT); show(OUR_NIGHT || today); shown = f - (still ? 0 : .3);
 
 /* ---------- coming down to sit together ---------- */
-const two = couple('#c9d6ff'), says = [...document.querySelectorAll('.say:not(#hush)')], hush = $('hush'), root = document.documentElement; two.id = 'two'; two.setAttribute('aria-hidden', 'true'); document.body.append(two);
+const tea = $('tea'), two = couple('#c9d6ff'), says = [...document.querySelectorAll('.say:not(#hush)')], hush = $('hush'), root = document.documentElement; two.id = 'two'; two.setAttribute('aria-hidden', 'true'); document.body.append(two);
 let sy = 0, grow = 0, sit = null, waves = null;
 $('come').onclick = () => scrollTo({ top: innerHeight * 1.25, behavior: still ? 'auto' : 'smooth' });
 const HUSH = [[1.5, 'Shh. Just look.'], [9, 'Can you hear the water?'], [18, 'This is the quiet I want'], [28, 'with you'], [36, 'for the rest of my life'], [46, 'There. Make a wish.'], [54, '']];
@@ -143,14 +170,14 @@ let last = 0;
 R.setAnimationLoop(ms => { loaded(); pace(R, ms); const now = ms / 1000, dt = Math.min(.05, now - last); last = now;
   const tall = asp < 1, d = Math.max(tall ? 5.4 : 6, 3.75 / asp); cam.position.set(0, 0, d); cam.setViewOffset(W, H, 0, H * (tall ? .0 : -.0), W, H);
   if (goal !== null) { yaw = mix(yaw, goal, still ? 1 : 1 - Math.exp(-dt * 2.6)); pitch = mix(pitch, 0, .05); if (Math.abs(yaw - goal) < .002) goal = null; } else if (!down) { yaw += vy; vy *= Math.exp(-dt * 3); if (!still) yaw += Math.sin(now * .3) * .0002; } else vy *= Math.exp(-dt * 14); // a finger that has stopped shouldn't fling it
-  $('turn').textContent = Math.cos(yaw) > 0 ? 'Turn it around' : 'Back to our side';
+  if (back !== Math.cos(yaw) < 0) { back = !back; side(); }
   let k = f - shown; k -= Math.round(k); shown += k * (still ? 1 : 1 - Math.exp(-dt * 2.2)); const a = shown * TAU; u.uL.value.set(Math.sin(a), .04, -Math.cos(a)).normalize();
   if (now > shotAt + 1.2) { shotAt = now + 5 + Math.random() * 6; const s = Math.random() < .5 ? -1 : 1; shoot.userData = { x: s * (.3 + Math.random() * 1.3) * Math.min(1.3, asp), y: 1.7 + Math.random() * .8 }; shoot.rotation.z = -Math.PI / 2 + s * 1.05; }
   { const t = (now - shotAt) / 1.1, a = shoot.rotation.z, o = shoot.userData; shoot.visible = !still && t > 0 && t < 1 && 'x' in o; if (shoot.visible) { shoot.position.set(o.x + Math.cos(a) * t * 3.2, o.y + Math.sin(a) * t * 3.2 + ss(.05, 1, sy / innerHeight) * .5, -3); shoot.material.uniforms.k.value = Math.sin(t * Math.PI) * .9; } }
   sy = still || Math.abs(scrollY - sy) > H * 3 ? scrollY : mix(sy, scrollY, 1 - Math.exp(-dt * 8)); const v = sy / innerHeight, q = ss(.05, 1, v), at = v < .95 ? -1 : Math.min(says.length - 1, Math.floor((v - .95) / .9)); grow = mix(grow, sit ? 1 : 0, 1 - Math.exp(-dt * .8));
   if (sit && v < 3.2) up(); says.forEach((e, i) => e.classList.toggle('on', i === at && !sit)); const top = document.querySelector('main.fixed'); top.style.opacity = 1 - ss(.02, .4, v); top.style.visibility = v < .4 ? 'visible' : 'hidden';
   const hh = d * Math.tan(35 * Math.PI / 360), big = mix(1, (tall ? .5 : .46) + grow * .08, q), my = mix(0, hh * .53, q); moon.scale.setScalar(big); halo.scale.setScalar(big); moon.position.y = halo.position.y = my; two.style.opacity = ss(.45, 1, q); two.style.transform = `translateY(${(1 - q) * 40}%)`;
-  w.uQ.value = q; w.uHor.value = mix(-.3, .31, q); w.uAsp.value = asp; w.uMoon.value.set(.5, .5 + my / hh / 2); w.uB.value = .12 + .88 * lit(shown); sky.visible = cloud.visible = sea.visible = q > .001;
+  w.uQ.value = q; w.uHor.value = mix(-.3, .31, q); w.uAsp.value = asp; w.uMoon.value.set(.5, .5 + my / hh / 2); w.uB.value = .12 + .88 * lit(shown); sky.visible = cloud.visible = sea.visible = flies.visible = q > .001; deep.visible = q < .999; halo.material.uniforms.uQ.value = q; tea.style.opacity = two.style.opacity; tea.style.transform = two.style.transform;
   moon.rotation.set(pitch, yaw, 0); halo.material.uniforms.uA.value = .12 + .88 * lit(shown); su.uT.value = still ? 0 : now; su.uP.value = R.getPixelRatio(); cam.updateProjectionMatrix(); R.render(scene, cam); });
 </script>
 </body>
