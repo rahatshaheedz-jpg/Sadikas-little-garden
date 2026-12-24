@@ -9,6 +9,7 @@ const OPENS = {
   'bored.html': '2026-12-29T00:00',
   'home.html': '2026-12-30T00:00',
   'newyear.html': '2026-12-31T14:00',
+  'film.html': '2026-12-31T14:00',
 };
 // To look around early, open index.html?peek=yes once on your own phone. index.html?peek=no locks it again and forgets the jar notes, coupons, wishes and ticks you tried.
 // shortcut: the lock trusts the visitor's clock and the files are public, so it is a surprise-keeper, not security; use a server if it must be secret.
