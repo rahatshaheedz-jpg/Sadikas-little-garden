@@ -1,5 +1,6 @@
 // When each page opens, in the visitor's own time: 'YYYY-MM-DDTHH:MM'. Change a date here and nowhere else. Remove a line to leave that page open.
 const OPENS = {
+  'fear.html': '2026-12-24T00:00', // open from the start; the date only makes it show up as new
   'moon.html': '2026-12-24T00:00',
   'bloom.html': '2026-12-25T00:00',
   'letters.html': '2026-12-26T00:00',

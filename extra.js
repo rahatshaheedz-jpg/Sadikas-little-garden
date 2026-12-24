@@ -1,5 +1,5 @@
 // the heart menu, added to every page from one list
-const NAMES = { 'index.html': 'For Noor', 'sad.html': 'Is my baby sad?', 'newyear.html': 'Happy New Year', 'moon.html': 'Our moon', 'bloom.html': 'Queen of the night', 'jar.html': 'The love jar', 'eyes.html': 'Your eyes', 'home.html': 'Our home, one day', 'bored.html': 'Bored?', 'letters.html': 'Open when…' };
+const NAMES = { 'index.html': 'For Noor', 'sad.html': 'Is my baby sad?', 'fear.html': 'Scared?', 'newyear.html': 'Happy New Year', 'moon.html': 'Our moon', 'bloom.html': 'Queen of the night', 'jar.html': 'The love jar', 'eyes.html': 'Your eyes', 'home.html': 'Our home, one day', 'bored.html': 'Bored?', 'letters.html': 'Open when…' };
 {
   const file = location.pathname.split('/').pop() || 'index.html', here = file === 'locked.html' ? new URLSearchParams(location.search).get('p') : file, m = document.createElement('details'); m.id = 'menu';
   m.innerHTML = '<summary aria-label="Other pages for you"><svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><path d="M10 18C-3 9 4 0 10 6 16 0 23 9 10 18z" fill="currentColor"/></svg></summary><nav></nav>';
@@ -17,7 +17,7 @@ const NAMES = { 'index.html': 'For Noor', 'sad.html': 'Is my baby sad?', 'newyea
   addEventListener('keydown', e => { if (e.key === 'Escape') m.open = false; });
 }
 // a small arrow on the long pages, until she starts scrolling
-if (/^(index|sad|newyear|home)\.html$|^$/.test(location.pathname.split('/').pop())) {
+if (/^(index|sad|newyear|home|fear)\.html$|^$/.test(location.pathname.split('/').pop())) {
   const d = document.createElement('div'); d.id = 'down'; d.innerHTML = '<svg viewBox="0 0 24 24" width="30" height="30" role="img" aria-label="Scroll down"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; document.body.append(d);
   const see = () => d.classList.toggle('on', scrollY < 60); setTimeout(() => { see(); addEventListener('scroll', see, { passive: true }); }, 4500);
 }
