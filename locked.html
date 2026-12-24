@@ -62,15 +62,15 @@ const SOON = {
   'bored.html': ['#7a4100', 'M10 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM4 10L0 5v10zM16 10l4-5v10z', 'Warm up your thumb. I’m going to throw things at you.'],
   'letters.html': ['#1f4b40', 'M1 6l9 6 9-6v11H1zM1 3h18l-9 6z', 'Twelve of them, sealed with wax. I’ve already written every one.'],
   'newyear.html': ['#2a1257', 'M10 0l2 8 8 2-8 2-2 8-2-8-8-2 8-2z', 'Stay up late for this one. I saved the best for last.'],
-  'film.html': ['#2c1747', 'M5 2l13 8-13 8z', 'You can’t watch this one alone. You’ll need me next to you.'],
+  'film.html': ['#2c1747', 'M10 18C-3 9 4 0 10 6 16 0 23 9 10 18z'], // no hint, on purpose
 };
 const $ = id => document.getElementById(id), page = new URLSearchParams(location.search).get('p');
 if (!Object.hasOwn(OPENS, page)) location.replace('index.html'); // only pages from the list, never an address someone typed in
 else {
   const at = opensAt(page), dated = at < Infinity, day = !dated ? '' : new Date(at).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) + (new Date(at).getHours() ? ' at ' + new Date(at).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true }) : ''), TEASE = ['Nice try. Still locked.', 'Patience, my love. It’s worth it.', 'You’re cute when you’re curious.', 'I’m more impatient than you are, I promise.', 'Okay, one kiss and… no. Still locked.'];
-  const [bg, shape, hint] = SOON[page]; document.documentElement.style.setProperty('--bg', bg); TEASE.unshift(`A hint, then. ${hint}`);
+  const [bg, shape, hint] = SOON[page]; document.documentElement.style.setProperty('--bg', bg); if (hint) TEASE.unshift(`A hint, then. ${hint}`);
   $('drift').innerHTML = Array.from({ length: 16 }, (_, i) => { const r = k => (i * k + .37) % 1, s = 18 + r(.618) * 34, t = 16 + r(.41) * 16; return `<svg viewBox="0 0 20 20" width="${s}" style="left:${(i + r(.73)) / 16 * 100}%;--y:${r(.618) * 90}%;opacity:${.07 + r(.29) * .1};animation-duration:${t}s;animation-delay:${-r(.83) * t}s"><path fill-rule="evenodd" d="${shape}"/></svg>`; }).join('');
-  let n = 0, done = false; $('t').textContent = 'Not yet, my love'; $('s').textContent = `“${NAMES[page]}” ${dated ? `opens by itself on ${day}` : 'opens when I say so'}. Tap the lock for a hint.`; $('left').hidden = !dated;
+  let n = 0, done = false; $('t').textContent = 'Not yet, my love'; $('s').textContent = `“${NAMES[page]}” ${dated ? `opens by itself on ${day}` : 'opens when I say so'}.${hint ? ' Tap the lock for a hint.' : ''}`; $('left').hidden = !dated;
   $('pad').onclick = () => { if (done) return; $('s').textContent = TEASE[n++ % TEASE.length]; $('pad').classList.remove('no'); void $('pad').offsetWidth; $('pad').classList.add('no'); };
   const open = () => { done = true; $('pad').classList.add('open'); $('t').textContent = 'It’s time'; $('s').textContent = 'Come in.'; setTimeout(() => location.replace(page), 1500); };
   // no date: keep asking the site, so a phone waiting here opens by itself once the date is in
