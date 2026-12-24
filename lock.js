@@ -9,12 +9,12 @@ const OPENS = {
   'bored.html': '2026-12-29T00:00',
   'home.html': '2026-12-30T00:00',
   'newyear.html': '2026-12-31T14:00',
-  'film.html': '2026-12-31T14:00',
+  'film.html': 'when I say', // no date: shut until a date goes here. film.html?now opens it at once, on that phone only
 };
 // To look around early, open index.html?peek=yes once on your own phone. index.html?peek=no locks it again and forgets the jar notes, coupons, wishes and ticks you tried.
 // shortcut: the lock trusts the visitor's clock and the files are public, so it is a surprise-keeper, not security; use a server if it must be secret.
 const peek = (() => { try { const v = new URLSearchParams(location.search).get('peek'); if (v === 'yes') localStorage.setItem('noor-peek', '1'); if (v === 'no') for (const k of ['noor-peek', 'noor-jar', 'noor-coupons', 'noor-coupons-used', 'noor-2027', 'noor-seen', 'noor-door', 'noor-letters', 'noor-signed', 'noor-yes']) localStorage.removeItem(k); return localStorage.getItem('noor-peek') === '1'; } catch { return false; } })();
-const opensAt = page => OPENS[page] ? +new Date(OPENS[page]) : 0, locked = page => !peek && Date.now() < opensAt(page);
+const opensAt = page => OPENS[page] ? +new Date(OPENS[page]) || Infinity : 0, now = new URLSearchParams(location.search).has('now') && location.pathname.split('/').pop(), locked = page => !peek && page !== now && Date.now() < opensAt(page);
 { const page = location.pathname.split('/').pop(); if (locked(page)) { document.documentElement.style.display = 'none'; location.replace('locked.html?p=' + page); } }
 // pages with <html class="loading"> show a beating heart until their first picture is drawn
 const loaded = () => document.documentElement.classList.contains('loading') && document.documentElement.classList.replace('loading', 'came');
