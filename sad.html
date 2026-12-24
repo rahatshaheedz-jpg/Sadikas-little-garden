@@ -13,7 +13,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&family=Gloock&family=Pinyon+Script&display=swap">
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="extra.css">
-<style>html{background:#40587a}</style>
+<style>html{background:#40587a}
+#ear{left:18px;bottom:18px}
+#hear{min-height:46px;padding:0 18px;border-radius:23px;background:#0f1f33a6;color:#f3f8ff}
+#hear:hover{background:#0f1f33d9}
+#sad .cap.top[data-r="-1,.22"],#sad .cap.top[data-r=".27,.52"]{text-shadow:0 0 22px #1c2c44}</style>
 </head>
 <body>
 <div id="stage" aria-hidden="true"><div id="base"></div><div id="wipe"></div><div id="ghost"></div><canvas id="gl"></canvas></div>
@@ -21,6 +25,7 @@
 <main>
 <section id="sad" style="height:420vh"><div class="pin">
   <div class="cap top show" data-r="-1,.22"><h2>Is my baby sad?</h2><p>Come and sit with me for a minute.</p></div>
+  <div class="cap" id="ear" data-r="-1,.5"><button id="hear" aria-pressed="false">Listen to the rain</button></div>
   <div class="cap top" data-r=".27,.52"><h2>Then I’ll hold the umbrella</h2><p>You don’t have to explain anything. I’m staying right here.</p></div>
   <div class="cap top" data-r=".62,2"><h2>Come here, you</h2><p id="soft" aria-live="polite">I kept my arms open, just in case.</p><button id="hug" class="gold">Take a hug</button></div>
 </div></section>
