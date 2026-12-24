@@ -200,6 +200,9 @@ const rose = $('rose') && (() => {
   // dust
   const sp = new Float32Array(900).map(() => (rnd() - .5) * 16);
   const dust = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(sp, 3)), new THREE.PointsMaterial({ color: '#ffc4d8', size: .022, transparent: true, opacity: .7, depthWrite: false })); scene.add(dust);
+  // a warm light behind the flower, and sparks of gold rising through it
+  const gu = { uA: { value: 0 }, uT: uni.uTime, uPx: { value: 1 } }, halo = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.ShaderMaterial({ uniforms: gu, transparent: true, depthWrite: false, vertexShader: 'varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float uA,uT;varying vec2 v;void main(){float d=length(v),a=pow(max(0.,1.-d),2.2)*(.62+.05*sin(uT*.8));a+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5)-.5)/160.;gl_FragColor=vec4(mix(vec3(.62,.05,.3),vec3(.98,.3,.42),exp(-d*5.)),clamp(a*uA,0.,1.));}' })); halo.position.set(0, .1, -1.7); scene.add(halo);
+  const mp = new Float32Array(150).map(() => Math.random()), motes = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(mp, 3)), new THREE.ShaderMaterial({ uniforms: gu, transparent: true, depthWrite: false, vertexShader: 'uniform float uT,uA,uPx;varying float a;void main(){float y=fract(position.y+uT*(.012+.02*position.z));vec4 m=modelViewMatrix*vec4((position.x-.5)*4.6+sin(uT*.35+position.z*30.)*.25,y*5.4-3.3,(position.z-.5)*3.,1.);a=uA*sin(y*3.1416)*pow(.5+.5*sin(uT*(.8+position.x)+position.x*50.),2.);gl_Position=projectionMatrix*m;gl_PointSize=uPx*(26.+46.*position.x)/-m.z;}', fragmentShader: 'varying float a;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(1.,.8,.5,a*(exp(-d*d*22.)+.28*exp(-d*d*4.))*smoothstep(1.,.7,d));}' })); motes.frustumCulled = false; motes.renderOrder = 3; scene.add(motes);
 
   const keys = [ // p, camera xyz, target xyz, bloom, fit-to-phone
     [0, 0, .5, 7.6, 0, -.85, 0, .08, 1], [.16, 0, .8, 7, 0, -.6, 0, .3, 1], [.36, 0, 2.6, 5.2, 0, .1, 0, .85, 1], [.52, 0, 4.4, 2.7, 0, .2, 0, 1, 1],
@@ -212,6 +215,7 @@ const rose = $('rose') && (() => {
     const f = mix(1, Math.max(1, .82 / asp), k[8]), wide = asp > 1 ? (1 - ss(.1, .3, p)) * .2 + ss(.84, .97, p) * .2 : 0;
     cam.fov = 35; cam.position.set(mix(k[4], k[1], f), mix(k[5], k[2], f), mix(k[6], k[3], f)); shift(wide, asp < 1 ? .1 * (1 - ss(.1, .3, p)) : 0); cam.lookAt(k[4], k[5], k[6]);
     uni.uBloom.value = k[7]; uni.uForm.value = form; uni.uTime.value = still ? 0 : now; uni.uBack.value = ss(.75, 1, form); back.visible = form > .75;
+    gu.uA.value = ss(.35, 1, form) * (1 - ss(.5, .64, p)) + ss(.86, .98, p); gu.uPx.value = R.getPixelRatio() * H / 800; halo.visible = motes.visible = gu.uA.value > .01;
     g.rotation.y = still ? 0 : Math.sin(now * .25) * .16 * k[8]; dust.rotation.y = still ? 0 : now * .012;
   } };
 })();
@@ -935,7 +939,7 @@ $('feelings').innerHTML = FEEL.map(f => `<button>${f[0]}</button>`).join('');
 const holdB = $('hold'), hold = on => () => { stars.hold = on; }; holdB.onpointerdown = hold(true); for (const e of ['pointerup', 'pointercancel', 'pointerleave', 'blur']) holdB.addEventListener(e, hold(false));
 holdB.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); stars.hold = true; } }; holdB.onkeyup = hold(false); holdB.oncontextmenu = e => e.preventDefault();
 $('orbs').innerHTML = STARS.map((s, i) => `<button aria-pressed="false" aria-label="Reason ${i + 1}"${s[0] ? ' class="pic"' : ''}></button>`).join('');
-[...$('orbs').children].forEach((b, i) => { if (STARS[i][0]) b.style.backgroundImage = `url(${PHOTOS[STARS[i][0]]})`; b.onclick = () => showStar(b.getAttribute('aria-pressed') === 'true' ? -1 : i); });
+[...$('orbs').children].forEach((b, i) => { if (STARS[i][0]) { const im = new Image(); im.src = PHOTOS[STARS[i][0]]; im.decode().then(() => { const c = document.createElement('canvas'), k = 200 / Math.min(im.width, im.height); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); b.style.backgroundImage = `url(${c.toDataURL('image/jpeg', .85)})`; }); } b.onclick = () => showStar(b.getAttribute('aria-pressed') === 'true' ? -1 : i); });
 // "Not yet" slips away a few times, then gives in
 const SLIP = ['Hmm, no', 'Too slow', 'Try the other one', 'Almost', 'Okay, yes']; let slips = 0;
 const cheer = () => { stars.boom = last; $('better').textContent = 'There’s that smile'; $('smile').textContent = 'I’d move every star again to see it.'; $('mood').hidden = true; $('after').hidden = false; for (let k = 0; k < 7; k++) setTimeout(() => burst(innerWidth * (.1 + Math.random() * .8), innerHeight * (.3 + Math.random() * .5), 10, 2.2), k * 200); };
@@ -976,5 +980,12 @@ function frame(ms) {
   for (const c of caps) { if (c.s !== s.id) continue; const o = c.el.style.opacity = (c.a < 0 && c.s === 'rose' ? ss(.55, .95, rose.form) : 1) * Math.min(ss(c.a, c.a + .05, p), 1 - ss(c.b - .05, c.b, p)); c.el.style.visibility = o > .01 ? 'visible' : 'hidden'; }
   s.sc.draw(p, now, dt); cam.updateProjectionMatrix(); R.render(s.sc.scene, cam);
 }
-R.setAnimationLoop(frame);
+// get the later scenes ready while she is still at the top, so scrolling into one never stutters
+const ready = []; (async () => { for (const sc of new Set(secs.slice(1).map(s => s.sc))) { if (!sc.scene) continue; await new Promise(r => setTimeout(r, 120)); await R.compileAsync(sc.scene, cam).catch(() => {}); ready.push(sc); } })();
+function warm() { // one 1-pixel picture of a scene, which sends its shapes and pictures to the graphics card
+  if (!ready.length || document.documentElement.classList.contains('loading')) return; const { scene } = ready.shift(), was = [];
+  scene.traverse(o => { if (o.isLight || o === scene) return; was.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; });
+  R.setViewport(0, 0, 1, 1); R.render(scene, cam); R.setViewport(0, 0, W, H); for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f; }
+}
+R.setAnimationLoop(ms => { warm(); frame(ms); });
 })();

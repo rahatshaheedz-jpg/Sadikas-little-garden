@@ -15,6 +15,8 @@ const NAMES = { 'index.html': 'For Noor', 'sad.html': 'Is my baby sad?', 'fear.h
   addEventListener('scroll', () => note.classList.toggle('off', scrollY > 60), { passive: true });
   addEventListener('click', e => { if (!m.contains(e.target)) m.open = false; });
   addEventListener('keydown', e => { if (e.key === 'Escape') m.open = false; });
+  addEventListener('click', e => { if (e.target.closest('button,summary')) navigator.vibrate?.(8); }); // a tiny tick under the thumb, on phones that can
+  m.addEventListener('toggle', () => { const s = document.createElement('script'); s.type = 'speculationrules'; s.textContent = JSON.stringify({ prefetch: [{ urls: Object.keys(NAMES).filter(u => !locked(u) && u !== here), eagerness: 'eager' }] }); document.head.append(s); }, { once: true }); // fetch the other pages while she chooses
 }
 // a small arrow on the long pages, until she starts scrolling
 if (/^(index|sad|newyear|home|fear)\.html$|^$/.test(location.pathname.split('/').pop())) {
