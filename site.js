@@ -648,7 +648,7 @@ const garden = $('garden') && (() => {
 
   // fireflies find their places from lettering drawn on a canvas
   const cw = 1000, ch = 620, tc = document.createElement('canvas'); tc.width = cw; tc.height = ch; const g = tc.getContext('2d', { willReadFrequently: true });
-  g.fillStyle = g.strokeStyle = '#fff'; g.textAlign = 'center'; g.font = '110px "Pinyon Script",cursive'; g.fillText(bday ? 'happy birthday' : 'for you, my', cw / 2, 190); g.font = '330px "Pinyon Script",cursive'; g.fillText('Noor', cw / 2 - 10, 470);
+  g.fillStyle = g.strokeStyle = '#fff'; g.textAlign = 'center'; g.font = '110px "Pinyon Script",cursive'; g.fillText(bday ? 'happy birthday' : 'for you, my', cw / 2, 190); g.font = '270px "Pinyon Script",cursive'; g.fillText('Sadika', cw / 2 - 10, 450, 800);
   g.lineWidth = 5; for (const [x, y, s] of [[110, 130, 40], [890, 250, 46], [800, 95, 28], [120, 480, 32], [905, 520, 26]]) { g.beginPath(); for (let a = 0; a <= TAU + .1; a += .1) g.lineTo(x + s * Math.sin(a) ** 3, y - s / 16 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a))); g.stroke(); }
   const d = g.getImageData(0, 0, cw, ch).data, pts = []; for (let y = 0; y < ch; y += 3) for (let x = 0; x < cw; x += 3) if (d[(y * cw + x) * 4 + 3] > 120) pts.push([(x / cw - .5), -(y - ch / 2) / cw]);
   const NF = small ? 2600 : 4200, tg = [], wd = []; for (let i = 0; i < NF; i++) { const p = pts[Math.floor(rnd() * pts.length)]; tg.push(p[0] + (rnd() - .5) * .003, p[1] + (rnd() - .5) * .003, rnd()); wd.push((rnd() - .5) * 15, -2.2 + rnd() ** 2 * 5.5, -6 - rnd() * 9); }
