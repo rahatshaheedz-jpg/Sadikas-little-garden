@@ -264,7 +264,7 @@ const show = () => { $('list').replaceChildren(...mine.map(i => { const li = doc
 $('open').onclick = () => { show(); $('mine').showModal(); }; $('shut').onclick = () => $('mine').close(); ui(); pose(); eye.copy(P); look.copy(L);
 
 const Z = V(0, 0, 0), LOW = C('#ff9db4'), HIGH = C('#fff2b0'); let lampT = -1, frames = 0; R.shadowMap.autoUpdate = false;
-await warmUp(R, scene, cam);
+await window.warmUp?.(R, scene, cam); // ?. because a phone may still hold the older extra.js for a few minutes
 R.setAnimationLoop(ms => { loaded(); pace(R, ms); now = ms / 1000; const dt = Math.min(.05, now - last); last = now; wind.t.value = still ? 0 : now;
   pose(); shot = Math.min(1, shot + dt / 1.5); const e = ss(0, 1, shot); eye.lerpVectors(from.p, P, e); look.lerpVectors(from.l, L, e); if (shot >= 1) { eye.copy(P); look.copy(L); } cam.position.copy(eye); if (!still && mode === 'hub') { cam.position.x += Math.sin(now * .22) * .5; } cam.lookAt(look); half = 13 * FOV; halfW = half * asp; sun.position.set(look.x - 5, 10, 8); sun.target.position.set(look.x, 1, 0);
   clouds.forEach((c, i) => { if (!still) c.position.x += dt * (.12 + i * .03); if (c.position.x > 50) c.position.x = -72; });

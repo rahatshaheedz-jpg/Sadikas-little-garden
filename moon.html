@@ -150,7 +150,7 @@ $('sit').onclick = () => { root.classList.add('sit'); sound(true); sit = [...HUS
 document.addEventListener('visibilitychange', () => document.hidden && up());
 
 let last = 0;
-await warmUp(R, scene, cam);
+await window.warmUp?.(R, scene, cam); // ?. because a phone may still hold the older extra.js for a few minutes
 R.setAnimationLoop(ms => { loaded(); pace(R, ms); const now = ms / 1000, dt = Math.min(.05, now - last); last = now;
   const tall = asp < 1, d = Math.max(tall ? 5.4 : 6, 3.75 / asp); cam.position.set(0, 0, d); cam.setViewOffset(W, H, 0, H * (tall ? .0 : -.0), W, H);
   if (goal !== null) { yaw = mix(yaw, goal, still ? 1 : 1 - Math.exp(-dt * 2.6)); pitch = mix(pitch, 0, .05); if (Math.abs(yaw - goal) < .002) goal = null; } else if (!down) { yaw += vy; vy *= Math.exp(-dt * 3); if (!still) yaw += Math.sin(now * .3) * .0002; } else vy *= Math.exp(-dt * 14); // a finger that has stopped shouldn't fling it
