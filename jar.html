@@ -199,7 +199,7 @@ const gl = $('gl'); gl.onpointerdown = e => { down = e.clientX; moved = 0; gl.se
 document.addEventListener('visibilitychange', () => { if (!document.hidden) words(); }); words();
 
 const M = new THREE.Matrix4(), one = V(1, 1, 1), zero = V(0, 0, 0), v = V(0, 0, 0), qf = new THREE.Quaternion(), flat = new THREE.Quaternion(), out = V(0, 3.9, .3), near = V(0, 0, 0); let acc = 0, cheer = 0;
-await warmUp(R, scene, cam);
+await window.warmUp?.(R, scene, cam); // ?. because a phone may still hold the older extra.js for a few minutes
 R.setAnimationLoop(ms => { loaded(); pace(R, ms); const now = ms / 1000, dt = Math.min(.05, now - last); last = now; const tall = asp < 1;
   tv += (-tilt * 60 - tv * 5) * dt; tilt = clamp(tilt + tv * dt, -.42, .42); jar.rotation.z = -tilt; jar.position.x = tilt * .5; jar.rotation.y = still ? 0 : Math.sin(now * .4) * .1; G.set(-Math.sin(tilt) * 9 - tv * 3.2, -9 * Math.cos(tilt), 0);
   acc += dt; while (acc > 1 / 60) { step(1 / 60); acc -= 1 / 60; }
