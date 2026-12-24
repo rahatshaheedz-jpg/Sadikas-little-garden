@@ -94,8 +94,13 @@ a.gold{display:inline-grid;place-items:center;text-decoration:none;text-shadow:n
 #yes button{min-height:54px;padding:0 30px;border-radius:27px;background:#dcb65f;color:#33210f;font-size:1.1em;font-weight:500}
 #yes button:hover{background:#ebc97a}
 #vow p{max-width:44ch;margin:auto}
-#again{min-height:46px;padding:0 10px;text-decoration:underline;text-underline-offset:4px}
+#vow p+p{margin-top:6px}
+#when{color:#ffd98c;font-weight:500}
+#answer{max-width:min(760px,92vw);bottom:4.5%}
+#ends .gold{margin-top:0}
+.under{min-height:46px;padding:0 10px;text-decoration:underline;text-underline-offset:4px}
 
+@media(max-width:380px){#ends .gold{padding:0 16px;min-height:46px}}
 @media(max-width:760px){
   #feelings{gap:8px}#feelings button{padding:0 15px}
   #memory{right:0;left:0;margin:auto;top:auto;bottom:3%;transform:translateY(16px);display:flex;align-items:center;gap:10px;width:min(360px,92vw);padding:10px}
