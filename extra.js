@@ -23,6 +23,12 @@ if (/^(index|sad|newyear|home|fear)\.html$|^$/.test(location.pathname.split('/')
   const d = document.createElement('div'); d.id = 'down'; d.innerHTML = '<svg viewBox="0 0 24 24" width="30" height="30" role="img" aria-label="Scroll down"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; document.body.append(d);
   const see = () => d.classList.toggle('on', scrollY < 60); setTimeout(() => { see(); addEventListener('scroll', see, { passive: true }); }, 4500);
 }
+// draw everything once, one pixel big, while the loading heart still shows, so nothing stutters the first time it comes into view
+async function warmUp(R, scene, cam) {
+  R.debug.checkShaderErrors = false; await R.compileAsync(scene, cam).catch(() => {}); const was = [];
+  scene.traverse(o => { if (o.isLight || o === scene) return; was.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; });
+  R.setViewport(0, 0, 1, 1); try { R.render(scene, cam); } finally { R.setViewport(0, 0, innerWidth, R.domElement.clientHeight || innerHeight); for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f; } }
+}
 // phones that can't keep up get a slightly softer picture instead of a stutter
 let paceT = 0, paceN = 0, paceP = 0;
 function pace(R, ms) {

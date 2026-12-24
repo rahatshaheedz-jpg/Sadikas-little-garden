@@ -1024,6 +1024,9 @@ $('feelings').innerHTML = FEEL.map(f => `<button>${f[0]}</button>`).join('');
 const holdB = $('hold'), hold = on => () => { stars.hold = on; }; holdB.onpointerdown = hold(true); for (const e of ['pointerup', 'pointercancel', 'pointerleave', 'blur']) holdB.addEventListener(e, hold(false));
 holdB.onkeydown = e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); stars.hold = true; } }; holdB.onkeyup = hold(false); holdB.oncontextmenu = e => e.preventDefault();
 $('orbs').innerHTML = STARS.map((s, i) => `<button aria-pressed="false" aria-label="Reason ${i + 1}"${s[0] ? ' class="pic"' : ''}></button>`).join('');
+// glows as small pictures, because painting them in CSS made the first scroll jerk
+const softGlow = (el, name, stops) => { const c = document.createElement('canvas'); c.width = c.height = 140; const x = c.getContext('2d', { willReadFrequently: true }), g = x.createRadialGradient(70, 70, 0, 70, 70, 99); stops.forEach(q => g.addColorStop(...q)); x.fillStyle = g; x.fillRect(0, 0, 140, 140); $(el).style.setProperty(name, `url(${c.toDataURL()})`); };
+softGlow('orbs', '--star', [[.09, '#fff'], [.14, '#ffd9ec'], [.32, '#ff8fc4aa'], [.55, '#a06bff44'], [.7, '#a06bff00']]); softGlow('hold', '--glow', [[0, '#ff7fa855'], [.68, '#ff7fa800']]);
 [...$('orbs').children].forEach((b, i) => { if (STARS[i][0]) { const im = new Image(); im.src = PHOTOS[STARS[i][0]]; im.decode().then(() => { const c = document.createElement('canvas'), k = 200 / Math.min(im.width, im.height); c.width = im.width * k; c.height = im.height * k; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); b.style.backgroundImage = `url(${c.toDataURL('image/jpeg', .85)})`; }); } b.onclick = () => showStar(b.getAttribute('aria-pressed') === 'true' ? -1 : i); });
 // "Not yet" slips away a few times, then gives in
 const SLIP = ['Hmm, no', 'Too slow', 'Try the other one', 'Almost', 'Okay, yes']; let slips = 0;
@@ -1065,6 +1068,7 @@ function frame(ms) {
   for (const c of caps) { if (c.s !== s.id) continue; const o = c.el.style.opacity = (c.a < 0 && c.s === 'rose' ? ss(.55, .95, rose.form) : 1) * Math.min(ss(c.a, c.a + .05, p), 1 - ss(c.b - .05, c.b, p)); c.el.style.visibility = o > .01 ? 'visible' : 'hidden'; }
   s.sc.draw(p, now, dt); cam.updateProjectionMatrix(); R.render(s.sc.scene, cam);
 }
+R.debug.checkShaderErrors = false; // asking for errors makes the page wait for each one
 // get every scene ready, with the parts that only show up later, while she is still at the top, so scrolling into one never stutters
 const ready = []; (async () => { for (const sc of new Set(secs.map(s => s.sc))) { if (!sc.scene) continue; await new Promise(r => setTimeout(r, 120)); await R.compileAsync(sc.scene, cam).catch(() => {}); ready.push(sc); } })();
 function warm() { // one 1-pixel picture of a scene, which sends its shapes and pictures to the graphics card
