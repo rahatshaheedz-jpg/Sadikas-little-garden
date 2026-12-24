@@ -33,7 +33,7 @@ const WORLDS = [
   { bg: '#0d1330', ink: '#fff6ea' },
   { bg: '#ffe3da', ink: '#7a0f33', petal: ['#e01440', '#ff7fa8', '#ff9d5c'] },
   { bg: '#f8f5f2', ink: '#4a3226' },
-  { bg: '#fff0f2', ink: '#5a2233' },
+  { bg: '#2b1a35', ink: '#fff3ea' },
   { bg: '#40587a', ink: '#f3f8ff' },
   { bg: '#ffd29b', ink: '#5a2410' },
   { bg: '#070a22', ink: '#fff4e2' },
@@ -275,6 +275,21 @@ const lights = (sc, shadow) => {
   return sky;
 };
 
+// a picture that fills the screen behind a scene
+const NOISE = 'float hh(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+7.3;a*=.5;}return s;}\n';
+const backdrop = (sc, uniforms, body) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,1.,1.);}', fragmentShader: 'varying vec2 v;' + NOISE + body.replace(/}\s*$/, 'gl_FragColor.rgb+=(hh(gl_FragCoord.xy)-.5)/200.;}') })); m.frustumCulled = false; m.renderOrder = -9; sc.add(m); return m; };
+
+// sunlight through a window, with leaves moving outside it. Drawn first and see-through, so the page colour stays
+let dappled; const dapple = () => dappled ??= (() => { let z = 5; const r = () => (z = z * 16807 % 2147483647) / 2147483647; const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#000'; for (let b = 0; b < 7; b++) { let X = 128 + r() * 8, Y = -8 + b * 15, a = Math.PI * (.82 + r() * .22); for (let i = 0; i < 13; i++) { X += Math.cos(a) * 7; Y += Math.sin(a) * 7 + .5; a -= .035; for (const s of [-1, 1]) { x.save(); x.translate(X, Y); x.rotate(a + s * .8); x.globalAlpha = .75; x.beginPath(); x.ellipse(6, 0, 7, 2.5, 0, 0, TAU); x.fill(); x.restore(); } } } const q = document.createElement('canvas'); q.width = q.height = 64; const y = q.getContext('2d'); y.drawImage(c, 0, 0, 64, 64); return new THREE.CanvasTexture(q); })();
+const PANES = `float pane(float x,float n,float g){float i=clamp(floor(x),0.,n-1.),f=x-i;return smoothstep(g-.05,g+.05,f)*smoothstep(1.-g+.05,1.-g-.05,f);}
+float sunny(vec2 u,sampler2D leaf,float T){vec2 s=vec2(u.x+u.y*.42,u.y+u.x*.10);float L=pane((s.x+.62)/.40,3.,.06)*pane((s.y+.50)/.36,3.,.06);vec2 q=vec2(s.x*.72+.52,s.y*.9+.55)+.010*vec2(sin(T*.7+s.y*3.),sin(T*.9+s.x*4.));float l=texture2D(leaf,q).r*.65+texture2D(leaf,q*.93+vec2(.05,.02)+.006*sin(T*1.1)).r*.35;l=mix(1.,l,step(0.,q.x)*step(q.x,1.)*step(q.y,1.));return L*mix(.18,1.,l);}
+`;
+const sunlight = sc => { const u = { T: { value: 0 }, asp: { value: 1 }, lit: { value: .15 }, shade: { value: .06 }, lamps: { value: 0 }, dusk: { value: 0 }, leaf: { value: dapple() } }; backdrop(sc, u, `uniform float T,asp,lit,shade,lamps,dusk;uniform sampler2D leaf;` + PANES + `
+vec3 lamp(vec2 p,float s){vec2 i=floor(p),f=fract(p)-.5;float a=hh(i+s),b=hh(i+s+5.),c=hh(i+s+9.),r=.09+.15*b,d=length(f-(vec2(b,c)-.5)*.5);return mix(vec3(1.,.66,.30),vec3(1.,.86,.66),c)*smoothstep(r,r-.025,d)*(.55+.45*smoothstep(0.,r,d))*(.65+.35*sin(T*(.5+b)+a*40.))*step(.42,a);}
+void main(){vec2 u=vec2((v.x-.5)*asp,v.y-.5);float s=sunny(u,leaf,T),l=s*lit,d=shade*(1.-s)*(.6+.8*length(u));vec3 k=vec3(1.,.95,.86)*l+vec3(.30,.10,.12)*d*(1.-l);float a=l+d*(1.-l);
+if(dusk>0.){vec3 n=mix(vec3(.62,.30,.36),mix(vec3(.25,.13,.29),vec3(.07,.06,.17),smoothstep(.3,1.,v.y)),smoothstep(-.1,.42,v.y));vec2 g=u*34.,f=fract(g)-.5,i=floor(g);float h=hh(i);n+=step(.8,h)*smoothstep(.10,.0,length(f-(vec2(hh(i+3.),hh(i+7.))-.5)*.7))*(.5+.5*sin(T*1.4+h*90.))*smoothstep(.35,.7,v.y)*.8;k=mix(k,n,dusk);a=mix(a,1.,dusk);}
+if(lamps>0.)k+=lamps*(lamp(u*3.1+vec2(0.,T*.006),0.)*.20+lamp(u*4.9+7.,30.)*.14)*smoothstep(1.05,.2,v.y);gl_FragColor=vec4(k,max(a,max(k.r,max(k.g,k.b))));}`); return u; };
+
 /* ---------- scene 2: bouquets ---------- */
 const bouquets = !night && (() => {
   const scene = new THREE.Scene(), sky = lights(scene, true);
@@ -320,8 +335,8 @@ const bouquets = !night && (() => {
     if (cur >= 0) B[cur].out = 0; cur = i; sky.groundColor.set(i ? '#ff9db8' : '#d5dccb'); if (i >= 0) { B[i].t = still ? 9 : -.3; B[i].out = 9; } if (!still) gust = 1;
   };
   const back = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2;
-  let yaw = 0;
-  return { scene, build, dome, draw(p, now, dt) {
+  let yaw = 0; const day = sunlight(scene), LIT = { bouquets: [.17, .05], us: [.10, .10], letter: [.42, .05] };
+  return { scene, build, dome, draw(p, now, dt) { day.T.value = still ? 0 : now; day.asp.value = asp; [day.lit.value, day.shade.value] = LIT[here] ?? [0, 0];
     const tall = asp < 1; cam.fov = 35; cam.position.set(0, .7, tall ? Math.min(12.5, 5.1 / asp) : 7.2); shift(tall ? 0 : .17, tall ? .1 : -.01); cam.lookAt(0, -.38, 0);
     yaw = mix(yaw, mouse.x * .4, .06);
     B.forEach((b, i) => {
@@ -483,9 +498,10 @@ const sweets = $('sweets') && (() => {
   const RAD = 2.35; G.forEach((g, j) => { const a = j / G.length * TAU; g.position.set(Math.sin(a) * RAD, 0, Math.cos(a) * RAD); table.add(g); });
   const cloth = new Mesh3().grid(180, 12, (u, v) => { const f = u * TAU, k = Math.max(0, v - .6) / .4, r = v < .6 ? 3.55 * v / .6 : 3.55 + .1 * k + .07 * Math.sin(f * 36) * k; return [r * Math.cos(f), v < .6 ? 0 : -.62 * k - .07 * k * Math.abs(Math.sin(f * 18)), r * Math.sin(f)]; }, (u, v) => tmp.set('#f3dedb').multiplyScalar(v > .97 ? .9 : 1)).done(); add(table, cloth, vm(.85)).castShadow = false;
   const glow = new THREE.PointLight('#ff9a4a', 0, 9, 1.4); scene.add(glow); glow.position.set(0, 2.5, RAD);
-  let rot = 0, dim = 0, lit = 1, spin = 0;
+  let rot = 0, dim = 0, lit = 1, spin = 0; const day = sunlight(scene);
   return { scene, lit: true, draw(p, now, dt) {
     const j = Math.min(6, Math.floor(p * 7)), e = still ? 1 : 1 - Math.exp(-dt * 4.2); rot = mix(rot, -j / G.length * TAU, e); dim = mix(dim, j === 6 ? 1 : 0, e); lit = mix(lit, this.lit ? 1 : 0, still ? 1 : 1 - Math.exp(-dt * 7));
+    day.T.value = still ? 0 : now; day.asp.value = asp; day.lit.value = .34 * (1 - dim); day.shade.value = .09 * (1 - dim); day.lamps.value = dim * mix(1.5, 1, lit);
     table.rotation.y = rot; G.forEach((g, i) => { g.scale.setScalar(mix(g.scale.x, i === j ? 1.16 : .7, e)); g.rotation.y = -rot + (still ? 0 : Math.sin(now * .55 + i) * .38); });
     sun.intensity = mix(2.3, .5 + (1 - lit) * .5, dim); scene.environmentIntensity = mix(.85, .3, dim); glow.intensity = dim * lit * (9 + (still ? 0 : Math.sin(now * 11) + Math.sin(now * 17)));
     flames.mat.uniforms.uL.value = lit * mix(.6, 1, dim); flames.mat.uniforms.uTime.value = still ? 0 : now;
@@ -579,12 +595,22 @@ const ring = $('forever') && (() => {
   const gu = { uTime: du.uTime, uA: { value: 0 }, uPx: { value: 1 } }, glint = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)).setAttribute('s', new THREE.Float32BufferAttribute(sd, 1)), new THREE.ShaderMaterial({ uniforms: gu, transparent: true, depthWrite: false, 
     vertexShader: 'attribute float s;uniform float uTime,uPx;varying float b;void main(){b=pow(max(0.,sin(uTime*(.8+s)+s*60.)),6.);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=uPx*(14.+34.*s)*b;}',
     fragmentShader: 'uniform float uA;varying float b;void main(){vec2 p=abs(gl_PointCoord-.5)*2.;float a=max(0.,1.-(p.x*p.y*60.+max(p.x,p.y)))+exp(-dot(p,p)*14.)*.6;gl_FragColor=vec4(.86,.62,.22,min(1.,a*b*uA));}' })); glint.frustumCulled = false; g.add(glint);
-  let yes = 0;
-  return { scene, yes: false, draw(p, now, dt) {
-    const open = ss(.16, .46, p), up = ss(.4, .72, p), tall = asp < 1; yes = mix(yes, this.yes ? 1 : 0, still ? 1 : 1 - Math.exp(-dt * 2.5));
-    lid.rotation.x = -1.82 * open; hang(); r.position.y = .35 + up * 1.22 - yes * (tall ? -.12 : .1); box.position.y = -4 * yes * yes; box.visible = yes < .97; r.rotation.y = (still ? .5 : up * Math.sin(now * .6) * .36 + yes * TAU); r.rotation.x = up * 1.02; r.scale.setScalar(.55 + up * 1.05 + yes * .35); glint.position.z = up * .5; glint.position.y = r.position.y - .1; gu.uA.value = up * (.85 + yes * .15); gu.uPx.value = R.getPixelRatio() * (1 + yes * .4); du.uTime.value = still ? 0 : now;
+  // when she says yes: evening, a wreath of her white flowers around the ring, petals coming down
+  const day = sunlight(scene), wreath = new THREE.Group(), WN = small ? 20 : 26, sets = []; scene.add(wreath); { const put = (geo, n, size, off, out, tilt) => { const im = new THREE.InstancedMesh(geo, flowerMat, n); im.frustumCulled = false; wreath.add(im); sets.push({ im, items: Array.from({ length: n }, (_, i) => { const a = (i + off + (rnd() - .5) * .5) / n * TAU, o = out + (rnd() - .5) * .2, d = V(Math.sin(a) * tilt, Math.cos(a) * tilt, 1 - tilt * .45).add(V(rnd() - .5, rnd() - .5, 0).multiplyScalar(.35)).normalize(); return { p: V(Math.sin(a) * (1 + o), Math.cos(a) * (1 + o), (rnd() - .5) * .1 + (tilt > .8 ? -.08 : .05)), q: new THREE.Quaternion().setFromUnitVectors(UP, d).multiply(new THREE.Quaternion().setFromAxisAngle(UP, rnd() * TAU)), s: size * (.8 + rnd() * .4), w: .15 + Math.abs(((a / TAU + .5) % 1) - .5) * 2 * .62 + rnd() * .08 }; }) }); };
+    put(F.wrose, WN, .185, 0, 0, .5); put(F.lily, WN / 2 | 0, .2, .3, .06, .8); put(F.leaf, WN * 2, .42, 0, .02, 1.25); put(F.leaf, WN, .34, .5, -.1, -1.1); put(F.breath, WN, .3, .2, .1, 1); }
+  const PN = small ? 34 : 70, fall = new THREE.InstancedMesh(new Mesh3().grid(5, 6, (u, v) => { const w = (u * 2 - 1) * .5 * Math.sin(Math.PI * (.1 + v * .8)); return [w, v - .5, .7 * w * w + .3 * (v - .5) ** 2]; }, () => tmp.set('#fff')).done(), new THREE.MeshStandardMaterial({ color: '#fff4ee', side: 2, roughness: .6 }), PN), bits = Array.from({ length: PN }, () => ({ x: rnd() * 2 - 1, y: rnd(), z: rnd() * 5 - 2.6, s: .07 + rnd() * .09, v: .05 + rnd() * .05, a: V(rnd() - .5, rnd() - .5, rnd() - .5).normalize(), r: rnd() * TAU })); fall.frustumCulled = false; scene.add(fall);
+  const wq = new THREE.Quaternion(), wm = new THREE.Matrix4(), ws = V(1, 1, 1), wp = V(0, 0, 0), spring = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2; let grown = -1;
+  // the space between the headline and the promise, so the wreath never sits behind words
+  let gap = [0, 1], seen = 0; const look = () => { gap = [$('ask').getBoundingClientRect().bottom + 6, $('vow').getBoundingClientRect().top - 6]; }, room = d => Math.max(60, Math.min((gap[1] - gap[0]) / 2, W * .47)) / 1.4 * 2 * d * Math.tan(cam.fov * Math.PI / 360) / H;
+  const celebrate = (y, now, tall, d) => { const T = still ? 0 : now; wreath.visible = fall.visible = y > .004; if (!wreath.visible) return; const rad = room(d); wreath.position.set(0, r.position.y - .02, 0); wreath.quaternion.copy(cam.quaternion); wreath.rotateZ(Math.sin(T * .3) * .05); wreath.scale.setScalar(rad);
+    if (Math.abs(y - grown) > .0004) { grown = y; for (const { im, items } of sets) { items.forEach((f, i) => im.setMatrixAt(i, wm.compose(f.p, f.q, ws.setScalar(Math.max(.0001, f.s * spring((y - f.w * .8) / .3)))))); im.instanceMatrix.needsUpdate = true; } }
+    bits.forEach((b, i) => { const t = (b.y + T * b.v) % 1; wq.setFromAxisAngle(b.a, b.r + T * (.7 + b.v * 9)); fall.setMatrixAt(i, wm.compose(wp.set(b.x * (tall ? 2 : 4.6) + Math.sin(T * .7 + i) * .22, 4.6 - t * 7, b.z), wq, ws.setScalar(b.s * ss(0, .4, y) * ss(0, .06, t)))); }); fall.instanceMatrix.needsUpdate = true; };
+  let yes = 0, since = 0;
+  return { scene, yes: false, wreath, day, draw(p, now, dt) { const said = this.yes && p > .55; since = still ? +said : clamp(since + (said ? dt / 4.2 : -dt)); day.T.value = still ? 0 : now; day.asp.value = asp;
+    const open = ss(.16, .46, p), up = ss(.4, .72, p), tall = asp < 1; yes = mix(yes, said ? 1 : 0, still ? 1 : 1 - Math.exp(-dt * 2.5));
+    lid.rotation.x = -1.82 * open; hang(); r.position.y = .35 + up * 1.22 - yes * (tall ? -.12 : -.08); box.position.y = -4 * yes * yes; box.visible = yes < .97; r.rotation.y = (still ? .5 : up * Math.sin(now * .6) * .36 + yes * TAU); r.rotation.x = up * 1.02; r.scale.setScalar(.55 + up * 1.05 - yes * .28); day.lit.value = .5 * (1 - yes); day.shade.value = .11 * (1 - yes); day.dusk.value = yes; day.lamps.value = yes; sun.intensity = mix(1.5, 1.15, yes); scene.environmentIntensity = mix(.92, .56, yes); glint.position.z = up * .5; glint.position.y = r.position.y - .1; gu.uA.value = up * (.85 + yes * .15); gu.uPx.value = R.getPixelRatio() * (1 + yes * .4); du.uTime.value = still ? 0 : now;
     g.rotation.y = still ? .2 : mix(.45, 0, open) + Math.sin(now * .4) * .1; r.rotation.y -= g.rotation.y;
-    const d = (tall ? Math.max(7, 4.5 / asp) : 9) - up * .4 - yes * (tall ? .5 : .8); cam.fov = 35; shift(0, tall ? .02 : .09); cam.position.set(0, d * .43, d * .94); cam.lookAt(0, mix(.75, 1.32, up), 0);
+    const d = (tall ? Math.max(7, 4.5 / asp) : 9) - up * .4 - yes * (tall ? .5 : .8); cam.fov = 35; if (this.yes && !(seen++ % 20)) look(); shift(0, mix(tall ? .02 : .09, (gap[0] + gap[1]) / 2 / H - .5, yes)); cam.position.set(0, d * .43, d * .94); cam.lookAt(0, mix(mix(.75, 1.32, up), r.position.y, yes), 0); r.scale.multiplyScalar(mix(1, room(d) / .98, yes)); celebrate(since, now, tall, d);
   } };
 })();
 
@@ -643,10 +669,6 @@ const garden = $('garden') && (() => {
     fu.uF.value = ss(.66, .9, p); fu.uW.value = Math.min(20 * half * asp * .92, 8.4); fu.uY.value = 10 * half * (tall ? .32 : .36); fu.uPx.value = R.getPixelRatio() * clamp(H / 760, .8, 1.5);
   } };
 })();
-
-// a picture that fills the screen behind a scene
-const NOISE = 'float hh(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*ns(p);p=p*2.03+7.3;a*=.5;}return s;}\n';
-const backdrop = (sc, uniforms, body) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,1.,1.);}', fragmentShader: 'varying vec2 v;' + NOISE + body.replace(/}\s*$/, 'gl_FragColor.rgb+=(hh(gl_FragCoord.xy)-.5)/200.;}') })); m.frustumCulled = false; m.renderOrder = -9; sc.add(m); return m; };
 
 /* ---------- scene: is my baby sad ---------- */
 seed = small ? 435235428 : 1853750013; const sad = $('sad') && (() => {
@@ -860,12 +882,11 @@ seed = small ? 1301557350 : 285485959; const open = $('open') && (() => {
   const scene = new THREE.Scene(); lights(scene, true); const g = new THREE.Group(); scene.add(g);
   const paper = (c, r = .8) => new THREE.MeshStandardMaterial({ color: c, roughness: r, side: 2 });
   const shape = (pts, c, z, p = env) => { const o = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(pts.map(a => new THREE.Vector2(...a)))), paper(c)); o.position.z = z; o.castShadow = o.receiveShadow = true; p.add(o); return o; };
-  const wall = { T: { value: 0 }, asp: { value: 1 }, k: { value: C('#f3e4d3') }, leaf: { value: (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#000'; for (let b = 0; b < 7; b++) { let X = 128 + rnd() * 8, Y = -8 + b * 15, a = Math.PI * (.82 + rnd() * .22); for (let i = 0; i < 13; i++) { X += Math.cos(a) * 7; Y += Math.sin(a) * 7 + .5; a -= .035; for (const s of [-1, 1]) { x.save(); x.translate(X, Y); x.rotate(a + s * .8); x.globalAlpha = .75; x.beginPath(); x.ellipse(6, 0, 7, 2.5, 0, 0, TAU); x.fill(); x.restore(); } } } const q = document.createElement('canvas'); q.width = q.height = 64; const y = q.getContext('2d'); y.drawImage(c, 0, 0, 64, 64); return new THREE.CanvasTexture(q); })() } };
+  const wall = { T: { value: 0 }, asp: { value: 1 }, k: { value: C('#f3e4d3') }, leaf: { value: dapple() } };
   backdrop(scene, wall, `uniform float T,asp;uniform vec3 k;uniform sampler2D leaf;
-float pane(float x,float n,float g){float i=clamp(floor(x),0.,n-1.),f=x-i;return smoothstep(g-.05,g+.05,f)*smoothstep(1.-g+.05,1.-g-.05,f);}
-void main(){vec2 u=vec2((v.x-.5)*asp,v.y-.5);vec2 s=vec2(u.x+u.y*.42,u.y+u.x*.10);float L=pane((s.x+.62)/.40,3.,.06)*pane((s.y+.50)/.36,3.,.06);
-vec2 q=vec2(s.x*.72+.52,s.y*.9+.55)+.010*vec2(sin(T*.7+s.y*3.),sin(T*.9+s.x*4.));float l=texture2D(leaf,q).r*.65+texture2D(leaf,q*.93+vec2(.05,.02)+.006*sin(T*1.1)).r*.35;l=mix(1.,l,step(0.,q.x)*step(q.x,1.)*step(q.y,1.));
-vec3 c=k*(.90-.10*length(u)+.02*fbm(v*vec2(asp,1.)*9.));c+=(vec3(1.,.93,.80)*.16+k*.03)*L*mix(.18,1.,l);gl_FragColor=vec4(c,1.);
+` + PANES + `
+void main(){vec2 u=vec2((v.x-.5)*asp,v.y-.5);float s=sunny(u,leaf,T);
+vec3 c=k*(.90-.10*length(u)+.02*fbm(v*vec2(asp,1.)*9.));c+=(vec3(1.,.93,.80)*.16+k*.03)*s;gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
 }`); const shade = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), new THREE.ShadowMaterial({ color: '#7a3b3b', opacity: .2 })); shade.position.set(0, 0, -.75); shade.receiveShadow = true; scene.add(shade); const beige = C('#f3e4d3'), blushC = C('#ffdbe3');
   const env = new THREE.Group(); g.add(env); const w = 1.3, h = .86;
@@ -976,8 +997,20 @@ const notes = $$('#us .world'), prints = $$('#us figure'); prints.forEach(f => f
 const treats = $$('#sweets .world');
 if ($('blow')) {
 $('blow').onclick = () => { sweets.lit = !sweets.lit; $('blow').textContent = sweets.lit ? 'Blow out the candles' : 'Light them again'; $('days').hidden = !sweets.lit; $('wish').textContent = sweets.lit ? '' : 'Keep the wish a secret. I’ll spend the year trying to make it come true.'; };
+// the day she said it is kept, so the page can count from it
+const DAY = d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); let saidAt = null; try { saidAt = +localStorage.getItem('noor-yes') || null; } catch {}
+const answered = again => { const d = new Date(saidAt), n = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(saidAt).setHours(0, 0, 0, 0)) / 864e5); ring.yes = true; $('yes').hidden = true; $('vow').hidden = false; $('ask').classList.add('wide'); $('ask').firstElementChild.textContent = again ? 'You said yes' : 'Then forever starts today'; $('when').textContent = again && n > 0 ? `On ${DAY(d)}. That’s ${n} ${n === 1 ? 'day' : 'days'} of forever so far.` : `${DAY(d)}. I’m never forgetting this date.`; $('reask').hidden = !again; };
+if (saidAt) answered(true);
+$('reask').onclick = () => { ring.yes = false; $('yes').hidden = false; $('vow').hidden = true; $('ask').classList.remove('wide'); $('ask').firstElementChild.textContent = 'Noor, will you be with me forever?'; };
+$('keep').onclick = async () => { // the wreath and the ring as they look right now, with her name and the day
+  const s = Math.min(W, H), k = canvas.width / W, at = ring.wreath.position, fov = cam.fov, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 1080; c.height = 1350;
+  cam.clearViewOffset(); cam.aspect = 1; cam.lookAt(at); cam.fov = 360 / Math.PI * Math.atan(1.72 * ring.wreath.scale.x / cam.position.distanceTo(at)); cam.updateProjectionMatrix(); ring.day.asp.value = 1; R.setViewport(0, 0, s, s); R.render(ring.scene, cam);
+  x.fillStyle = '#2b1a35'; x.fillRect(0, 0, 1080, 1350); x.drawImage(canvas, 0, canvas.height - s * k, s * k, s * k, 0, 0, 1080, 1080); R.setViewport(0, 0, W, H); cam.fov = fov; cam.aspect = asp; const g = x.createLinearGradient(0, 930, 0, 1080); g.addColorStop(0, '#2b1a3500'); g.addColorStop(1, '#2b1a35'); x.fillStyle = g; x.fillRect(0, 930, 1080, 160);
+  x.textAlign = 'center'; x.fillStyle = '#fff3ea'; x.font = '132px "Pinyon Script",cursive'; x.fillText('Sadika said yes', 540, 1150); x.fillStyle = '#ffd98c'; x.font = '42px Gloock,serif'; x.fillText(DAY(new Date(saidAt)), 540, 1230); x.fillText('Rahat & Sadika', 540, 1292);
+  const blob = await new Promise(d => c.toBlob(d, 'image/jpeg', .93)), file = new File([blob], 'sadika-said-yes.jpg', { type: 'image/jpeg' });
+  if (small && navigator.canShare?.({ files: [file] })) return navigator.share({ files: [file] }).catch(() => {}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
 $$('#yes button').forEach(b => b.onclick = () => {
-  ring.yes = true; $('yes').hidden = true; $('vow').hidden = false; $('ask').firstElementChild.textContent = 'Then forever starts today'; $('ask').setAttribute('role', 'status');
+  saidAt = Date.now(); try { localStorage.setItem('noor-yes', saidAt); } catch {} answered(false); $('ask').setAttribute('role', 'status'); navigator.vibrate?.([20, 90, 20, 90, 60]);
   for (let k = 0; k < 9; k++) setTimeout(() => burst(innerWidth * (.1 + Math.random() * .8), innerHeight * (.25 + Math.random() * .6), 12, 2.2), k * 260);
 });
 $('again').onclick = () => go($('rose').offsetTop);
@@ -1026,7 +1059,7 @@ function frame(ms) {
   // fade through the hand-over between two sections
   const inn = i ? clamp((sy - s.top + vh * .5) / (vh * .5)) : 1, out = next ? clamp((s.top + s.h - vh * .5 - sy) / (vh * .5)) : 1;
   canvas.style.opacity = ss(0, 1, Math.min(inn, out));
-  setWorld({ sad: p < .55 ? 14 : 15, open: p < .46 ? 17 : 18, stars: 19, newyear: 16, rose: 0, bouquets: 1 + Math.min(4, Math.floor(p * 5)), portrait: 6, us: 7, sweets: p < 6 / 7 ? 8 : 9, garden: 10, letter: 11, forever: ring?.yes ? 13 : 12 }[s.id]);
+  setWorld({ sad: p < .55 ? 14 : 15, open: p < .46 ? 17 : 18, stars: 19, newyear: 16, rose: 0, bouquets: 1 + Math.min(4, Math.floor(p * 5)), portrait: 6, us: 7, sweets: p < 6 / 7 ? 8 : 9, garden: 10, letter: 11, forever: ring?.yes && p > .55 ? 13 : 12 }[s.id]);
   if (s.id === 'us') { const j = Math.min(2, Math.floor(p * 3)); notes.forEach((a, k) => a.classList.toggle('on', k === j)); prints.forEach((a, k) => a.classList.toggle('on', k <= j)); }
   if (s.id === 'sweets') { const j = Math.min(6, Math.floor(p * 7)); treats.forEach((a, k) => a.classList.toggle('on', k === j)); }
   for (const c of caps) { if (c.s !== s.id) continue; const o = c.el.style.opacity = (c.a < 0 && c.s === 'rose' ? ss(.55, .95, rose.form) : 1) * Math.min(ss(c.a, c.a + .05, p), 1 - ss(c.b - .05, c.b, p)); c.el.style.visibility = o > .01 ? 'visible' : 'hidden'; }
