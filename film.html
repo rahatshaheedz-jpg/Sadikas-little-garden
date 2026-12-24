@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>One last thing</title>
+<meta name="robots" content="noindex,nofollow">
+<script src="lock.js"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 18C-3 9 4 0 10 6 16 0 23 9 10 18z' fill='%23e0245e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&family=Gloock&display=swap">
+<link rel="stylesheet" href="extra.css">
+<style>
+body.solo{--ink:#fff3e2;margin:0;height:100svh;overflow:hidden;color:var(--ink);background:radial-gradient(90% 50% at 50% 62%,#4a2a63,#17133f 60%,#090a26)}
+#sky{position:fixed;inset:0;width:100%;height:100%}
+main{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:22px;padding:24px;text-align:center;font:400 clamp(19px,2.2vw,24px)/1.5 "Alegreya Sans",system-ui,sans-serif;transition:opacity 1s}
+h1{margin:0;font:400 clamp(46px,8vw,92px)/1.05 Gloock,Georgia,serif}
+p{margin:0;max-width:30ch}
+body.solo #go{font:500 19px/1 "Alegreya Sans",system-ui,sans-serif;color:#3a1c33;background:#ffe3b8;border:0;border-radius:99px;min-height:54px;padding:0 34px;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+video{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#090a26;opacity:0;visibility:hidden;transition:opacity .8s,visibility 0s .8s}
+.on video{opacity:1;visibility:visible;transition:opacity .8s}
+.on main{opacity:0;pointer-events:none}
+.on #menu,.on #fresh{display:none}
+body.solo #again{position:fixed;font:400 19px/1 "Alegreya Sans",system-ui,sans-serif;border:0;min-height:48px;padding:0 20px;cursor:pointer;left:50%;bottom:calc(5svh + env(safe-area-inset-bottom));translate:-50%;background:none;color:var(--ink);text-decoration:underline;text-underline-offset:5px;opacity:0;visibility:hidden;transition:opacity 1.2s}
+body.solo.end #again{opacity:.85;visibility:visible}
+@media (max-aspect-ratio:3/4){video{object-fit:cover}}
+</style>
+</head>
+<body class="solo">
+<svg id="sky" aria-hidden="true"></svg>
+<main>
+  <h1>One last thing</h1>
+  <p id="s">Don’t watch this one alone. Sit next to me first, then turn the sound up.</p>
+  <button id="go">I’m next to you</button>
+</main>
+<video id="v" src="film.mp4" playsinline preload="auto" aria-label="An animated story of Rahat and Sadika. He brings her flowers, they walk, ride a rickshaw and take a boat under the moon. Then he kneels under a white flower arch with fireworks behind him and asks: Sadika, will you be with me forever? Now look beside you."></video>
+<button id="again">Watch it again</button>
+<script src="extra.js"></script>
+<script>
+const $ = id => document.getElementById(id), v = $('v'), on = document.body.classList;
+$('sky').innerHTML = Array.from({ length: 90 }, (_, i) => { const r = k => (i * k + .37) % 1; return `<circle cx="${r(.618) * 100}%" cy="${r(.7549) * 100}%" r="${.6 + r(.41) * 1.3}" fill="#fff3dc" opacity="${.25 + r(.29) * .6}"/>`; }).join('');
+const play = () => { $('s').textContent = 'Here it comes…'; v.currentTime = 0; on.remove('end'); v.play().then(() => on.add('on'), () => { on.remove('on'); $('s').textContent = 'It didn’t load. Check the internet and tap again.'; v.load(); }); };
+$('go').onclick = $('again').onclick = play;
+v.onclick = () => { if (!v.ended) v.paused ? v.play() : v.pause(); };
+let t; v.onplay = () => clearTimeout(t); v.onended = () => t = setTimeout(() => on.add('end'), 12000); // the last words stay; the button waits, because she should be looking at him
+</script>
+</body>
+</html>

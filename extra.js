@@ -1,5 +1,5 @@
 // the heart menu, added to every page from one list
-const NAMES = { 'index.html': 'For Noor', 'sad.html': 'Is my baby sad?', 'fear.html': 'Scared?', 'newyear.html': 'Happy New Year', 'moon.html': 'Our moon', 'bloom.html': 'Queen of the night', 'jar.html': 'The love jar', 'eyes.html': 'Your eyes', 'home.html': 'Our home, one day', 'bored.html': 'Bored?', 'letters.html': 'Open when…' };
+const NAMES = { 'index.html': 'For Noor', 'sad.html': 'Is my baby sad?', 'fear.html': 'Scared?', 'newyear.html': 'Happy New Year', 'moon.html': 'Our moon', 'bloom.html': 'Queen of the night', 'jar.html': 'The love jar', 'eyes.html': 'Your eyes', 'home.html': 'Our home, one day', 'bored.html': 'Bored?', 'letters.html': 'Open when…', 'film.html': 'One last thing' };
 {
   const file = location.pathname.split('/').pop() || 'index.html', here = file === 'locked.html' ? new URLSearchParams(location.search).get('p') : file, m = document.createElement('details'); m.id = 'menu';
   m.innerHTML = '<summary aria-label="Other pages for you"><svg viewBox="0 0 20 20" width="22" height="22" aria-hidden="true"><path d="M10 18C-3 9 4 0 10 6 16 0 23 9 10 18z" fill="currentColor"/></svg></summary><nav></nav>';

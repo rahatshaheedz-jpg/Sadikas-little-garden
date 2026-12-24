@@ -62,6 +62,7 @@ const SOON = {
   'bored.html': ['#7a4100', 'M10 5a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM4 10L0 5v10zM16 10l4-5v10z', 'Warm up your thumb. I’m going to throw things at you.'],
   'letters.html': ['#1f4b40', 'M1 6l9 6 9-6v11H1zM1 3h18l-9 6z', 'Twelve of them, sealed with wax. I’ve already written every one.'],
   'newyear.html': ['#2a1257', 'M10 0l2 8 8 2-8 2-2 8-2-8-8-2 8-2z', 'Stay up late for this one. I saved the best for last.'],
+  'film.html': ['#2c1747', 'M5 2l13 8-13 8z', 'You can’t watch this one alone. You’ll need me next to you.'],
 };
 const $ = id => document.getElementById(id), page = new URLSearchParams(location.search).get('p');
 if (!Object.hasOwn(OPENS, page)) location.replace('index.html'); // only pages from the list, never an address someone typed in
