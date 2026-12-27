@@ -22,7 +22,7 @@ footer{display:grid;gap:10px;justify-items:center}
 #note{position:fixed;inset:0;margin:auto;width:min(380px,84vw);height:fit-content;border:0;padding:0;background:none;overflow:visible;perspective:900px}
 #note::backdrop{background:#17324a66}
 #paper{position:relative;padding:44px 30px 28px;text-align:center;color:#2b2344;border-radius:2px;box-shadow:0 26px 70px #0008;transform-origin:50% 0;animation:unfold .8s cubic-bezier(.2,.8,.2,1) both;background:linear-gradient(90deg,#0000 49.6%,#5a3a2a1c 50%,#fff5 50.4%,#0000 54%),linear-gradient(#0000 49.6%,#5a3a2a1c 50%,#fff5 50.6%,#0000 55%),var(--grain),var(--c)}
-#paper,#list button{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .18 0 0 0 .22 -.03'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+#paper,#list button,#baby{--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .18 0 0 0 .22 -.03'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
 .solo #words{font:500 34px/1.14 Caveat,"Segoe Script",cursive;text-wrap:balance}
 #paper .from{margin:18px 0 14px;font:400 36px/1 "Pinyon Script",cursive;color:#a90f3d}
 #inside:not(:empty){margin-top:18px;display:grid;justify-items:center}
@@ -41,6 +41,20 @@ footer{display:grid;gap:10px;justify-items:center}
 #list button{width:100%;height:100%;min-height:128px;padding:16px 14px;background:var(--grain),var(--c);color:#2b2344;font:500 22px/1.12 Caveat,cursive;box-shadow:0 5px 14px #3b201033;rotate:var(--r);transition:rotate .3s,translate .3s}
 #list button:hover{rotate:0deg;translate:0 -3px}
 #list .gold{box-shadow:0 5px 14px #3b201033,inset 0 0 0 3px #d9a93f}
+/* the panda and the letter it is holding */
+.solo #bear{position:fixed;left:0;top:0;border-radius:30px;touch-action:manipulation;-webkit-tap-highlight-color:#0000}
+#bear span{position:absolute;left:var(--l,0);bottom:calc(100% + 4px);width:max-content;padding:7px 14px;border-radius:16px 16px 16px 5px;background:#fffaf6;color:#4b1226;font-size:17px;line-height:1.25;box-shadow:0 5px 16px #0004;transition:opacity .4s;animation:bob 2.6s ease-in-out infinite}
+#bear.read span{opacity:0}
+@keyframes bob{50%{transform:translateY(-5px)}}
+#baby{position:fixed;inset:0;margin:auto;width:min(600px,92vw);max-width:none;height:fit-content;max-height:88svh;border:0;border-radius:3px;padding:clamp(30px,6vw,54px) clamp(24px,6vw,56px) 34px;overflow:auto;overscroll-behavior:contain;color:#2b2344;font:500 clamp(25px,2vw,28px)/1.32 Caveat,"Segoe Script",cursive;box-shadow:0 30px 80px #000a;background:var(--grain),#fff3ee}
+#baby[open]{animation:tuck .7s cubic-bezier(.2,.85,.25,1) both}
+@keyframes tuck{from{transform:translateY(14svh) scale(.6);opacity:0}}
+#baby::backdrop{background:#0b1626b8}
+#baby:focus{outline:0}
+.solo #baby h2{font:400 clamp(28px,3.4vw,38px)/1.15 Gloock,Georgia,serif;color:#4b1226;text-wrap:balance;margin-bottom:.6em}
+#baby p+p{margin-top:.75em}
+.solo #baby .from{font:400 44px/1 "Pinyon Script",cursive;color:#a90f3d}
+#baby .pill{display:block;margin-top:1.2em;font:500 19px "Alegreya Sans",system-ui,sans-serif}
 @media(prefers-reduced-motion:reduce){.hug.on::before{transition-duration:10s!important}}
 </style>
 </head>
@@ -52,6 +66,23 @@ footer{display:grid;gap:10px;justify-items:center}
 </main>
 <dialog id="note" aria-label="A note from the jar"><div id="paper"><p id="words"></p><div id="inside"></div><p id="ps"></p><p class="from">yours, Rahat</p><button class="pill" id="keep">Keep it</button></div></dialog>
 <dialog id="kept" aria-label="Notes you kept"><h2 id="many"></h2><ul id="list"></ul><button class="pill" id="shut">Close</button></dialog>
+<button id="bear" aria-label="Open the letter the panda is holding"><span>Psst. Tap me.</span></button>
+<!-- Rahat: change any line here into your own words -->
+<dialog id="baby" aria-labelledby="mine" tabindex="-1">
+  <h2 id="mine">About the panda on your bed</h2>
+  <p>My Sadika,</p>
+  <p>I know about the panda on your bed. I know how much you love that little one, and how you keep it like it’s your own small baby.</p>
+  <p>I think about that more than you’d guess. The panda never had to earn any of it. It doesn’t have to be brave, or pretty, or in a good mood. It’s yours, so you keep it close. That’s the whole reason.</p>
+  <p>That is exactly how I want to love you.</p>
+  <p>I want to keep you like my own little baby. I’ll pull the blanket back up when you’ve kicked it off. I’ll ask if you’ve eaten, and then ask again, because I won’t believe you. I’ll hold your hand on every road, and sit next to you when you’re cross about nothing at all.</p>
+  <p>You don’t have to be strong with me. You can be small. You can be sleepy and fussy and cry over little things, and I will never tell you to grow out of it.</p>
+  <p>On the bad days, hold the panda with one arm. Leave the other one for me.</p>
+  <p>And when we’re old, and your hair is as white as that panda’s face, you’ll still be my baby. I’ll still be checking that you’re warm.</p>
+  <p>I’ll keep you like this every day I’m given. All my life, until my last breath.</p>
+  <p class="from">Yours, always. Rahat</p>
+  <p>P.S. The panda is coming to our home too. I already know who gets the middle of the bed.</p>
+  <button class="pill" id="tuckin">Tuck it back in</button>
+</dialog>
 <script src="photos.js"></script>
 <script src="moonface.js"></script>
 <script src="extra.js"></script>
@@ -164,7 +195,8 @@ const ball = (q, n = 28) => new THREE.SphereGeometry(q, n, Math.round(n * .7)), 
 const panda = at(scene, -1.2, 0, 1.45); { const white = mat('#fff8ee', .95), black = mat('#2b2530', .9), shineM = mat('#ffffff', .2), red = mat('#c4164a', .6), pink = mat('#ffb3c6', .9); panda.scale.setScalar(1.35); panda.rotation.y = .42;
   add(panda, ball(.19), white, 0, .19, 0).scale.set(1.04, 1.06, .92); add(panda, ball(.165), black, 0, .275, -.004).scale.set(1.08, .5, .96); const h = at(panda, 0, .47, .02); h.name = 'head'; add(h, ball(.165), white).scale.set(1.12, .95, .95);
   for (const q of [-1, 1]) { add(h, ball(.06), black, q * .132, .118, -.01).scale.z = .65; const p = add(h, ball(.045), black, q * .066, .012, .13); p.scale.set(.85, 1.2, .5); p.rotation.z = q * .5; add(h, ball(.0135), shineM, q * .06, .026, .154); const a = add(panda, new THREE.CapsuleGeometry(.05, .12, 4, 12), black, q * .19, .22, .05); a.rotation.set(-.5, 0, q * .55); if (q > 0) a.name = 'arm'; add(panda, ball(.078), black, q * .115, .06, .15); add(panda, ball(.045), pink, q * .115, .065, .2).scale.z = .55; add(h, ball(.024), pink, q * .112, -.045, .118).scale.z = .4; const b = add(panda, ball(.045), red, q * .05, .335, .145); b.scale.set(1.25, .8, .5); b.rotation.z = q * .35; }
-  add(h, ball(.05), white, 0, -.04, .125).scale.set(1.2, .8, .8); add(h, ball(.02), black, 0, -.02, .168).scale.set(1.3, .85, .8); add(panda, ball(.022), red, 0, .335, .165); }
+  add(h, ball(.05), white, 0, -.04, .125).scale.set(1.2, .8, .8); add(h, ball(.02), black, 0, -.02, .168).scale.set(1.3, .85, .8); add(panda, ball(.022), red, 0, .335, .165);
+  const e = at(panda, 0, .165, .27), paper = mat('#fff6e6', .8); e.rotation.set(-.2, 0, .07); add(e, new THREE.BoxGeometry(.25, .17, .012), paper); for (const q of [-1, 1]) { const l = add(e, new THREE.BoxGeometry(.152, .004, .004), mat('#c9a27c', .9), q * .061, .037, .007); l.rotation.z = q * .62; } const s = add(e, ball(.026), red, 0, -.004, .008); s.scale.z = .4; } // a letter in its lap
 const choc = at(scene, 0, 0, 0); { // two Ferrero Rocher, still in their foil
   const g = new THREE.IcosahedronGeometry(.17, 5), p = g.attributes.position, v3 = V(0, 0, 0); for (let i = 0; i < p.count; i++) { v3.fromBufferAttribute(p, i); const a = Math.atan2(v3.z, v3.x), q = 1 + .035 * Math.sin(a * 13 + v3.y * 30) + .03 * Math.sin(v3.x * 61 + v3.y * 47) * Math.sin(v3.z * 53); p.setXYZ(i, v3.x * q, v3.y * q, v3.z * q); } g.computeVertexNormals(); const gf = mat('#ffbf45', .27, { metalness: 1, flatShading: true, envMap: scene.environment, envMapIntensity: TIME.night ? .55 : 1.3 }), cupP = [], cupI = []; for (let j = 0; j < 2; j++) for (let i = 0; i <= 96; i++) { const a = i / 96 * TAU, q = (j ? .215 : .13) + (i % 2 ? .012 : 0) * (1 + j); cupP.push(Math.cos(a) * q, j * .12, Math.sin(a) * q); if (!j && i < 96) cupI.push(i, i + 97, i + 1, i + 1, i + 97, i + 98); } const cup = new THREE.BufferGeometry(); cup.setAttribute('position', new THREE.Float32BufferAttribute(cupP, 3)); cup.setIndex(cupI); cup.computeVertexNormals();
   for (const [x, z, a] of [[.98, 1.78, .3], [1.27, 1.42, 1.9]]) { const o = at(choc, x, 0, z); o.rotation.y = a; add(o, g, gf, 0, .185, 0); add(o, cup, mat('#4a2414', .7, { side: 2 }), 0, .005, 0); add(o, new THREE.CylinderGeometry(.055, .055, .008, 24), mat('#fff6e0', .5), 0, .356, .02).rotation.x = .12; } }
@@ -196,15 +228,18 @@ $('take').onclick = () => take(); $('keep').onclick = () => $('note').close(); $
 $('open').onclick = () => { $('many').textContent = S.seen.length === N ? 'You’ve read every single one' : `${S.seen.length} kept, ${N - S.seen.length} still in the jar`; $('list').replaceChildren(...S.seen.map((i, k) => { const l = document.createElement('li'), b = Object.assign(document.createElement('button'), { textContent: text(i), className: gold(i) ? 'gold' : '' }); b.style.cssText = `--c:${pale(i)};--r:${(k * 37 % 7 - 3) * .7}deg`; b.onclick = () => reveal(i); l.append(b); return l; }).reverse()); $('kept').showModal(); }; $('shut').onclick = () => $('kept').close(); $('kept').onclick = e => { if (e.target === $('kept')) $('kept').close(); };
 const ray = new THREE.Raycaster(), touched = e => { ray.setFromCamera(new THREE.Vector2(e.clientX / W * 2 - 1, 1 - e.clientY / H * 2), cam); for (const o of [hearts, foil]) o.boundingSphere = null; return ray.intersectObjects([hearts, foil])[0]?.instanceId; }; // tap one to choose it yourself
 const gl = $('gl'); gl.onpointerdown = e => { down = e.clientX; moved = 0; gl.setPointerCapture(e.pointerId); }; gl.onpointermove = e => { if (down === null) return; const k = (e.clientX - down) / Math.min(W, 700); down = e.clientX; moved += Math.abs(k); tv += k * 9; }; gl.onpointerup = gl.onpointercancel = e => { if (down !== null && moved < .02 && e.type === 'pointerup') take(touched(e)); down = null; };
+let hello = 0; $('bear').onclick = () => { if (busy || hello) return; hello = 1; $('bear').classList.add('read'); setTimeout(() => { $('baby').showModal(); $('baby').focus(); $('baby').scrollTop = 0; }, still ? 0 : 750); }; // it waves first
+$('tuckin').onclick = () => $('baby').close(); $('baby').onclick = e => { if (e.target !== $('baby')) return; const b = $('baby').getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) $('baby').close(); }; $('baby').addEventListener('close', () => { hello = 0; });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) words(); }); words();
 
-const M = new THREE.Matrix4(), one = V(1, 1, 1), zero = V(0, 0, 0), v = V(0, 0, 0), qf = new THREE.Quaternion(), flat = new THREE.Quaternion(), out = V(0, 3.9, .3), near = V(0, 0, 0); let acc = 0, cheer = 0;
+const M = new THREE.Matrix4(), one = V(1, 1, 1), zero = V(0, 0, 0), v = V(0, 0, 0), qf = new THREE.Quaternion(), flat = new THREE.Quaternion(), out = V(0, 3.9, .3), near = V(0, 0, 0); let acc = 0, cheer = 0, spot = '';
 await window.warmUp?.(R, scene, cam); // ?. because a phone may still hold the older extra.js for a few minutes
 R.setAnimationLoop(ms => { loaded(); pace(R, ms); const now = ms / 1000, dt = Math.min(.05, now - last); last = now; const tall = asp < 1;
   tv += (-tilt * 60 - tv * 5) * dt; tilt = clamp(tilt + tv * dt, -.42, .42); jar.rotation.z = -tilt; jar.position.x = tilt * .5; jar.rotation.y = still ? 0 : Math.sin(now * .4) * .1; G.set(-Math.sin(tilt) * 9 - tv * 3.2, -9 * Math.cos(tilt), 0);
   acc += dt; while (acc > 1 / 60) { step(1 / 60); acc -= 1 / 60; }
   const D = tall ? Math.max(H < 720 ? 12.4 : 10.4, 3.5 / asp / .63) : 11; cam.position.set(0, 3, D); cam.setViewOffset(W, H, 0, -H * (tall ? .015 : .03), W, H); cam.lookAt(0, 1.55, 0); cam.updateProjectionMatrix();
-  sides.visible = wide(); choc.position.x = wide() ? .3 : 0; panda.position.set(wide() ? -1.75 : -1.2, 0, wide() ? 1.2 : 1.45); { const h = panda.getObjectByName('head'), a = panda.getObjectByName('arm'), g = fly ? ss(0, .5, fly.t) : 0, n = still ? 0 : now; cheer += (g - cheer) * .12; h.rotation.set(-cheer * .32, Math.sin(n * .5) * .3 * (1 - cheer), Math.sin(n * .7) * .06); a.rotation.z = .55 + cheer * (1.7 + Math.sin(n * 12) * .25); }
+  sides.visible = wide(); choc.position.x = wide() ? .3 : 0; panda.position.set(wide() ? -1.75 : -1.2, 0, wide() ? 1.2 : 1.45); { const h = panda.getObjectByName('head'), a = panda.getObjectByName('arm'), g = fly ? ss(0, .5, fly.t) : hello, n = still ? 0 : now; cheer += (g - cheer) * .12; h.rotation.set(-cheer * .32, Math.sin(n * .5) * .3 * (1 - cheer), Math.sin(n * .7) * .06); a.rotation.z = .55 + cheer * (1.7 + Math.sin(n * 12) * .25); }
+  if (spot !== (spot = W + ' ' + H)) { cam.updateMatrixWorld(); const px = (x, y) => { v.set(panda.position.x + x, y, panda.position.z).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; }, [l, t] = px(-.4, .92), [r, b] = px(.4, 0), s = $('bear').style; s.left = l + 'px'; s.top = t + 'px'; s.width = r - l + 'px'; s.height = b - t + 'px'; s.setProperty('--l', Math.max(0, 10 - l) + 'px'); } // the button lies over the panda
   GILT.forEach((i, k) => glint.geometry.attributes.position.setXYZ(k, B[i].p.x, B[i].live ? B[i].p.y : -50, B[i].p.z)); glint.geometry.attributes.position.needsUpdate = true;
   B.forEach((b, i) => { if (fly?.b === b) return; (gold(i) ? foil : hearts).setMatrixAt(i, M.compose(b.p, b.q, b.live ? one : zero)); });
   let up = 0; if (fly) { fly.t += still ? 9 : dt; const t = fly.t; up = ss(0, .45, t) * (1 - ss(1.5, 2.1, t)); near.set(0, 2.1, D - 3.4); v.copy(fly.from).lerp(out, ss(.3, 1, t)); if (t > .85) v.lerp(near, ss(.85, 1.6, t)); qf.slerpQuaternions(fly.q, flat, ss(.4, 1.5, t)); const s = 1 + ss(.9, 1.6, t) * 1.2; (gold(fly.i) ? foil : hearts).setMatrixAt(fly.i, M.compose(v, qf, fly.done ? zero : V(s, s, s))); if (t > 1.6 && !fly.done) { fly.done = true; reveal(fly.i, true); } }
