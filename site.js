@@ -40,6 +40,7 @@ const WORLDS = [
   { bg: '#f3e4d3', ink: '#6b1631' },
   { bg: '#ffdbe3', ink: '#6b0f33' },
   { bg: '#140c33', ink: '#f8eeff' },
+  { bg: '#dfe9d8', ink: '#24452f', petal: ['#ffffff', '#ffd3dc', '#f7f3d8'] },
 ];
 let world = -1;
 
@@ -324,6 +325,15 @@ const bouquets = !night && (() => {
     build({ main: [[F.tulip, dome(27, 1.9, .84), .47]], extra: [[F.breath, dome(14, 1.9, .95, .5), .55]], paper: ['#fff6ee', '#ffd2bd'], ribbon: '#fff0e0' }),
     build({ main: [[F.peony, dome(16, 1.95, 1), .5], [F.white, dome(9, 1.8, 1.03, 1.3), .42]], extra: [[F.pink, dome(11, 1.95, 1.06, 2.2), .3]], paper: ['#ffffff', '#f4c2d2'], ribbon: '#f06a96' }),
   ];
+  // the one she ties herself: every flower she picks takes the next place, and the bunch grows as it fills
+  const KINDS = [[F.wrose, .42, 1], [F.lily, .52, 1.02], [F.sun, .45, 1.04], [F.lav, .84, .68], [F.tulip, .48, .86], [F.peony, .5, 1]], ROOM = 19, spots = dome(ROOM, 1.9, 1);
+  const my = build({ main: [], paper: ['#fffaf2', '#f6d9d2'], ribbon: '#f2a0b8' }), own = { list: [], knot: -1, room: ROOM, k: 0, busy: 2, nod: 0 };
+  my.leaves = my.parts[0]; my.hands = KINDS.map(([geo]) => { const im = new THREE.InstancedMesh(geo, flowerMat, ROOM); im.count = 0; im.castShadow = im.receiveShadow = true; im.frustumCulled = false; my.g.add(im); return im; });
+  own.add = (k, t = 0) => { if (own.list.length >= ROOM) return; own.list.push({ k, t, spin: rnd() * TAU, s: .92 + rnd() * .16 }); own.busy = 1.4; own.nod = 1; }; own.clear = () => { own.list = []; own.knot = -1; own.busy = 1.4; };
+  const arrange = dt => { own.busy -= dt; const n = own.list.length; own.wide = mix(own.wide ?? .5, .5 + .5 * Math.min(1, n / 13), Math.min(1, dt * 5)); my.hands.forEach(h => h.count = 0);
+    own.list.forEach((f, i) => { f.t += dt; const [, s, far] = KINDS[f.k], e = still ? 1 : back(f.t / .8), p = spots[i], im = my.hands[f.k]; dir.copy(p).multiplyScalar(own.wide).setY(p.y); up.copy(dir).setY(dir.y + .55).normalize(); q.setFromUnitVectors(UP, up).multiply(q2.setFromAxisAngle(UP, f.spin)); v3.copy(dir).multiplyScalar(far).addScaledVector(up, (1 - e) * 1.8); M.compose(v3, q, sc.setScalar(Math.max(.001, s * f.s * e))); im.setMatrixAt(im.count++, M); im.instanceMatrix.needsUpdate = true; });
+    my.leaves.items.forEach((f, j) => { q.setFromUnitVectors(UP, f.d).multiply(q2.setFromAxisAngle(UP, f.spin)); M.compose(v3.copy(f.p).setY(f.p.y - .3), q, sc.setScalar(f.s * ss(.5, .75, own.wide) + .001)); my.leaves.im.setMatrixAt(j, M); }); my.leaves.im.instanceMatrix.needsUpdate = true; };
+  const dir = V(0, 0, 0), up = V(0, 0, 0);
   // loose petals in the air
   const NP = small ? 60 : 110, air = new THREE.InstancedMesh(new Mesh3().grid(5, 6, (u, v) => { const w = (u * 2 - 1) * .5 * Math.sin(Math.PI * (.1 + v * .8)); return [w, v - .5, .35 * w * w * 2 + .3 * (v - .5) ** 2]; }, () => tmp.set('#fff')).done(), new THREE.MeshStandardMaterial({ side: 2, roughness: .6 }), NP);
   air.frustumCulled = false; scene.add(air);
@@ -335,13 +345,14 @@ const bouquets = !night && (() => {
     if (cur >= 0) B[cur].out = 0; cur = i; sky.groundColor.set(i ? '#ff9db8' : '#d5dccb'); if (i >= 0) { B[i].t = still ? 9 : -.3; B[i].out = 9; } if (!still) gust = 1;
   };
   const back = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2;
-  let yaw = 0; const day = sunlight(scene), LIT = { bouquets: [.17, .05], us: [.10, .10], letter: [.42, .05] };
-  return { scene, build, dome, draw(p, now, dt) { day.T.value = still ? 0 : now; day.asp.value = asp; [day.lit.value, day.shade.value] = LIT[here] ?? [0, 0];
+  let yaw = 0; const day = sunlight(scene), LIT = { bouquets: [.17, .05], tie: [.5, .06], us: [.10, .10], letter: [.42, .05] };
+  let sway = 0; return { scene, build, dome, own, shake() { if (!still) gust = sway = 1; }, draw(p, now, dt) { day.T.value = still ? 0 : now; day.asp.value = asp; [day.lit.value, day.shade.value] = LIT[here] ?? [0, 0];
     const tall = asp < 1; cam.fov = 35; cam.position.set(0, .7, tall ? Math.min(12.5, 5.1 / asp) : 7.2); shift(tall ? 0 : .17, tall ? .1 : -.01); cam.lookAt(0, -.38, 0);
-    yaw = mix(yaw, mouse.x * .4, .06);
+    yaw = mix(yaw, mouse.x * .4, .06); sway = Math.max(0, sway - dt * .7); own.nod = Math.max(0, own.nod - dt * 1.6); const lean = Math.sin(now * 9) * sway * sway * .09;
+    { own.k = clamp(own.k + (here === 'tie' ? dt : -dt * 2) * 2.2); my.g.visible = own.k > 0; if (my.g.visible) { if (own.busy > 0) arrange(dt); if (own.knot >= 0) own.knot += dt; my.g.scale.setScalar(Math.max(.001, ss(0, 1, own.k)) * (asp < 1 ? .8 : 1)); my.g.rotation.set(.34 + Math.sin(own.nod * 7) * own.nod * .05, yaw + (still ? 0 : Math.sin(now * .5) * .16) + (still || own.knot < 0 ? 0 : ss(0, 1.6, own.knot) * TAU), lean); my.g.position.y = asp < 1 ? -.34 : .1; my.bow.scale.setScalar(own.knot < 0 ? .001 : Math.max(.001, back((own.knot - .2) / .7))); } }
     B.forEach((b, i) => {
       b.t += dt; b.out += dt; const leaving = i !== cur, k = leaving ? 1 - ss(0, .42, b.out) : 1; b.g.visible = k > 0 && (!leaving || b.out < .5) && b.t > 0; if (!b.g.visible) return;
-      b.g.scale.setScalar(Math.max(k, .001)); b.g.rotation.set(.3, yaw + (still ? 0 : Math.sin(now * .5) * .16) + (1 - k) * 1.6 + (1 - ss(0, 1.5, b.t)) * -1.3, 0);
+      b.g.scale.setScalar(Math.max(k, .001)); b.g.rotation.set(.3, yaw + (still ? 0 : Math.sin(now * .5) * .16) + (1 - k) * 1.6 + (1 - ss(0, 1.5, b.t)) * -1.3, lean);
       b.bow.scale.setScalar(Math.max(.001, back((b.t - .75) / .7)));
       for (const { im, items } of b.parts) {
         if (b.t > 2.2 && b.done) break;
@@ -369,7 +380,9 @@ const shots = !night && (() => {
   const list = [[F.rose, .75, 6, .25], [F.pink, .65, 6, .25], [F.peony, .6, 6, .3], [F.wrose, .75, 6, .25], [F.marigold, .7, 6, .3], [F.tulip, .15, 5.2, .55], [F.sun, 1, 6, .05], [F.daisy, .85, 5, .05], [F.lily, .75, 6.4, .45], [F.lav, .1, 5.4, .2], [F.grass, .05, 4.6, 0], [F.leaf, .3, 3.4, .4]];
   list.forEach(([g, e, d, y], i) => snap(sheet, g, (i % 4) * 512, (i >> 2) * 512, 512, e, d, y));
   const one = rt(1024, 1024); snap(one, F.lily, 0, 0, 1024, 1.05, 6.6, .5); R.setRenderTarget(null);
-  return { sheet: sheet.texture, one: one.texture };
+  // a small picture of one flower, for a button
+  const icon = (i, c2) => { const [geo, e, d, y] = list[i], z = 96; m.geometry = geo; c.position.set(0, y + Math.sin(e) * d, Math.cos(e) * d); c.lookAt(0, y, 0); R.setViewport(0, 0, z, z); R.clear(); R.render(s, c); const w = z * canvas.width / W; c2.width = c2.height = 140; c2.getContext('2d').drawImage(canvas, 0, canvas.height - w, w, w, 0, 0, 140, 140); R.setViewport(0, 0, W, H); };
+  return { sheet: sheet.texture, one: one.texture, icon };
 })();
 
 /* ---------- scene 3: the picture written in words ---------- */
@@ -979,7 +992,7 @@ function showStar(i) {
 /* ---------- scroll drives everything ---------- */
 const mouse = { x: 0, y: 0, used: false };
 addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = 1 - e.clientY / innerHeight * 2; mouse.used = true; }, { passive: true });
-const secs = [['sad', sad], ['open', open], ['stars', stars], ['newyear', newyear], ['rose', rose], ['bouquets', bouquets], ['portrait', portrait], ['us', bouquets], ['sweets', sweets], ['garden', garden], ['letter', bouquets], ['forever', ring]].filter(([id]) => $(id)).map(([id, sc]) => ({ el: $(id), sc, id }));
+const secs = [['sad', sad], ['open', open], ['stars', stars], ['newyear', newyear], ['rose', rose], ['bouquets', bouquets], ['tie', bouquets], ['portrait', portrait], ['us', bouquets], ['sweets', sweets], ['garden', garden], ['letter', bouquets], ['forever', ring]].filter(([id]) => $(id)).map(([id, sc]) => ({ el: $(id), sc, id }));
 const caps = $$('.cap').map(el => { const [a, b] = el.dataset.r.split(',').map(Number); return { el, a, b, s: el.closest('section').id }; });
 let dawn = 0;
 function size() {
@@ -993,6 +1006,22 @@ $('pick').innerHTML = WORLDS.filter(w => w.name).map(w => `<button>${w.tab ?? w.
 }
 const go = y => scrollTo({ top: y, behavior: still ? 'auto' : 'smooth' });
 $$('#pick button').forEach((b, i) => b.onclick = () => { const s = secs.find(s => s.id === 'bouquets'); go(s.top + (s.h - innerHeight) * (i + .5) / 5); });
+if ($('tie')) {
+  // her own bouquet, kept on her phone so it is still there next time
+  const ST = [['White rose', 'white roses', 3, 'White roses mean a new beginning. I’d begin with you every single time.'], ['Lily', 'lilies', 8, 'Lilies mean a pure heart. You basically picked yourself.'], ['Sunflower', 'sunflowers', 6, 'Sunflowers mean loyalty. They never look away, and neither will I.'], ['Lavender', 'lavenders', 9, 'Lavender means calm and devotion. That’s exactly how you feel to me.'], ['Tulip', 'tulips', 5, 'Tulips are the old way to say perfect love. I heard you.'], ['Peony', 'peonies', 2, 'Peonies mean a long, happy life together. I’m holding you to that.']];
+  const own = bouquets.own, KEEP = 'noor-bouquet', hold = () => { try { localStorage.setItem(KEEP, JSON.stringify(own.list.map(f => f.k))); } catch {} };
+  const count = () => ST.map((s, k) => [own.list.filter(f => f.k === k).length, k]).filter(a => a[0]).sort((a, b) => b[0] - a[0]), words = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l.at(-1) : l[0];
+  const show = () => { const c = count(); $('stems').classList.add('off'); $('knot').hidden = true; $('untie').hidden = false; $('tieh').textContent = 'Tied by Sadika'; $('tiep').textContent = `${words(c.map(([n, k]) => `${n} ${n === 1 ? ST[k][0].toLowerCase() : ST[k][1]}`))}. ${ST[c[0][1]][3]}`; };
+  $('stems').innerHTML = ST.map(([n]) => `<button aria-label="Add a ${n.toLowerCase()}"><canvas aria-hidden="true"></canvas>${n}</button>`).join('');
+  [...$('stems').children].forEach((b, k) => { shots.icon(ST[k][2], b.firstChild); b.onclick = () => { own.add(k); navigator.vibrate?.(10); const n = own.list.length; $('untie').hidden = false; $('knot').hidden = n < 5; $('tiep').textContent = n >= own.room ? 'Not one more will fit. Tie it before it runs away.' : n >= 9 ? 'It’s getting beautiful. Stop whenever it looks like you.' : n >= 5 ? 'Tie it now, or keep going. There’s room.' : n > 1 ? 'Good choice. Another one.' : 'That one suits you. Keep going.'; }; });
+  $('knot').onclick = e => { own.knot = 0; hold(); bouquets.shake(); show(); for (let k = 0; k < 4; k++) setTimeout(() => burst(innerWidth * (asp < 1 ? .5 : .67), innerHeight * .5, 12, 2.4), 250 + k * 260); };
+  $('untie').onclick = () => { own.clear(); try { localStorage.removeItem(KEEP); } catch {} $('stems').classList.remove('off'); $('knot').hidden = $('untie').hidden = true; $('tieh').textContent = 'Now you tie one'; $('tiep').textContent = 'Empty paper again. Take your time.'; };
+  try { const l = JSON.parse(localStorage.getItem(KEEP)); if (l?.length > 4) { l.slice(0, own.room).forEach(k => own.add(ST[k] ? k : 0, 9)); own.knot = 9; show(); $('tieh').textContent = 'Yours is still fresh'; } } catch {}
+  $('bouquets').addEventListener('click', e => { if (!e.target.closest('button')) bouquets.shake(); });
+  // a star falls where she touches the night sky
+  const FALL = ['That one is for a trip to the sea.', 'That one is for slow mornings and hot cakes.', 'That one is so you always feel safe.', 'That one is for you laughing until it hurts.', 'That one is for a house with a big window.', 'That one is for every birthday from now on.', 'That one I’m keeping secret.', 'That one was just for being pretty. Like you.']; let fell = 0;
+  $('garden').addEventListener('click', e => { const s = secs.find(s => s.id === 'garden'); if ((sy - s.top) / (s.h - innerHeight) < .7 || !e.clientX) return; $('fall').textContent = FALL[fell++ % FALL.length]; if (still) return; for (let i = 0; i < 1 + (fell % 4 === 0) * 4; i++) { const b = document.createElement('i'), a = 24 + Math.random() * 14, d = innerWidth * (.4 + Math.random() * .3); b.className = 'star'; document.body.append(b); b.style.left = e.clientX - b.offsetWidth + (i && (Math.random() - .5) * innerWidth * .7) + 'px'; b.style.top = e.clientY - i * 34 + 'px'; const t = (x, s) => `rotate(${a}deg) translateX(${x}px) scaleX(${s})`; b.animate([{ transform: t(-d * .5, .05), opacity: 0 }, { transform: t(0, 1), opacity: 1, offset: .35 }, { transform: t(d, .2), opacity: 0 }], { duration: 1100 + i * 90, delay: i * 130, fill: 'both', easing: 'cubic-bezier(.3,0,.7,1)' }).onfinish = () => b.remove(); } });
+}
 const notes = $$('#us .world'), prints = $$('#us figure'); prints.forEach(f => f.firstElementChild.src = PHOTOS[f.dataset.p] ?? '');
 const treats = $$('#sweets .world');
 if ($('blow')) {
@@ -1062,7 +1091,7 @@ function frame(ms) {
   // fade through the hand-over between two sections
   const inn = i ? clamp((sy - s.top + vh * .5) / (vh * .5)) : 1, out = next ? clamp((s.top + s.h - vh * .5 - sy) / (vh * .5)) : 1;
   canvas.style.opacity = ss(0, 1, Math.min(inn, out));
-  setWorld({ sad: p < .55 ? 14 : 15, open: p < .46 ? 17 : 18, stars: 19, newyear: 16, rose: 0, bouquets: 1 + Math.min(4, Math.floor(p * 5)), portrait: 6, us: 7, sweets: p < 6 / 7 ? 8 : 9, garden: 10, letter: 11, forever: ring?.yes && p > .55 ? 13 : 12 }[s.id]);
+  setWorld({ sad: p < .55 ? 14 : 15, open: p < .46 ? 17 : 18, stars: 19, newyear: 16, rose: 0, bouquets: 1 + Math.min(4, Math.floor(p * 5)), tie: 20, portrait: 6, us: 7, sweets: p < 6 / 7 ? 8 : 9, garden: 10, letter: 11, forever: ring?.yes && p > .55 ? 13 : 12 }[s.id]);
   if (s.id === 'us') { const j = Math.min(2, Math.floor(p * 3)); notes.forEach((a, k) => a.classList.toggle('on', k === j)); prints.forEach((a, k) => a.classList.toggle('on', k <= j)); }
   if (s.id === 'sweets') { const j = Math.min(6, Math.floor(p * 7)); treats.forEach((a, k) => a.classList.toggle('on', k === j)); }
   for (const c of caps) { if (c.s !== s.id) continue; const o = c.el.style.opacity = (c.a < 0 && c.s === 'rose' ? ss(.55, .95, rose.form) : 1) * Math.min(ss(c.a, c.a + .05, p), 1 - ss(c.b - .05, c.b, p)); c.el.style.visibility = o > .01 ? 'visible' : 'hidden'; }
