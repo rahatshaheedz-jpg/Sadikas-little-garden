@@ -788,7 +788,7 @@ function untilNewYear(d) { // words for the wait, or '' once the year is here
   const say = (n, w) => n ? [`${n} ${w}${n === 1 ? '' : 's'}`] : [], l = [...say(Math.floor(m / 1440), 'day'), ...say(Math.floor(m / 60) % 24, 'hour'), ...say(m % 60, 'minute')];
   return l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l.at(-1) : l[0];
 }
-console.assert(untilNewYear(new Date(2026, 11, 30, 22, 59)) === '1 day, 1 hour and 1 minute' && untilNewYear(new Date(2026, 11, 31, 23, 59, 30)) === '1 minute' && untilNewYear(new Date(2027, 0, 1)) === '', 'new year countdown');
+console.assert(untilNewYear(new Date(2026, 11, 30, 22, 59)) === '1 day, 1 hour and 1 minute' && untilNewYear(new Date(2026, 11, 31, 23, 59, 30)) === '30 seconds' && untilNewYear(new Date(2027, 0, 1)) === '', 'new year countdown');
 seed = small ? 732072091 : 1402209605; const newyear = $('newyear') && (() => {
   const scene = new THREE.Scene(), K = 22, TR = small ? 7 : 10, NS = small ? 150 : 260, Z = -30, HOR = .77;
   const HUE = ['#ff4f7b', '#ffc45e', '#7fd6ff', '#c58bff', '#ff8f5a', '#8dffb8', '#fff1c9'].map(h => { const c = tmp.set(h).clone().convertLinearToSRGB(); return V(c.r, c.g, c.b); });

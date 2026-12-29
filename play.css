@@ -7,7 +7,7 @@
 .toy:hover i{transform:translateY(-4px) scale(1.06)}
 .toy span{text-shadow:0 0 8px #fff3c4,0 0 3px #fff3c4;text-wrap:balance}
 #links{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:0 10px}
-@media(max-aspect-ratio:1/1){.solo #foot{--n:4;gap:9px 2px}.solo .toy{font-size:16px}#intro p{display:none}}
+@media(max-aspect-ratio:1/1){.solo #foot{--n:4;gap:9px 2px}.solo .toy{font-size:16px}#intro p{font-size:17px;line-height:1.25;margin-top:6px}}
 @media(max-aspect-ratio:1/1) and (max-height:740px){.toy i{width:52px;height:52px}.toy i::before{width:46px;height:46px;background-size:230px 184px}.solo .toy{font-size:15px;gap:3px;padding:1px 0}.solo #foot{gap:4px 2px}.solo #intro h1{font-size:28px}}
 .solo.playing .toy{visibility:hidden}
 
