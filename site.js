@@ -1067,7 +1067,7 @@ if ($('yr')) {
 $('yr').textContent = YEAR; $('morning').prepend(newyear.pair); $('boom').onclick = () => newyear.finale();
 const begin = window.beginShow = ago => { if (newyear.on) return; scrollTo({ top: 0, behavior: 'instant' }); document.documentElement.classList.add('show'); newyear.begin(ago); }; $('start').hidden = still; $('skip').onclick = () => newyear.skip();
 let had = null;
-let came = false; try { came = localStorage.getItem('noor-train') === '14'; } catch {} // she rode the train to its last stop
+let came = false; try { came = localStorage.getItem('noor-train') === '15'; } catch {} // she rode the train to its last stop
 const tick = () => { const w = untilNewYear(new Date()); const s = (new Date(YEAR, 0, 1) - new Date()) / 1000; if (had && s > 0 && s <= 10 && !still && !document.activeElement?.closest('form')) begin(10 - s); had = w; // the real last ten seconds, if she is here for them
   $('wait').textContent = w ? `${came ? 'The train got here early, and so did we.' : 'I couldn’t wait.'} ${w} until ${YEAR}.` : `${YEAR} is here, and I get to spend it with you.`; }; tick(); setInterval(tick, 1000);
 }
