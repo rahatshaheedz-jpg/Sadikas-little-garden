@@ -7,7 +7,7 @@ const OPENS = {
   'eyes.html': '2026-12-27T00:00',
   'jar.html': '2026-12-28T00:00',
   'bored.html': '2026-12-30T00:00',
-  'train.html': '2026-12-30T00:01',
+  'train.html': '2026-12-31T00:00',
   'home.html': '2026-12-29T00:00',
   'newyear.html': '2026-12-31T14:00',
   'film.html': 'when I say', // no date: shut until a date goes here. film.html?now opens it at once, on that phone only
