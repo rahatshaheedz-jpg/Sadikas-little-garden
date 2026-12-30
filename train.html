@@ -23,7 +23,7 @@ body.solo{--ink:#fff3e2;--l:7.8%;--r:7.8%;--t:5.5%;--b:17.500%;--sh:42svh;--cx:5
 .sky{inset:0;opacity:0;transition:opacity 3.4s ease-in-out}.sky.on{opacity:1}
 #far,#front{inset:0;width:100%;height:100%;z-index:auto}#front{z-index:6;pointer-events:none}
 #moon{width:clamp(54px,9svh,92px);aspect-ratio:1;right:14%;top:37%;border-radius:50%;background:radial-gradient(circle at 62% 30%,#cdbb9455 0 9%,#0000 12%),radial-gradient(circle at 34% 46%,#cdbb9466 0 15%,#0000 20%),radial-gradient(circle at 56% 66%,#cdbb944d 0 12%,#0000 16%),radial-gradient(circle at 74% 52%,#cdbb9440 0 6%,#0000 8%),radial-gradient(circle at 36% 80%,#cdbb9440 0 6%,#0000 9%),radial-gradient(circle at 40% 36%,#fffdf0,#f5e9ca 62%,#cdb98f);box-shadow:0 0 34px 8px #ffeec055,0 0 120px 40px #ffe6b022;transition:translate 5s ease-in-out,opacity 3s}
-.day #moon{opacity:0;translate:0 -40px}
+.star #moon,.day #moon{opacity:0;translate:0 -40px}
 #land,#bank{inset:0;transition:translate 5.5s cubic-bezier(.6,0,.35,1)}
 #bank{translate:0 60%;z-index:3;pointer-events:none}
 .fly #train{height:calc(var(--sh)*.44);bottom:15svh}
@@ -134,7 +134,8 @@ const RIDE = [
   { board: 'IN WHITE', say: 'One day you’ll walk towards me in white, and I’ll forget every word I practised.', more: 'You’ll laugh at me for crying. I’ll still be crying.', img: 'wed', sky: ['#7d9add', '#ffc9b2', '#ffe9c2'], day: 1, sun: 1, bits: 'petal', btn: 'Next stop' },
   { board: 'HOME', say: 'Then a red door with both our letters on the mailbox. You choose the curtains. I’ll leave the light on for you.', more: 'And on one shelf, white roses that never get the chance to dry out.', img: 'house', sky: ['#22215e', '#7a4a8e', '#f29c86'], bits: 'fly', btn: 'Next stop' },
   { board: 'SLOW SUNDAYS', say: 'Hot cakes at eleven, because nobody woke up on time. The first one is yours. So is the second.', more: 'And one Ferrero Rocher hidden behind the jars, for when you’re sad.', img: 'sun', day: 1, sky: ['#7fb0e6', '#ffd9c0', '#fff0cc'], bits: 'spark', btn: 'Next stop' },
-  { board: 'STILL US', say: 'And when our hair turns grey: the same bench, the same hand in mine, and a little one asleep between us.', more: 'I’ll keep losing my glasses. I’ll never lose you.', img: 'old', sky: ['#7a5fa4', '#ff9f8c', '#ffdca0'], day: 1, sun: 1, bits: 'blossom', btn: 'One more' },
+  { board: 'STILL US', say: 'And when our hair turns grey: the same bench, the same hand in mine, and a little one asleep between us.', more: 'I’ll keep losing my glasses. I’ll never lose you.', img: 'old', sky: ['#7a5fa4', '#ff9f8c', '#ffdca0'], day: 1, sun: 1, bits: 'blossom', btn: 'Next stop' },
+  { board: 'IF I GO FIRST', say: 'One day, when we’re very old, if I go first, don’t be afraid of the dark. The brightest star is me, saving your seat.', more: 'Take the long way, my love. Eat the cake, laugh too loud, see everything. I’m in no hurry at all.', img: 'first', star: 1, sky: ['#040720', '#141c52', '#3f3f80'], bits: 'fly', btn: 'Go on' },
   { board: 'NO LAST STOP', sky: ['#04061c', '#191650', '#5e3c8c'], works: 1, bits: 'spark', end: 1 },
 ];
 const GAP = 3.4, S = $('stops'); // stops stand this many window-widths apart
@@ -187,10 +188,14 @@ function lanterns(s, dt) { const w = Math.min(H * .15, W * .2), base = H * .752;
   for (const l of FAR) { l.y -= l.v * dt; if (l.y < -.05) { l.y = .73; l.x = R(); } one((((l.x - X * .1) % 1.1 + 1.1) % 1.1 - .05) * W, l.y * H, l.s, .8 * Math.min(1, (.75 - l.y) * 9) * (.8 + .2 * Math.sin(s * 2 + l.p))); }
   for (const l of LN) { if (l.go) { l.v = Math.min(.16, (l.v || 0) + dt * .06); l.y -= l.v * dt; } if (l.y > -.2) one((l.x + Math.sin(s * .6 + l.p) * .008) * W, (l.y + (l.go ? 0 : Math.sin(s * .9 + l.p) * .008)) * H, l.s * (l.go ? Math.max(.4, 1 - (s - l.go) * .06) : 1), 1); } gx.globalAlpha = 1; }
 const letGo = (x, y) => { const near = LN.filter(l => !l.go).map(l => [Math.hypot(l.x * W - x, l.y * H - y), l]).sort((a, b) => a[0] - b[0])[0]; if (!near || near[0] > Math.max(56, H * .1)) return; const l = near[1]; l.go = performance.now() / 1000; const left = LN.filter(l => !l.go).length; line(l.t); note([392, 440, 494, 587, 659, 784, 988][6 - left], 0, 3, .08); navigator.vibrate?.(12); toss('spark', l.x * W, l.y * H, 10); };
-let sing = 0;
+let sing = 0, wink = 0; // wink: when she touched the star
+function star(s) { const wide = innerWidth >= innerHeight, x = W * (wide ? .8 : .72), y = H * (wide ? .2 : .4), k = wink ? Math.min(1, s - wink) : 0, q = Math.min(W, H) * (.05 + .006 * Math.sin(s * 2.1)) * (1 + .5 * k + .5 * Math.sin(k * Math.PI));
+  const g = fx.createRadialGradient(x, y, 0, x, y, q * 2.6); g.addColorStop(0, '#fffbe8'); g.addColorStop(.12, '#fff0c0cc'); g.addColorStop(.4, '#bcd0ff33'); g.addColorStop(1, '#bcd0ff00'); fx.fillStyle = g; fx.fillRect(x - q * 3, y - q * 3, q * 6, q * 6); fx.fillStyle = '#fffdf2'; fx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? q * .16 : q * (i % 4 ? 1.1 : 1.5); fx.lineTo(x + Math.sin(a) * r, y - Math.cos(a) * r); } fx.fill();
+  if (!wink) return; for (let i = 0; i < 16; i++) { const t = Math.max(0, Math.min(1, (s - wink - i * .09) * 1.6)), a = i / 16 * 6.283, h = Math.min(W, H) * .0105; if (!t) break; fx.globalAlpha = t * (.7 + .3 * Math.sin(s * 3 + i)); fx.beginPath(); fx.arc(x + 16 * Math.sin(a) ** 3 * h, y - (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * h, 1.9, 0, 6.283); fx.fill(); } fx.globalAlpha = 1; }
 function draw(ms, dt) {
   const r = RIDE[at], s = ms / 1000; fx.clearRect(0, 0, W, H);
   if (!r.day) { fx.fillStyle = '#fff3dc'; for (const [x, y, q, p] of STAR) { fx.globalAlpha = (r.rain ? .1 : .45) + .3 * Math.sin(s * 1.3 + p); if (fx.globalAlpha > 0) fx.fillRect(x * W, y * H, q, q); } fx.globalAlpha = 1; }
+  if (r.star) star(s);
   if (r.works && !calm && ms > nextWork && !document.hidden) { nextWork = ms + (r.end ? 620 : 1000) + R() * 700; const wide = innerWidth >= innerHeight; burst(W * (wide ? .42 + R() * .52 : .1 + R() * .8), H * ((wide ? .12 : .34) + R() * .24)); }
   fx.globalCompositeOperation = 'lighter'; fx.lineCap = 'round'; for (let i = P.length; i--;) { const p = P[i]; p.t += dt; if (p.t > p.L) { P.splice(i, 1); continue; } const k = Math.exp(-dt * 1.9); p.vx *= k; p.vy = p.vy * k + H * .07 * dt; p.x += p.vx * dt; p.y += p.vy * dt; fx.globalAlpha = (1 - p.t / p.L) ** 1.2; fx.strokeStyle = p.c; fx.lineWidth = 2.6; fx.beginPath(); fx.moveTo(p.x, p.y); fx.lineTo(p.x - p.vx * .13, p.y - p.vy * .13); fx.stroke(); } fx.globalAlpha = 1; fx.globalCompositeOperation = 'source-over';
   if (Q.length || dirty) gx.clearRect(0, 0, W, H); dirty = Q.length > 0;
@@ -228,7 +233,7 @@ function frame(ms) {
   if (!fly && Math.abs(v) > .06) { beat += Math.abs(v) * dt; if (beat > .42) { beat = 0; clack(Math.min(1, .3 + Math.abs(v))); } }
   trail(dt); draw(ms, dt);
 }
-const look = i => { document.querySelectorAll('.sky').forEach((s, k) => s.classList.toggle('on', k === i)); B.toggle('day', !!RIDE[i].day); B.toggle('rain', !!RIDE[i].rain); B.toggle('glow', !!RIDE[i].glow); B.toggle('pack', !!(RIDE[i].bags || RIDE[i].end)); $('dusk').style.opacity = RIDE[i].day ? 0 : 1; };
+const look = i => { document.querySelectorAll('.sky').forEach((s, k) => s.classList.toggle('on', k === i)); B.toggle('day', !!RIDE[i].day); B.toggle('rain', !!RIDE[i].rain); B.toggle('star', !!RIDE[i].star); wink = 0; B.toggle('glow', !!RIDE[i].glow); B.toggle('pack', !!(RIDE[i].bags || RIDE[i].end)); $('dusk').style.opacity = RIDE[i].day ? 0 : 1; };
 const ride = (d, s) => { from = X; goal = X + d; t0 = performance.now(); dur = (calm ? 1.2 : s) * 1000; return wait(dur); };
 /* the train crossing the screen, seen from outside */
 const pass = async (a, b, s, ease, y0 = 0, y1 = 0) => { const T = $('train'), w = T.offsetWidth; T.style.visibility = 'visible'; const m = T.animate([{ transform: `translate3d(${a * innerWidth - (a < 0 ? w - innerWidth : 0)}px,${y0}px,0)` }, { transform: `translate3d(${typeof b === 'function' ? b(w) : b * innerWidth}px,${y1}px,0)` }], { duration: (calm ? .8 : s) * 1000, easing: ease, fill: 'forwards' }); await m.finished; return m; };
@@ -272,11 +277,11 @@ function end() {
   const open = opensAt('newyear.html'), p = $('line'); p.classList.add('off'); setTimeout(() => {
     p.innerHTML = 'I don’t have a map for the rest. I only know who’s in the other seat, and that’s enough for me. Touch a stop to go back.<br><span id="last"></span>'; p.classList.remove('off');
     const tick = () => { const s = Math.ceil((open - Date.now()) / 1000), e = $('last'); if (!e) return; if (s <= 0) { e.textContent = '2027 is right outside.'; if ($('go').dataset.to !== 'ny') { $('go').dataset.to = 'ny'; show('Get off at 2027'); } return; } const n = v => String(v).padStart(2, '0'); e.textContent = `We reach 2027 in ${n(Math.floor(s / 3600))}:${n(Math.floor(s / 60) % 60)}:${n(s % 60)}.`; setTimeout(tick, 1000); }; show('Ride again'); tick();
-    RIDE.forEach((r, i) => { if (i < 5 || !r.img) return; const b = document.createElement('button'), n = i - 5; b.style.cssText = `--n:${n};--c:${n % 4};--q:${n / 4 | 0};background:linear-gradient(${r.sky})`; b.setAttribute('aria-label', 'Back to: ' + r.board.toLowerCase()); b.innerHTML = `<img src="st-${r.img}.webp" alt="">`; b.onclick = () => { delete $('go').dataset.to; at = i - 1; next(); }; $('orbs').append(b); });
+    RIDE.forEach((r, i) => { if (i < 5 || !r.img || r.star) return; const b = document.createElement('button'), n = i - 5; b.style.cssText = `--n:${n};--c:${n % 4};--q:${n / 4 | 0};background:linear-gradient(${r.sky})`; b.setAttribute('aria-label', 'Back to: ' + r.board.toLowerCase()); b.innerHTML = `<img src="st-${r.img}.webp" alt="">`; b.onclick = () => { delete $('go').dataset.to; at = i - 1; next(); }; $('orbs').append(b); });
   }, 450);
 }
 const finish = () => { if ($('go').dataset.to === 'ny') location.href = 'newyear.html'; else location.reload(); };
-$('out').addEventListener('pointerdown', e => { const r = RIDE[at]; if (!on || !r || (busy && !r.glow) || e.target.closest('button') || r.rain) return; const b = $('out').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; if (r.glow) return letGo(x, y); if (r.more && !busy) { line(r.more); toss('heart', x, y, 9); }
+$('out').addEventListener('pointerdown', e => { const r = RIDE[at]; if (!on || !r || (busy && !r.glow) || e.target.closest('button') || r.rain) return; const b = $('out').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; if (r.glow) return letGo(x, y); if (r.more && !busy) { line(r.more); if (r.star) wink ||= performance.now() / 1000; else toss('heart', x, y, 9); }
   if (r.works) { burst(x, y); note([523, 587, 659, 784][R() * 4 | 0], 0, 1.4, .05); } else toss(r.bits || 'spark', x, y, r.bits === 'puff' ? 7 : 16); });
 addEventListener('keydown', e => { if (e.key === 'ArrowRight' && !busy && !$('go').classList.contains('off')) $('go').click(); });
 let tw; addEventListener('resize', () => { clearTimeout(tw); tw = setTimeout(size, 150); });
