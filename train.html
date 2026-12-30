@@ -22,7 +22,7 @@ body.solo{--ink:#fff3e2;--l:7.8%;--r:7.8%;--t:5.5%;--b:17.500%;--sh:42svh;--cx:5
 #out>*{position:absolute}
 .sky{inset:0;opacity:0;transition:opacity 3.4s ease-in-out}.sky.on{opacity:1}
 #far,#front{inset:0;width:100%;height:100%;z-index:auto}#front{z-index:6;pointer-events:none}
-#moon{width:clamp(54px,9svh,92px);aspect-ratio:1;right:14%;top:37%;border-radius:50%;background:radial-gradient(circle at 36% 34%,#fffdf0,#f3e6c4 60%,#d3bf98);box-shadow:0 0 34px 8px #ffeec055,0 0 120px 40px #ffe6b022;transition:translate 5s ease-in-out,opacity 3s}
+#moon{width:clamp(54px,9svh,92px);aspect-ratio:1;right:14%;top:37%;border-radius:50%;background:radial-gradient(circle at 62% 30%,#cdbb9455 0 9%,#0000 12%),radial-gradient(circle at 34% 46%,#cdbb9466 0 15%,#0000 20%),radial-gradient(circle at 56% 66%,#cdbb944d 0 12%,#0000 16%),radial-gradient(circle at 74% 52%,#cdbb9440 0 6%,#0000 8%),radial-gradient(circle at 36% 80%,#cdbb9440 0 6%,#0000 9%),radial-gradient(circle at 40% 36%,#fffdf0,#f5e9ca 62%,#cdb98f);box-shadow:0 0 34px 8px #ffeec055,0 0 120px 40px #ffe6b022;transition:translate 5s ease-in-out,opacity 3s}
 .day #moon{opacity:0;translate:0 -40px}
 #land,#bank{inset:0;transition:translate 5.5s cubic-bezier(.6,0,.35,1)}
 #bank{translate:0 60%;z-index:3;pointer-events:none}
@@ -35,16 +35,15 @@ body.solo{--ink:#fff3e2;--l:7.8%;--r:7.8%;--t:5.5%;--b:17.500%;--sh:42svh;--cx:5
 #hill{bottom:0;height:27%;background-size:1300px 100%}
 #tree{bottom:7%;height:calc(var(--sh)*.44);background-image:url(trees.webp);background-size:auto 100%}
 #grass{left:0;right:0;bottom:0;height:9%;background:linear-gradient(#24463c,#152b2c)}
+#land .tile,#grass{transition:opacity 2.2s}.glow #tree,.glow #grass{opacity:0}
+#lake{position:absolute;left:0;right:0;bottom:0;height:25%;opacity:0;transition:opacity 2.2s;background:linear-gradient(#5a4a86,#222a62 40%,#0d1436)}.glow #lake{opacity:1}
+.glow #dusk{opacity:.25!important}
 #dusk{inset:0;background:linear-gradient(#141a4200 44%,#141a42b0 74%);transition:opacity 3s}
 #b1{bottom:3%;height:calc(var(--sh)*.36);background-image:url(clouds.webp);background-size:auto 100%;opacity:.72}
 #b2{bottom:-7%;height:calc(var(--sh)*.44);background-image:url(clouds.webp);background-size:auto 100%}
-#out .stop,#out .pic{position:absolute}
+#out .stop{position:absolute}
 .stop{left:var(--cx);bottom:-1%;width:calc(var(--sh)*2);height:var(--sh);margin-left:calc(var(--sh)*-1);z-index:2;will-change:transform;visibility:hidden;-webkit-mask:linear-gradient(90deg,#0000,#000 11%,#000 89%,#0000);mask:linear-gradient(90deg,#0000,#000 11%,#000 89%,#0000)}
 .stop>img{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-/* our pictures, on boards along the line */
-.pic{left:var(--cx);bottom:14%;translate:-50%;width:max-content;will-change:transform;visibility:hidden;padding:10px;box-sizing:border-box;background:#fff8ea;border-radius:4px;box-shadow:0 0 60px #ffd59a66,0 14px 30px #0008}
-.pic img{display:block;width:auto;height:auto;max-width:min(66vw,calc(var(--sh)*.95));max-height:calc(var(--sh)*.56);border-radius:2px}
-.pic::before,.pic::after{content:"";position:absolute;top:100%;width:9px;height:40svh;background:#2a1c22}.pic::before{left:16%}.pic::after{right:16%}
 #pole{left:0;top:0;width:14px;height:100%;z-index:4;background:linear-gradient(90deg,#0b0a16,#2a2438);will-change:transform;opacity:.85}
 #shade{inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity 1.2s;background:linear-gradient(#0a0c2ac4,#0a0c2a94 34%,#0a0c2a00 58%)}
 .in #shade{opacity:1}
@@ -58,8 +57,9 @@ body.solo{--ink:#fff3e2;--l:7.8%;--r:7.8%;--t:5.5%;--b:17.500%;--sh:42svh;--cx:5
 .in #sill{opacity:1}
 /* the train seen from outside */
 #yard{position:fixed;inset:0;overflow:hidden;z-index:1;pointer-events:none}
-#train{position:absolute;left:0;bottom:0;display:flex;overflow:hidden;border-radius:2.6svh 2.6svh 1svh 1svh;height:calc(var(--sh)*.72);width:max-content;will-change:transform;visibility:hidden;filter:drop-shadow(0 18px 24px #0006)}
-#train img{height:100%;display:block;margin-right:-1px}
+#train{position:absolute;left:0;bottom:0;display:flex;height:calc(var(--sh)*.72);width:max-content;will-change:transform;visibility:hidden;filter:drop-shadow(0 18px 24px #0006)}
+#train img{height:100%;display:block;margin-right:-1px}#train img:last-child{border-radius:0 2.6svh 1svh 0}
+#train::before{content:"";position:absolute;right:calc(100% - var(--sh)*.06);top:-32%;width:calc(var(--sh)*1.5);height:122%;background:radial-gradient(60% 50% at 100% 50%,#fff3c8cc,#ffe6a044 50%,#ffe6a000);clip-path:polygon(100% 47%,0 0,0 100%,100% 53%)}
 /* words */
 #say{position:fixed;z-index:3;left:calc(var(--l) + 3%);right:calc(var(--r) + 3%);top:calc(var(--t) + 5svh);display:grid;justify-items:center;gap:clamp(10px,1.8svh,18px);text-align:center;pointer-events:none;text-shadow:0 1px 14px #080a24}
 #say p{margin:0;max-width:30ch;font-size:clamp(18px,2.3svh,24px);line-height:1.42;min-height:4.3em;transition:opacity .5s}
@@ -80,10 +80,10 @@ body.solo{--ink:#fff3e2;--l:7.8%;--r:7.8%;--t:5.5%;--b:17.500%;--sh:42svh;--cx:5
 @media(max-height:520px){#start{padding-top:22px;gap:6px}#start h1{font-size:36px}#start p{font-size:16px;max-width:60ch}}
 /* the stops, small and glowing, to go back to */
 #orbs{inset:0;z-index:7;pointer-events:none}
-.solo #orbs button{position:absolute;left:calc(5% + var(--c)*32%);top:calc(51% + var(--q)*22%);width:26%;max-width:19svh;aspect-ratio:1;border-radius:50%;pointer-events:auto;overflow:hidden;box-shadow:0 0 0 2px #ffe3b8,0 0 30px 6px #ffd59a66;animation:orb 1s calc(var(--n)*.16s) cubic-bezier(.2,.9,.3,1.3) both}
+.solo #orbs button{position:absolute;left:calc(5.5% + var(--c)*23%);top:calc(56% + var(--q)*18%);width:20%;max-width:19svh;aspect-ratio:1;border-radius:50%;pointer-events:auto;overflow:hidden;box-shadow:0 0 0 2px #ffe3b8,0 0 30px 6px #ffd59a66;animation:orb 1s calc(var(--n)*.16s) cubic-bezier(.2,.9,.3,1.3) both}
 #orbs img{position:absolute;height:112%;top:-6%;left:50%;translate:-50%;max-width:none;animation:bob 5s calc(var(--n)*-.8s) ease-in-out infinite alternate}
 @keyframes orb{from{transform:translateY(60px) scale(.3);opacity:0}}@keyframes bob{from{transform:translateX(-5%)}to{transform:translateX(5%)}}
-@media(min-aspect-ratio:1/1){.solo #orbs button{left:calc(42% + var(--c)*18%);top:calc(28% + var(--q)*34%);width:15%;max-width:27svh}}
+@media(min-aspect-ratio:1/1){.solo #orbs button{left:calc(41% + var(--c)*14.2%);top:calc(32% + var(--q)*31%);width:12.6%;max-width:26svh}}
 @media(prefers-reduced-motion:reduce){#orbs *{animation:none!important}}
 /* the heavy things */
 @media(max-aspect-ratio:1/1){.pack #sill{opacity:0;transition:opacity .6s}}
@@ -103,7 +103,7 @@ body:has(#sound:not([hidden])) #fresh{display:none}
 <div id="cab">
   <div id="out">
     <div id="skies"></div><canvas id="far"></canvas><div id="moon"></div>
-    <div id="land"><div class="tile" id="mt"></div><div class="tile" id="hill"></div><div class="tile" id="tree"></div><div id="grass" style="position:absolute"></div></div><div id="dusk"></div>
+    <div id="land"><div class="tile" id="mt"></div><div class="tile" id="hill"></div><div id="lake"></div><div class="tile" id="tree"></div><div id="grass" style="position:absolute"></div></div><div id="dusk"></div>
     <div id="stops"></div>
     <div id="bank"><div class="tile" id="b1"></div><div class="tile" id="b2"></div></div>
     <div id="pole"></div><canvas id="front"></canvas><div id="shade"></div><canvas id="glass" aria-label="A foggy window you can write on"></canvas><div id="orbs"></div><div id="bags"></div>
@@ -111,34 +111,35 @@ body:has(#sound:not([hidden])) #fresh{display:none}
   <picture><source media="(min-aspect-ratio:1/1)" srcset="framel.webp"><img id="frame" src="framep.webp" alt=""></picture>
   <img id="sill" src="sill.webp" alt="A vase of white roses, a small panda in a pink scarf and a cup of tea on the window ledge">
 </div>
-<div id="yard" aria-hidden="true"><div id="train"><img src="carb.webp" alt=""><img src="car.webp" alt=""><img src="carb.webp" alt=""></div></div>
+<div id="yard" aria-hidden="true"><div id="train"><img id="loco" src="loco.webp" alt=""><img src="carb.webp" alt=""><img src="car.webp" alt=""><img src="carb.webp" alt=""></div></div>
 <div id="start"><h1>The last train of 2026</h1><p>It leaves tonight, and it only had two seats left. I took both. The window one is yours.</p></div>
 <div id="say" hidden><div id="board" role="img"></div><p id="line" aria-live="polite"></p></div>
 <button id="go">Get on</button>
 </main>
-<script src="photos.js"></script>
 <script src="extra.js"></script>
 <script>
 const $ = id => document.getElementById(id), B = document.body.classList, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, wait = ms => new Promise(r => setTimeout(r, ms)), R = Math.random;
+const THANKS = ['Thank you for staying on the days I was hard to love.', 'Thank you for being soft with me when the world wasn’t.', 'Thank you for choosing us over being right.', 'Thank you for your voice at the end of a long day.', 'Thank you for turning ordinary days into my favourite ones.', 'Thank you for letting me be the one who holds your hand.', 'Thank you for being you. I’d say that one every day.'];
 /* the ride: what the sky does, what the board says, and what waits outside */
 const RIDE = [
   { img: 'p2026', sky: ['#0b1030', '#2c2a63', '#8a5580'] },
-  { board: 'GOODBYE 2026', say: 'Some of this year was hard. The best of it had you in it. Look out of the window.', sky: ['#0a0e30', '#26275e', '#6a4a80'], cruise: 1, btn: 'Go on' },
+  { board: 'GOODBYE 2026', say: 'Before we leave it behind, seven thank-yous. Touch a lantern and let it fly.', glow: 1, sky: ['#070b2a', '#222560', '#7b4f86'], cruise: 1, btn: 'Go on' },
   { board: 'HEAVY THINGS', say: 'We’re not taking these into the new year. Touch each one and leave it on the platform.', img: 'halt', sky: ['#060a24', '#1a2052', '#43386e'], bags: ['The tired days', 'The nights you cried', 'Our silly fights', 'Every “what if”'], btn: 'Go on' },
   { board: 'RAIN', say: 'The glass is fogging up. Write something on it with your finger.', sky: ['#0c1228', '#27304c', '#4a5470'], cruise: 1, rain: 1, btn: 'Go on' },
   { board: 'TOMORROW', say: 'Next stop: 2027. Stay on the train with me.', img: 'tomorrow', sky: ['#120a33', '#46205f', '#c25277'], works: 1, btn: 'I’m staying' },
-  { board: 'THE SEA', say: 'First, the sea. Sand in our shoes, your scarf in the wind, and nowhere to be until the sun is gone.', img: 'sea', sky: ['#4a4596', '#ea7f92', '#ffc98a'], day: 1, sun: 1, bits: 'spark', btn: 'Next stop' },
-  { board: 'ABOVE THE CLOUDS', say: 'A morning so high up that the clouds are below us. Two cups of tea, and you’ll still drink from mine.', img: 'tea', sky: ['#6d86d6', '#f4b3b0', '#ffe4b4'], day: 1, sun: 1, bits: 'puff', btn: 'Next stop' },
-  { board: '1 SEPTEMBER', say: 'Every first of September, I’ll be there before the candles are lit. Next year, the one after, and the year you stop telling people your age.', img: 'bday', sky: ['#141040', '#4a2d78', '#b85c92'], works: 1, bits: 'confetti', btn: 'Next stop' },
-  { board: 'IN WHITE', say: 'One day you’ll walk towards me in white, and I’ll forget every word I practised.', img: 'wed', sky: ['#7d9add', '#ffc9b2', '#ffe9c2'], day: 1, sun: 1, bits: 'petal', btn: 'Next stop' },
-  { board: 'HOME', say: 'Then a red door with both our letters on the mailbox. You choose the curtains. I’ll leave the light on for you.', img: 'house', sky: ['#22215e', '#7a4a8e', '#f29c86'], bits: 'fly', btn: 'Next stop' },
-  { board: 'STILL US', say: 'And when our hair turns grey: the same bench, the same hand in mine, and someone small calling you Nanu.', img: 'old', sky: ['#7a5fa4', '#ff9f8c', '#ffdca0'], day: 1, sun: 1, bits: 'blossom', btn: 'One more' },
+  { board: 'THE SEA', say: 'First, the sea. Sand in our shoes, your scarf in the wind, and nowhere to be until the sun is gone. Touch the two of us.', more: 'I’ll carry your sandals. You’ll pretend you never asked me to.', img: 'sea', sky: ['#4a4596', '#ea7f92', '#ffc98a'], day: 1, sun: 1, bits: 'spark', btn: 'Next stop' },
+  { board: 'ABOVE THE CLOUDS', say: 'A morning so high up that the clouds are below us. Two cups of tea, and you’ll still drink from mine.', more: 'You’ll say you aren’t cold. I’ll already be giving you my jacket.', img: 'tea', sky: ['#6d86d6', '#f4b3b0', '#ffe4b4'], day: 1, sun: 1, bits: 'puff', btn: 'Next stop' },
+  { board: '1 SEPTEMBER', say: 'Every first of September, I’ll be there before the candles are lit. Next year, the one after, and the year you stop telling people your age.', more: 'Belgium chocolate, obviously. I listen.', img: 'bday', sky: ['#141040', '#4a2d78', '#b85c92'], works: 1, bits: 'confetti', btn: 'Next stop' },
+  { board: 'FIRST SNOW', say: 'Somewhere cold enough for real snow. We’ll build him a little crooked, give him a silly name, and take a hundred photos.', more: 'Put your hands in my pockets. That’s what they’re for.', img: 'snow', aurora: 1, sky: ['#0a1440', '#2f4f96', '#a9bdea'], bits: 'snow', btn: 'Next stop' },
+  { board: 'IN WHITE', say: 'One day you’ll walk towards me in white, and I’ll forget every word I practised.', more: 'You’ll laugh at me for crying. I’ll still be crying.', img: 'wed', sky: ['#7d9add', '#ffc9b2', '#ffe9c2'], day: 1, sun: 1, bits: 'petal', btn: 'Next stop' },
+  { board: 'HOME', say: 'Then a red door with both our letters on the mailbox. You choose the curtains. I’ll leave the light on for you.', more: 'And on one shelf, white roses that never get the chance to dry out.', img: 'house', sky: ['#22215e', '#7a4a8e', '#f29c86'], bits: 'fly', btn: 'Next stop' },
+  { board: 'SLOW SUNDAYS', say: 'Hot cakes at eleven, because nobody woke up on time. The first one is yours. So is the second.', more: 'And one Ferrero Rocher hidden behind the jars, for when you’re sad.', img: 'sun', day: 1, sky: ['#7fb0e6', '#ffd9c0', '#fff0cc'], bits: 'spark', btn: 'Next stop' },
+  { board: 'STILL US', say: 'And when our hair turns grey: the same bench, the same hand in mine, and a little one asleep between us.', more: 'I’ll keep losing my glasses. I’ll never lose you.', img: 'old', sky: ['#7a5fa4', '#ff9f8c', '#ffdca0'], day: 1, sun: 1, bits: 'blossom', btn: 'One more' },
   { board: 'NO LAST STOP', sky: ['#04061c', '#191650', '#5e3c8c'], works: 1, bits: 'spark', end: 1 },
 ];
 const GAP = 3.4, S = $('stops'); // stops stand this many window-widths apart
-$('skies').innerHTML = RIDE.map(r => `<div class="sky" style="position:absolute;background:${r.sun ? 'radial-gradient(circle at 74% 58%,#fffbe6 0,#ffe9ae 5%,#ffd58a66 13%,#ffc98a00 42%),' : ''}linear-gradient(${r.sky[0]},${r.sky[1]} 52%,${r.sky[2]} 88%)"></div>`).join('');
+$('skies').innerHTML = RIDE.map(r => `<div class="sky" style="position:absolute;background:${r.aurora ? 'radial-gradient(70% 16% at 40% 34%,#6dffc455,#0000),radial-gradient(60% 12% at 72% 44%,#7be0ff4d,#0000),radial-gradient(50% 14% at 80% 26%,#b48cff4d,#0000),' : ''}${r.sun ? 'radial-gradient(circle at 74% 58%,#fffbe6 0,#ffe9ae 5%,#ffd58a66 13%,#ffc98a00 42%),' : ''}linear-gradient(${r.sky[0]},${r.sky[1]} 52%,${r.sky[2]} 88%)"></div>`).join('');
 RIDE.forEach((r, i) => { if (!r.img) return; const d = document.createElement('div'); d.className = 'stop'; const im = new Image(); im.decoding = 'async'; im.src = `st-${r.img}.webp`; im.alt = ''; d.append(im); S.append(d); r.el = d; r.pic = im; });
-const PIC = ['sand', 'her', 'hand', 'us'].map(k => { const d = document.createElement('div'); d.className = 'pic'; d.innerHTML = `<img src="${PHOTOS[k]}" alt="">`; S.append(d); return d; });
 { const hills = (w, h, c, ks) => { let p = `M0 ${h}`; for (let x = 0; x <= w; x += 6) p += `L${x} ${(h * (.5 - ks.reduce((a, [k, m, q]) => a + m * Math.sin(x / w * 6.28318 * k + q), 0))).toFixed(1)}`; return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" preserveAspectRatio="none" viewBox="0 0 ${w} ${h}"><path d="${p}L${w} ${h}Z" fill="${c}"/></svg>`)}")`; };
   $('mt').style.backgroundImage = hills(900, 300, '#3b3a70', [[2, .2, 0], [3, .13, 2], [7, .05, 1], [13, .02, 0]]); $('hill').style.backgroundImage = hills(1300, 220, '#26405a', [[2, .14, 1], [5, .08, 0], [9, .02, 2]]); }
 
@@ -161,6 +162,7 @@ const line = async t => { const p = $('line'); p.classList.add('off'); await wai
 
 /* moving. X is how far the train has come, in window-widths */
 let at = -1, X = 0, V = 0, from = 0, goal = 0, t0 = 0, dur = 1, on = false, cruise = 0, busy = false, W = 1, H = 1, last = 0, beat = 0, fly = false;
+const trail = dt => { const T = $('train'); if (T.style.visibility !== 'visible' || !fly || calm) return; const b = T.getBoundingClientRect(); for (let i = dt * 130 + R(); i > 1; i--) { const x = b.left + R() * b.width; if (x > -20 && x < W + 20) Q.push({ kind: 'spark', x, y: b.bottom - 6, vx: 40 + R() * 90, vy: 20 + R() * 40, t: 0, L: .9 + R(), s: 1.2 + R() * 2, a: R() * 6, w: R(), c: R() < .5 ? '#ffd98a' : '#fff6d8' }); } const c = b.left + b.width * ($('loco').offsetWidth / T.offsetWidth) * .14; if (c > -60 && c < W + 60 && R() < dt * 22) Q.push({ kind: 'puff', x: c, y: b.top + 2, vx: 70 + R() * 40, vy: -30, t: 0, L: 2.6, s: 16 + R() * 18, a: 0, w: 1, c: '#fff' }); };
 const smooth = k => k < 0 ? 0 : k > 1 ? 1 : k * k * k * (k * (k * 6 - 15) + 10), TF = (el, x) => el.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
 const TILE = [['mt', .05], ['hill', .14], ['tree', .42], ['b1', .3], ['b2', .8]].map(([id, k]) => ({ el: $(id), k, w: 900 })), far = $('far'), fr = $('front'), gl = $('glass'), fx = far.getContext('2d'), gx = fr.getContext('2d'), wx = gl.getContext('2d'); let D = 1;
 function size() {
@@ -173,9 +175,19 @@ function size() {
 const P = [], Q = [], STAR = Array.from({ length: 120 }, () => [R(), R() * .72, .5 + R() * 1.2, R() * 6]); let nextWork = 0;
 const PAL = ['#ffd98a', '#ff8fae', '#fff3e2', '#b79cff', '#8fd8ff'];
 const burst = (x, y, n = 54) => { const c = PAL[R() * 5 | 0], c2 = PAL[R() * 5 | 0], r = .75 + R() * .5; for (let i = 0; i < n; i++) { const a = i / n * 6.283, v = (.3 + .7 * Math.sqrt(R())) * r * H * .25; P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, L: 1.7 + R() * .6, c: i % 3 ? c : c2 }); } if (P.length > 420) P.splice(0, P.length - 420); };
-const KIND = { spark: ['#fff6d8', 3], puff: ['#ffffff', 26], confetti: [0, 6], petal: ['#fff4f0', 7], fly: ['#ffe48a', 4], blossom: ['#ffa9c0', 7] };
+const KIND = { snow: ['#ffffff', 3.4], spark: ['#fff6d8', 3], puff: ['#ffffff', 26], confetti: [0, 6], petal: ['#fff4f0', 7], fly: ['#ffe48a', 4], blossom: ['#ffa9c0', 7], heart: ['#ff6f93', 8] };
 const toss = (kind, x, y, n) => { for (let i = 0; i < n; i++) Q.push({ kind, x: x + (R() - .5) * 30, y: y + (R() - .5) * 30, vx: (R() - .5) * (kind === 'puff' ? 60 : 190), vy: kind === 'puff' ? -10 - R() * 20 : -60 - R() * 190, t: 0, L: 2.4 + R() * 1.6, s: KIND[kind][1] * (.7 + R() * .7), a: R() * 6, w: (R() - .5) * 6, c: KIND[kind][0] || PAL[R() * 5 | 0] }); if (Q.length > 160) Q.splice(0, Q.length - 160); };
 let dirty = false;
+// paper lanterns over the water: small ones far away, and seven close enough to touch
+const paper = document.createElement('canvas'); { paper.width = 160; paper.height = 200; const x = paper.getContext('2d'); let g = x.createRadialGradient(80, 108, 8, 80, 104, 80); g.addColorStop(0, '#ffb45299'); g.addColorStop(1, '#ff9a3c00'); x.fillStyle = g; x.fillRect(0, 0, 160, 200); g = x.createLinearGradient(0, 45, 0, 152); g.addColorStop(0, '#d9622e'); g.addColorStop(.55, '#ffa64a'); g.addColorStop(1, '#fff0b8'); x.fillStyle = g; x.beginPath(); x.moveTo(50, 62); x.quadraticCurveTo(80, 36, 110, 62); x.quadraticCurveTo(117, 108, 104, 150); x.lineTo(56, 150); x.quadraticCurveTo(43, 108, 50, 62); x.fill(); x.strokeStyle = '#8a3a1c66'; x.lineWidth = 1.5; for (const q of [66, 94]) { x.beginPath(); x.moveTo(80 + (q - 80) * .8, 48); x.quadraticCurveTo(q + (q - 80) * .5, 105, 80 + (q - 80) * .8, 150); x.stroke(); } x.strokeStyle = '#7a3018'; x.lineWidth = 3; x.beginPath(); x.moveTo(56, 150); x.lineTo(104, 150); x.stroke(); }
+const FAR = Array.from({ length: 34 }, () => ({ x: R(), y: .2 + R() * .55, s: .1 + R() * .2, v: .004 + R() * .008, p: R() * 6 })); let LN = [];
+const hang = () => { const wide = innerWidth >= innerHeight; LN = THANKS.map((t, i) => ({ t, x: wide ? .42 + i * .085 : .13 + (i % 4) * .245 + (i > 3 ? .12 : 0), y: wide ? .52 + .13 * (i % 2) : i < 4 ? .47 + .03 * (i % 2) : .62 + .03 * (i % 2), s: wide ? 1 : .92, p: i * 1.7, go: 0 })); };
+function lanterns(s, dt) { const w = Math.min(H * .15, W * .2), base = H * .752;
+  const one = (x, y, k, a) => { const q = w * k; gx.globalAlpha = a; gx.drawImage(paper, x - q / 2, y - q * .62, q, q * 1.25); const m = base + (base - y) * .32; gx.globalAlpha = a * .28; gx.drawImage(paper, x - q * .34, m - q * .3, q * .68, q * 1.1); };
+  for (const l of FAR) { l.y -= l.v * dt; if (l.y < -.05) { l.y = .73; l.x = R(); } one((((l.x - X * .1) % 1.1 + 1.1) % 1.1 - .05) * W, l.y * H, l.s, .8 * Math.min(1, (.75 - l.y) * 9) * (.8 + .2 * Math.sin(s * 2 + l.p))); }
+  for (const l of LN) { if (l.go) { l.v = Math.min(.16, (l.v || 0) + dt * .06); l.y -= l.v * dt; } if (l.y > -.2) one((l.x + Math.sin(s * .6 + l.p) * .008) * W, (l.y + (l.go ? 0 : Math.sin(s * .9 + l.p) * .008)) * H, l.s * (l.go ? Math.max(.4, 1 - (s - l.go) * .06) : 1), 1); } gx.globalAlpha = 1; }
+const letGo = (x, y) => { const near = LN.filter(l => !l.go).map(l => [Math.hypot(l.x * W - x, l.y * H - y), l]).sort((a, b) => a[0] - b[0])[0]; if (!near || near[0] > Math.max(56, H * .1)) return; const l = near[1]; l.go = performance.now() / 1000; const left = LN.filter(l => !l.go).length; line(l.t); note([392, 440, 494, 587, 659, 784, 988][6 - left], 0, 3, .08); navigator.vibrate?.(12); toss('spark', l.x * W, l.y * H, 10); };
+let sing = 0;
 function draw(ms, dt) {
   const r = RIDE[at], s = ms / 1000; fx.clearRect(0, 0, W, H);
   if (!r.day) { fx.fillStyle = '#fff3dc'; for (const [x, y, q, p] of STAR) { fx.globalAlpha = (r.rain ? .1 : .45) + .3 * Math.sin(s * 1.3 + p); if (fx.globalAlpha > 0) fx.fillRect(x * W, y * H, q, q); } fx.globalAlpha = 1; }
@@ -184,8 +196,9 @@ function draw(ms, dt) {
   if (Q.length || dirty) gx.clearRect(0, 0, W, H); dirty = Q.length > 0;
   if (r.bits && on && !calm && !busy && R() < dt * 2.2) { const f = r.bits; Q.push({ kind: f, x: R() * W, y: f === 'fly' || f === 'puff' || f === 'spark' ? H * (.5 + R() * .4) : -10, vx: 14 + R() * 22, vy: 0, t: 0, L: 5, s: KIND[f][1] * (.6 + R() * .6), a: R() * 6, w: (R() - .5) * 3, c: KIND[f][0] || PAL[R() * 5 | 0], slow: 1 }); }
   for (let i = Q.length; i--;) { const p = Q[i]; p.t += dt; if (p.t > p.L || p.y > H + 20) { Q.splice(i, 1); continue; } const up = p.kind === 'fly' || p.kind === 'puff' || p.kind === 'spark'; p.vx *= 1 - dt * .8; p.vy += ((up ? -12 : 46) - p.vy) * dt * 1.5; p.x += (p.vx + Math.sin(s * 1.7 + p.a) * 16) * dt; p.y += p.vy * dt; p.a += p.w * dt; gx.globalAlpha = Math.min(1, p.t * 4, (p.L - p.t) * 1.4) * (p.kind === 'puff' ? .5 : up ? .55 + .45 * Math.sin(s * 5 + p.w * 9) : 1); if (p.kind === 'puff') { const g = gx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.s * 1.5); g.addColorStop(0, '#fff'); g.addColorStop(1, '#fff0'); gx.fillStyle = g; } else gx.fillStyle = p.c; gx.beginPath();
-    if (up) { if (p.kind !== 'puff') { gx.arc(p.x, p.y, p.s * 2.4, 0, 6.283); const q = gx.globalAlpha; gx.globalAlpha = q * .2; gx.fill(); gx.globalAlpha = q; gx.beginPath(); } gx.arc(p.x, p.y, p.s * (p.kind === 'puff' ? 1.5 : .7), 0, 6.283); gx.fill(); } else { gx.ellipse(p.x, p.y, p.s, p.s * (.25 + .5 * Math.abs(Math.sin(p.a))), p.a, 0, 6.283); gx.fill(); } } gx.globalAlpha = 1;
-  if (r.rain) rain(dt);
+    if (up) { if (p.kind !== 'puff') { gx.arc(p.x, p.y, p.s * 2.4, 0, 6.283); const q = gx.globalAlpha; gx.globalAlpha = q * .2; gx.fill(); gx.globalAlpha = q; gx.beginPath(); } gx.arc(p.x, p.y, p.s * (p.kind === 'puff' ? 1.5 : .7), 0, 6.283); gx.fill(); } else if (p.kind === 'heart') { const q = p.s; gx.moveTo(p.x, p.y + q); gx.bezierCurveTo(p.x - q * 1.9, p.y - q * .4, p.x - q * .8, p.y - q * 1.5, p.x, p.y - q * .5); gx.bezierCurveTo(p.x + q * .8, p.y - q * 1.5, p.x + q * 1.9, p.y - q * .4, p.x, p.y + q); gx.fill(); } else { gx.ellipse(p.x, p.y, p.s, p.s * (.25 + .5 * Math.abs(Math.sin(p.a))), p.a, 0, 6.283); gx.fill(); } } gx.globalAlpha = 1;
+  if (r.rain) rain(dt); if (B.contains('glow')) { lanterns(s, dt); dirty = true; }
+  if (fly && A && !mute && ms > sing && !document.hidden) { sing = ms + 520 + (R() * 3 | 0) * 260; note([392, 440, 494, 587, 659, 784, 880][R() * 7 | 0], 0, 3, .022); } // a music box, very quiet
 }
 /* the foggy glass: she wipes it with a finger, and drops run down it */
 const mist = document.createElement('canvas'), mx = mist.getContext('2d'); let DROP = [], wrote = 0, pen = null;
@@ -209,18 +222,17 @@ function frame(ms) {
   for (const t of TILE) TF(t.el, -(((X * W * t.k) % t.w) + t.w) % t.w);
   const sway = innerWidth < innerHeight && !calm ? Math.sin(ms / 5200) * innerHeight * .035 : 0;
   RIDE.forEach((r, i) => { if (!r.el) return; const d = r.x - X, see = r.x !== undefined && Math.abs(d) < 1.8; if (see !== r.vis) { r.vis = see; r.el.style.visibility = see ? 'visible' : 'hidden'; } if (see) TF(r.el, d * W + sway); });
-  PIC.forEach((p, i) => { const r = RIDE[1]; if (at === 1) { if (!busy) p.x = X + ((r.x + i * .95 - X + 1.2) % 3.8 + 3.8) % 3.8 - 1.2; else p.x = r.x + i * .95; } else if (p.x > X + .9 && !p.off) p.x = -99; p.off = at !== 1; const d = p.x - X, see = Math.abs(d) < 1.3; if (see) TF(p, d * W); p.style.visibility = see ? 'visible' : 'hidden'; }); // boards still out of sight stay behind when she moves on
   { const p = fly ? -99 : ((-X * 1.9) % 3 + 3) % 3 * W * 1.2 - 40; TF($('pole'), p > W + 40 ? W + 60 : p); $('pole').style.opacity = Math.min(.85, Math.abs(v) * 2); }
   if (!calm && B.contains('in')) { const j = Math.min(1, Math.abs(v)) * (fly ? .5 : 1); $('cab').style.transform = `translate3d(${(Math.sin(ms / 91) * .7 * j).toFixed(2)}px,${(Math.sin(ms / 63) * 1.1 * j).toFixed(2)}px,0)`; }
   if (rail) rail.gain.value += (Math.min(1, Math.abs(v) * 1.2) * (fly ? .5 : 1.3) - rail.gain.value) * dt * 3;
   if (!fly && Math.abs(v) > .06) { beat += Math.abs(v) * dt; if (beat > .42) { beat = 0; clack(Math.min(1, .3 + Math.abs(v))); } }
-  draw(ms, dt);
+  trail(dt); draw(ms, dt);
 }
-const look = i => { document.querySelectorAll('.sky').forEach((s, k) => s.classList.toggle('on', k === i)); B.toggle('day', !!RIDE[i].day); B.toggle('rain', !!RIDE[i].rain); B.toggle('pack', !!(RIDE[i].bags || RIDE[i].end)); $('dusk').style.opacity = RIDE[i].day ? 0 : 1; };
+const look = i => { document.querySelectorAll('.sky').forEach((s, k) => s.classList.toggle('on', k === i)); B.toggle('day', !!RIDE[i].day); B.toggle('rain', !!RIDE[i].rain); B.toggle('glow', !!RIDE[i].glow); B.toggle('pack', !!(RIDE[i].bags || RIDE[i].end)); $('dusk').style.opacity = RIDE[i].day ? 0 : 1; };
 const ride = (d, s) => { from = X; goal = X + d; t0 = performance.now(); dur = (calm ? 1.2 : s) * 1000; return wait(dur); };
 /* the train crossing the screen, seen from outside */
 const pass = async (a, b, s, ease, y0 = 0, y1 = 0) => { const T = $('train'), w = T.offsetWidth; T.style.visibility = 'visible'; const m = T.animate([{ transform: `translate3d(${a * innerWidth - (a < 0 ? w - innerWidth : 0)}px,${y0}px,0)` }, { transform: `translate3d(${typeof b === 'function' ? b(w) : b * innerWidth}px,${y1}px,0)` }], { duration: (calm ? .8 : s) * 1000, easing: ease, fill: 'forwards' }); await m.finished; return m; };
-const middle = w => innerWidth * .5 - w * .4584; // her window, with the two of them in it
+const her = $('train').children[2], middle = w => innerWidth * .5 - her.offsetLeft - her.offsetWidth * .375; // her window, with the two of them in it
 
 async function next() {
   if (busy) return; busy = true; const was = RIDE[at], i = at + 1, r = RIDE[i]; $('go').classList.add('off'); $('orbs').innerHTML = ''; cruise = 0;
@@ -233,14 +245,14 @@ async function next() {
   arrive();
 }
 async function board1() { // from the platform into the carriage
-  hear(); $('start').classList.add('off'); horn(); await pass(1.02, middle, 4.2, 'cubic-bezier(.12,.62,.2,1)'); await wait(calm ? 0 : 900);
+  hear(); $('start').classList.add('off'); horn(); await pass(1.02, middle, 5.2, 'cubic-bezier(.12,.62,.2,1)'); await wait(calm ? 0 : 900);
   const T = $('train'), z = T.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, fill: 'forwards' }); B.add('in'); size(); chord(0); await z.finished; T.style.visibility = 'hidden'; T.getAnimations().forEach(a => a.cancel());
-  $('say').hidden = false; at = 1; const r = RIDE[1]; r.x = X + 2.6; look(1); board(r.board); line(r.say); await wait(1200); horn(); await ride(2.6, 6);
+  $('say').hidden = false; at = 1; const r = RIDE[1]; r.x = X + 2.6; hang(); look(1); board(r.board); line(r.say); await wait(1200); horn(); await ride(2.6, 6);
 }
 async function lift() { // the rails end, the train doesn't
   const r = RIDE[5]; at = 4; board('HOLD ON'); line('The rails stop here. We don’t.'); horn(); ride(3.4, 5.5); cruise = .2; await wait(calm ? 300 : 2600);
-  B.remove('in'); size(); $('say').hidden = true; fly = true; B.add('fly'); $('moon').style.scale = 1.7; at = 11; look(11); RIDE[4].x = undefined; [0, 1, 2, 3].forEach(k => note([392, 494, 587, 784][k], k * .2, 4, .08));
-  await wait(calm ? 100 : 700); const h = innerHeight; await pass(1.02, w => -w - 10, 8, 'cubic-bezier(.35,.1,.65,.9)', h * .1, -h * .16);
+  B.remove('in'); size(); $('say').hidden = true; fly = true; B.add('fly'); $('moon').style.scale = 1.7; at = RIDE.length - 1; look(at); RIDE[4].x = undefined; [0, 1, 2, 3].forEach(k => note([392, 494, 587, 784][k], k * .2, 4, .08));
+  await wait(calm ? 100 : 700); const h = innerHeight; await pass(1.02, w => -w - 10, 10, 'cubic-bezier(.35,.1,.65,.9)', h * .1, -h * .16);
   $('train').style.visibility = 'hidden'; $('train').getAnimations().forEach(a => a.cancel()); $('moon').style.scale = 1; B.add('in'); size(); $('say').hidden = false; $('line').textContent = ''; at = 5; r.x = X + GAP; look(5); board(r.board); line(r.say); await ride(GAP, 5); arrive();
 }
 function arrive() {
@@ -259,12 +271,13 @@ function pack(r) {
 function end() {
   const open = opensAt('newyear.html'), p = $('line'); p.classList.add('off'); setTimeout(() => {
     p.innerHTML = 'I don’t have a map for the rest. I only know who’s in the other seat, and that’s enough for me. Touch a stop to go back.<br><span id="last"></span>'; p.classList.remove('off');
-    const tick = () => { const s = Math.ceil((open - Date.now()) / 1000), e = $('last'); if (!e) return; if (!locked('newyear.html')) { e.textContent = '2027 is right outside.'; if ($('go').dataset.to !== 'ny') { $('go').dataset.to = 'ny'; show('Get off at 2027'); } return; } const n = v => String(v).padStart(2, '0'); e.textContent = `We reach 2027 in ${n(Math.floor(s / 3600))}:${n(Math.floor(s / 60) % 60)}:${n(s % 60)}.`; setTimeout(tick, 1000); }; show('Ride again'); tick();
-    RIDE.forEach((r, i) => { if (i < 5 || !r.img) return; const b = document.createElement('button'), n = i - 5; b.style.cssText = `--n:${n};--c:${n % 3};--q:${n / 3 | 0};background:linear-gradient(${r.sky})`; b.setAttribute('aria-label', 'Back to: ' + r.board.toLowerCase()); b.innerHTML = `<img src="st-${r.img}.webp" alt="">`; b.onclick = () => { delete $('go').dataset.to; at = i - 1; next(); }; $('orbs').append(b); });
+    const tick = () => { const s = Math.ceil((open - Date.now()) / 1000), e = $('last'); if (!e) return; if (s <= 0) { e.textContent = '2027 is right outside.'; if ($('go').dataset.to !== 'ny') { $('go').dataset.to = 'ny'; show('Get off at 2027'); } return; } const n = v => String(v).padStart(2, '0'); e.textContent = `We reach 2027 in ${n(Math.floor(s / 3600))}:${n(Math.floor(s / 60) % 60)}:${n(s % 60)}.`; setTimeout(tick, 1000); }; show('Ride again'); tick();
+    RIDE.forEach((r, i) => { if (i < 5 || !r.img) return; const b = document.createElement('button'), n = i - 5; b.style.cssText = `--n:${n};--c:${n % 4};--q:${n / 4 | 0};background:linear-gradient(${r.sky})`; b.setAttribute('aria-label', 'Back to: ' + r.board.toLowerCase()); b.innerHTML = `<img src="st-${r.img}.webp" alt="">`; b.onclick = () => { delete $('go').dataset.to; at = i - 1; next(); }; $('orbs').append(b); });
   }, 450);
 }
 const finish = () => { if ($('go').dataset.to === 'ny') location.href = 'newyear.html'; else location.reload(); };
-$('out').addEventListener('pointerdown', e => { const r = RIDE[at]; if (!on || busy || !r || e.target.closest('button') || r.rain) return; const b = $('out').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; if (r.works) { burst(x, y); note([523, 587, 659, 784][R() * 4 | 0], 0, 1.4, .05); } else toss(r.bits || 'spark', x, y, r.bits === 'puff' ? 7 : 16); });
+$('out').addEventListener('pointerdown', e => { const r = RIDE[at]; if (!on || !r || (busy && !r.glow) || e.target.closest('button') || r.rain) return; const b = $('out').getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; if (r.glow) return letGo(x, y); if (r.more && !busy) { line(r.more); toss('heart', x, y, 9); }
+  if (r.works) { burst(x, y); note([523, 587, 659, 784][R() * 4 | 0], 0, 1.4, .05); } else toss(r.bits || 'spark', x, y, r.bits === 'puff' ? 7 : 16); });
 addEventListener('keydown', e => { if (e.key === 'ArrowRight' && !busy && !$('go').classList.contains('off')) $('go').click(); });
 let tw; addEventListener('resize', () => { clearTimeout(tw); tw = setTimeout(size, 150); });
 RIDE[0].x = 0; at = 0; look(0); size(); requestAnimationFrame(frame);
