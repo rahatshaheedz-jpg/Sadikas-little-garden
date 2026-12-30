@@ -18,7 +18,7 @@ body.solo{--ink:#fff3e2;margin:0;height:100svh;overflow:hidden;color:var(--ink);
 .part.here{opacity:1;visibility:visible;transition:opacity 1s .5s}
 .part h2{margin:0;font:400 clamp(32px,5vw,58px)/1.08 Gloock,Georgia,serif;text-wrap:balance}
 #s1.here h1{animation:rise 1.8s .5s both}@keyframes rise{from{opacity:0;transform:translateY(24px)}}
-/* eleven stars, one for each page */
+/* twelve stars, one for each page */
 #heart{position:relative;width:min(88vw,54svh,480px);aspect-ratio:1/.92}
 #heart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #heart line{stroke:#ffe3b8;stroke-width:.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1s;opacity:.8}
@@ -113,7 +113,7 @@ body.solo.end #again{opacity:.85;visibility:visible}
 <section class="part" id="s2">
   <h2 id="h2">Light them, one by one</h2>
   <div id="heart"><svg viewBox="0 0 100 92" aria-hidden="true"><path id="fill" d=""/><g></g></svg><div id="whole">I love you</div></div>
-  <p id="said" aria-live="polite">Eleven stars. Touch one and it will remember something.</p>
+  <p id="said" aria-live="polite">Twelve stars. Touch one and it will remember something.</p>
   <button class="go" id="n2" hidden>Go on</button>
 </section>
 <section class="part" id="s3">
@@ -177,15 +177,15 @@ let A; const tone = (f, at = 0, len = 1.6, vol = .13) => { try { A ??= new (wind
 const to = id => { document.querySelectorAll('.part').forEach(p => p.classList.toggle('here', p.id === id)); $('hall').classList.toggle('here', id === 's5'); if (id === 's3') show(0); if (id === 's4') write(); };
 $('n1').onclick = () => { tone(392); to('s2'); }; $('quick').onclick = () => to('s5'); try { $('quick').hidden = !localStorage.getItem('noor-film'); } catch {} $('n2').onclick = () => to('s3'); $('n4').onclick = () => to('s5');
 
-// the stars play the first eleven notes of Majhe Majhe Tobo, whichever way round she lights them
-const NOTE = [294, 330, 349, 392, 392, 349, 349, 330, 330, 330, 294].map(f => f * 1.5), SAY = ['The rose, made of words, because one word wasn’t enough.', 'The bad days, and a shoulder for every one of them.', 'The broken heart, mended with gold. It’s stronger there now.', 'The moon, with your name on it.', 'The flower that waits all year for one night. I’d wait too.', 'The letters, for days I can’t hold you.', 'Your eyes. I’m still lost in there.', 'The jar that never runs out, because you never do.', 'The house, with your dresses taking up all the space.', 'The panda, the songs, and every silly game that made you smile.', 'The whole sky on fire, just to say your name.'];
+// the stars play the first twelve notes of Majhe Majhe Tobo, whichever way round she lights them
+const NOTE = [294, 330, 349, 392, 392, 349, 349, 330, 330, 330, 294, 330].map(f => f * 1.5), SAY = ['The rose, made of words, because one word wasn’t enough.', 'The bad days, and a shoulder for every one of them.', 'The broken heart, mended with gold. It’s stronger there now.', 'The moon, with your name on it.', 'The flower that waits all year for one night. I’d wait too.', 'The letters, for days I can’t hold you.', 'Your eyes. I’m still lost in there.', 'The jar that never runs out, because you never do.', 'The house, with your dresses taking up all the space.', 'The panda, the songs, and every silly game that made you smile.', 'The last train, and the seat I kept for you.', 'The whole sky on fire, just to say your name.'];
 const curve = t => [50 + 46 * Math.sin(t) ** 3, 40 - 2.75 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))], P = [], H = $('heart'), NS = 'http://www.w3.org/2000/svg'; let lit = 0;
-{ const fine = Array.from({ length: 401 }, (_, i) => curve(i / 400 * Math.PI * 2)), far = [0]; for (let i = 1; i < 401; i++) far.push(far[i - 1] + Math.hypot(fine[i][0] - fine[i - 1][0], fine[i][1] - fine[i - 1][1])); for (const k of [0, .1, .2, .3, .4, .5, 7 / 12, 8 / 12, 9 / 12, 10 / 12, 11 / 12]) P.push(fine[far.findIndex(d => d >= far[400] * k)]); // along the outline, with one star in the dip and one on the tip
+{ const fine = Array.from({ length: 401 }, (_, i) => curve(i / 400 * Math.PI * 2)), far = [0]; for (let i = 1; i < 401; i++) far.push(far[i - 1] + Math.hypot(fine[i][0] - fine[i - 1][0], fine[i][1] - fine[i - 1][1])); for (const k of Array(12).keys()) P.push(fine[far.findIndex(d => d >= far[400] * k / 12)]); // along the outline, with one star in the dip and one on the tip
   $('fill').setAttribute('d', 'M' + fine.map(p => p.map(n => n.toFixed(1)).join(' ')).join('L') + 'Z'); }
-P.forEach(([x, y], i) => { const [a, b] = P[(i + 1) % 11], l = document.createElementNS(NS, 'line'); l.setAttribute('pathLength', 1); for (const [k, n] of Object.entries({ x1: x, y1: y, x2: a, y2: b })) l.setAttribute(k, n); H.querySelector('g').append(l);
+P.forEach(([x, y], i) => { const [a, b] = P[(i + 1) % 12], l = document.createElementNS(NS, 'line'); l.setAttribute('pathLength', 1); for (const [k, n] of Object.entries({ x1: x, y1: y, x2: a, y2: b })) l.setAttribute(k, n); H.querySelector('g').append(l);
   const s = document.createElement('button'); s.setAttribute('aria-label', `Star ${i + 1}`); s.style.left = x + '%'; s.style.top = y / .92 + '%'; s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.9 7.4 3.7 11 12 12-8.300 1-11.100 4.600-12 12-.9-7.400-3.700-11-12-12 8.300-1 11.100-4.600 12-12z" fill="currentColor"/></svg>'; H.append(s);
-  s.onclick = async () => { $('said').textContent = SAY[i]; if (s.classList.contains('lit')) return; s.classList.add('lit'); tone(NOTE[lit++]); navigator.vibrate?.(10); const S = [...H.querySelectorAll('button')], L = [...H.querySelectorAll('line')]; L.forEach((q, k) => q.classList.toggle('lit', S[k].classList.contains('lit') && S[(k + 1) % 11].classList.contains('lit')));
-    if (lit < 11) return; await wait(2600); H.classList.add('whole'); $('h2').textContent = 'It was one sentence'; $('said').textContent = 'Eleven pages, and all of them were trying to say this.'; [294, 392, 494, 588].forEach((f, k) => tone(f * 1.5, k * .13, 2.6, .1)); navigator.vibrate?.([20, 90, 20]); $('n2').hidden = false; }; });
+  s.onclick = async () => { $('said').textContent = SAY[i]; if (s.classList.contains('lit')) return; s.classList.add('lit'); tone(NOTE[lit++]); navigator.vibrate?.(10); const S = [...H.querySelectorAll('button')], L = [...H.querySelectorAll('line')]; L.forEach((q, k) => q.classList.toggle('lit', S[k].classList.contains('lit') && S[(k + 1) % 12].classList.contains('lit')));
+    if (lit < 12) return; await wait(2600); H.classList.add('whole'); $('h2').textContent = 'It was one sentence'; $('said').textContent = 'Twelve pages, and all of them were trying to say this.'; [294, 392, 494, 588].forEach((f, k) => tone(f * 1.5, k * .13, 2.6, .1)); navigator.vibrate?.([20, 90, 20]); $('n2').hidden = false; }; });
 
 const CAP = ['You hid your smile. I saw it anyway.', 'A whole sea in front of us, and this is what I wanted to look at.', 'You held on. I’ve been walking slower ever since, so it lasts longer.', 'The best seat I’ve ever had.'], frames = [...document.querySelectorAll('#strip figure')]; let at = 0;
 frames.forEach(f => { f.firstChild.src = window.PHOTOS?.[f.firstChild.dataset.p] ?? ''; });
