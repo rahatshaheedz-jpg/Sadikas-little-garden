@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="extra.css">
 <style>
 html{background:#070a22}
-.after{position:relative;padding:0 max(20px,calc(50vw - 560px));color:#fff4e2;text-align:center}
+.after{overflow-x:clip;position:relative;padding:0 max(20px,calc(50vw - 560px));color:#fff4e2;text-align:center}
 .after p{margin-inline:auto}
 @media(min-width:761px){.after h2+p{max-width:44ch}}
 /* the midnight show takes the whole screen */
@@ -39,8 +39,27 @@ html.show #line27.on,html.show #skip{opacity:1;visibility:visible}
 /* a present that keeps its own time */
 #gift{padding-top:14svh;padding-bottom:4svh;background:#120f33}
 /* small stars behind the dark part, two still pictures so nothing has to be drawn */
-#letter27::before,#gift::before,#globe::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' fill='%23fff3dc'%3E%3Ccircle cx='32' cy='61' r='1.1' opacity='.8'/%3E%3Ccircle cx='118' cy='22' r='.7' opacity='.5'/%3E%3Ccircle cx='196' cy='88' r='1.4' opacity='.6'/%3E%3Ccircle cx='287' cy='41' r='.8' opacity='.7'/%3E%3Ccircle cx='371' cy='105' r='1' opacity='.5'/%3E%3Ccircle cx='64' cy='158' r='.8' opacity='.6'/%3E%3Ccircle cx='152' cy='203' r='1' opacity='.4'/%3E%3Ccircle cx='243' cy='171' r='.7' opacity='.8'/%3E%3Ccircle cx='334' cy='226' r='1.3' opacity='.55'/%3E%3Ccircle cx='22' cy='276' r='1' opacity='.5'/%3E%3Ccircle cx='101' cy='322' r='1.3' opacity='.7'/%3E%3Ccircle cx='211' cy='297' r='.8' opacity='.5'/%3E%3Ccircle cx='296' cy='346' r='1' opacity='.75'/%3E%3Ccircle cx='389' cy='312' r='.7' opacity='.6'/%3E%3Ccircle cx='168' cy='391' r='1' opacity='.55'/%3E%3Ccircle cx='404' cy='398' r='.9' opacity='.4'/%3E%3C/svg%3E")}
-#letter27,#gift,#globe{isolation:isolate}
+#letter27::before,#toast::before,#gift::before,#globe::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' fill='%23fff3dc'%3E%3Ccircle cx='32' cy='61' r='1.1' opacity='.8'/%3E%3Ccircle cx='118' cy='22' r='.7' opacity='.5'/%3E%3Ccircle cx='196' cy='88' r='1.4' opacity='.6'/%3E%3Ccircle cx='287' cy='41' r='.8' opacity='.7'/%3E%3Ccircle cx='371' cy='105' r='1' opacity='.5'/%3E%3Ccircle cx='64' cy='158' r='.8' opacity='.6'/%3E%3Ccircle cx='152' cy='203' r='1' opacity='.4'/%3E%3Ccircle cx='243' cy='171' r='.7' opacity='.8'/%3E%3Ccircle cx='334' cy='226' r='1.3' opacity='.55'/%3E%3Ccircle cx='22' cy='276' r='1' opacity='.5'/%3E%3Ccircle cx='101' cy='322' r='1.3' opacity='.7'/%3E%3Ccircle cx='211' cy='297' r='.8' opacity='.5'/%3E%3Ccircle cx='296' cy='346' r='1' opacity='.75'/%3E%3Ccircle cx='389' cy='312' r='.7' opacity='.6'/%3E%3Ccircle cx='168' cy='391' r='1' opacity='.55'/%3E%3Ccircle cx='404' cy='398' r='.9' opacity='.4'/%3E%3C/svg%3E")}
+#letter27,#toast,#gift,#globe{isolation:isolate}
+/* three hundred little lights that can draw */
+#drones{height:100svh;min-height:540px;padding-top:max(44px,6svh);isolation:isolate;background:#120f33}
+#drones>canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#says{min-height:3em;margin-top:10px;max-width:32ch;text-shadow:0 0 16px #120f33}
+#pad{position:absolute;left:0;right:0;pointer-events:none}
+#pad.on{pointer-events:auto;touch-action:none;cursor:crosshair}
+#fleet{position:absolute;left:20px;right:20px;bottom:max(14px,2svh);min-height:54px;display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;align-items:center}
+/* two mugs of hot chocolate */
+#toast{padding-top:12svh;padding-bottom:8svh;background:#120f33}
+#mugs{position:relative;width:min(640px,100%);aspect-ratio:2.05;margin:64px auto 0}
+.mug{position:absolute;bottom:0;width:41%;will-change:transform}
+.mug img{display:block;width:100%;height:auto;-webkit-user-drag:none;user-select:none}
+#mine{left:0}#hers{right:0;touch-action:pan-y;cursor:grab;-webkit-tap-highlight-color:#0000}
+.mug::before{content:"";position:absolute;inset:-18% -22%;z-index:-1;background:radial-gradient(closest-side,#ffb27a33,#ffb27a00)}
+.mug i{position:absolute;left:36%;bottom:86%;width:26%;aspect-ratio:.55;background:radial-gradient(closest-side,#fff4e64d,#fff4e600);opacity:0;animation:steam 4.6s ease-in-out infinite}
+.mug i+i{left:48%;animation-delay:-2.3s}
+@keyframes steam{0%{transform:translateY(30%) scale(.6)}35%{opacity:1}100%{transform:translate(12%,-60%) scale(1.5,1.7);opacity:0}}
+.drop{position:absolute;left:50%;top:16%;width:12px;height:12px;pointer-events:none}
+#cheers{min-height:2.7em;margin-top:26px;max-width:26ch;font:400 clamp(23px,2.6vw,30px)/1.3 Gloock,Georgia,serif}
 /* a snow globe she can shake */
 #globe{min-height:116svh;display:grid;align-content:center;justify-items:center;padding-block:12svh 6svh;background:#120f33}
 #orb{position:relative;width:min(460px,88vw,50svh);aspect-ratio:1;margin:22px 0 4px;touch-action:pan-y;cursor:grab;border-radius:40% 40% 20% 20%;will-change:transform}
@@ -111,7 +130,7 @@ html.show #line27.on,html.show #skip{opacity:1;visibility:visible}
 #morning a.home{display:inline-block;margin-top:14px;padding:12px;color:inherit;text-underline-offset:4px}
 @media(max-width:900px){#months{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:640px){#months{grid-template-columns:1fr 1fr;gap:18px 12px}.vow{padding:32px 13px 6px;font-size:18px;line-height:1.32}.tear{padding:0 9px 10px}.tear strong{margin:0 -9px 10px}.tear i{font-size:13px}}
-@media(prefers-reduced-motion:reduce){#box img,#inside.pop{animation:none!important}#lid{transition:none}.tear,#folded{transition:none!important}#stamp.hit{animation:none}}
+@media(prefers-reduced-motion:reduce){.mug i{animation:none}#box img,#inside.pop{animation:none!important}#lid{transition:none}.tear,#folded{transition:none!important}#stamp.hit{animation:none}}
 </style>
 </head>
 <body>
@@ -156,12 +175,28 @@ html.show #line27.on,html.show #skip{opacity:1;visibility:visible}
   </div>
 </section>
 
+<section id="drones" class="after">
+  <canvas aria-hidden="true"></canvas>
+  <h2>A few hundred lights, all for you</h2>
+  <p id="says" aria-live="polite">They’re waiting down by the water. Say when.</p>
+  <div id="pad"></div>
+  <div id="fleet"><button class="gold" id="lift">Send them up</button><button class="quiet" id="mydraw" hidden>Let me draw one</button></div>
+</section>
+
 <section id="globe" class="after">
   <h2>A small world for two</h2>
   <p>Shake it. The snow knows a few things about our 2027.</p>
   <div id="orb"><img src="globe.webp" alt="A snow globe with 2027 on the base. Inside, two pandas in scarves lean on each other under a lamp in the snow." width="900" height="900" draggable="false"><canvas aria-hidden="true"></canvas></div>
   <p id="tells" aria-live="polite"></p>
   <button class="gold" id="shake">Shake it</button>
+</section>
+
+<section id="toast" class="after">
+  <h2>Raise your mug</h2>
+  <p>Hot chocolate, extra marshmallows. The panda one is yours. Bring it over to mine.</p>
+  <div id="mugs"><div class="mug" id="mine"><i></i><i></i><img src="mugl.webp" alt="A cream mug with a red heart" width="690" height="640" draggable="false"></div><div class="mug" id="hers"><i></i><i></i><img src="mugr.webp" alt="A pink mug with a panda on it" width="690" height="640" draggable="false"></div></div>
+  <p id="cheers" aria-live="polite"></p>
+  <button class="gold" id="clink">Clink</button>
 </section>
 
 <section id="gift" class="after">
@@ -259,6 +294,61 @@ $('dark').firstElementChild.onload = e => { $('dark').style.aspectRatio = e.targ
   orb.onpointerdown = e => { drag = { x: e.clientX, t: 0 }; moved = 0; orb.setPointerCapture(e.pointerId); }; orb.onpointermove = e => { if (!drag) return; const d = e.clientX - drag.x; moved += Math.abs(d); drag.x = e.clientX; tip = Math.max(-1.2, Math.min(1.2, tip + d * .012)); orb.style.transform = `rotate(${tip * 9}deg)`; if (moved > 60) { moved = 0; shake(); } };
   orb.onpointerup = () => { if (drag) { drag = null; shake(); } }; orb.onpointercancel = () => { drag = null; }; $('shake').onclick = shake;
   new IntersectionObserver(([e]) => { const on = e.isIntersecting; if (on) fit(); if (on && !near && !calm) requestAnimationFrame(step); near = on; }).observe(orb); }
+
+/* the drones: every picture is a few lines, [colour, path, depth]; the lights spread themselves along them. Drawn in a 200 by 200 box */
+{ const ring = (x, y, a, b = a) => `M${x - a} ${y}A${a} ${b} 0 1 1 ${x + a} ${y}A${a} ${b} 0 1 1 ${x - a} ${y}`, love = (x, y, k) => `M${x} ${y + 9 * k}C${x - 14 * k} ${y - k} ${x - 6 * k} ${y - 12 * k} ${x} ${y - 5 * k}C${x + 6 * k} ${y - 12 * k} ${x + 14 * k} ${y - k} ${x} ${y + 9 * k}`;
+  const W = '#fff6ea', G = '#ffc766', P = '#ff7fae', B = '#86a0ff', L = '#6fe39a', R = '#ff4f78', O = '#ffa04d', SHOW = [
+    ['Hello, 2027. Be good to her.', [[G, 'M8 80C8 48 46 50 44 80C42 100 8 116 8 142L46 142'], [P, ring(76, 97, 20, 45)], [G, 'M108 80C108 48 146 50 144 80C142 100 108 116 108 142L146 142'], [P, 'M156 53L194 53L168 142']]],
+    ['The one who gets to sleep next to you every night.', [[W, 'M100 42C146 42 166 72 166 106C166 146 134 166 100 166C66 166 34 146 34 106C34 72 54 42 100 42'], [B, 'M46 68C22 58 28 24 54 28C66 30 72 38 74 45', -14], [B, 'M154 68C178 58 172 24 146 28C134 30 128 38 126 45', -14], [B, 'M80 92C92 98 80 126 66 124C50 120 64 88 80 92', 12], [B, 'M120 92C108 98 120 126 134 124C150 120 136 88 120 92', 12], [W, ring(73, 107, 3), 14], [W, ring(127, 107, 3), 14], [B, ring(100, 128, 7, 5), 20], [P, 'M86 142C90 151 99 151 100 142C101 151 110 151 114 142', 16], [P, ring(52, 134, 6, 4), 8], [P, ring(148, 134, 6, 4), 8]]],
+    ['Your flower. White, always.', [[W, 'M100 64C112 60 114 76 100 78C84 80 80 56 100 52C124 48 130 82 104 90C76 96 66 64 82 48', 14], [W, 'M70 58C56 84 74 114 100 116C126 114 144 84 130 58', 4], [W, 'M70 58C62 38 84 22 100 36C116 22 138 38 130 58', -10], [W, 'M66 70C40 80 52 118 86 113', -14], [W, 'M134 70C160 80 148 118 114 113', -14], [L, 'M100 116C105 140 96 162 100 192'], [L, 'M100 166C78 166 68 150 64 138C84 136 98 148 100 166', 12], [L, 'M101 150C120 150 132 136 136 124C116 122 103 134 101 150', -12]]],
+    ['Breakfast, obviously.', [[O, ring(100, 150, 62, 13)], [O, ring(100, 131, 58, 12)], [O, ring(100, 112, 55, 12)], [G, ring(100, 98, 52, 12)], ['#fff1a0', 'M88 92L104 87L114 93L98 99Z', 6], [O, 'M56 101C56 122 64 126 66 108C70 104 76 106 78 118C80 128 88 126 88 112', 10], [W, 'M80 76C70 64 90 56 80 42', 0], [W, 'M102 74C92 60 112 50 102 34', 8], [W, 'M124 76C114 64 134 56 124 42', -4], [B, ring(100, 162, 84, 14)]]],
+    ['The window seat is still yours.', [[R, 'M46 88L116 88L116 130L46 130Q34 109 46 88'], [R, 'M116 58L164 58L164 130L116 130'], [G, 'M110 56L170 56'], [G, 'M128 72L152 72L152 96L128 96Z', 8], [P, love(140, 85, .8), 10], [W, 'M60 88L55 66L83 66L78 88'], [G, ring(64, 142, 13), 8], [G, ring(98, 142, 13), 8], [G, ring(140, 140, 17), 8], [B, 'M22 160L184 160'], [P, love(76, 50, .8)], [P, love(98, 34, 1.05)], [P, love(128, 18, 1.3)]]],
+    ['Every single one of them is saying it.', [[R, love(100, 104, 8.4), 14], [P, love(100, 104, 7), 0], [R, love(100, 104, 8.4), -14], [W, love(100, 104, 2.6), 14]]]];
+  const KIND = ['I’d hang that on every wall we ever have.', 'Whatever that is, it’s my new favourite.', 'Look at that. You did that to a sky.', 'Even your lines are pretty.'];
+  const box = $('drones'), cv = box.querySelector('canvas'), x = cv.getContext('2d'), pad = $('pad'), N = innerWidth < 700 ? 300 : 420, path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  let w = 0, h = 0, k = 1, near = false, was = 0, T = 0, act = -1, till = Infinity, mine = [], stroke = null, idle = 0, fresh = true, drew = 0, back = null, beat = 0;
+  const D = Array.from({ length: N }, (_, i) => ({ x: 0, y: 0, z: 0, ax: 0, ay: 0, az: 0, t0: 0, len: 0, c: W, b: W, r: Math.random(), i }));
+  const spread = lines => { const ls = lines.map(([c, d, z = 0]) => { path.setAttribute('d', d); return [c, d, z, Math.max(2, path.getTotalLength())]; }), sum = ls.reduce((a, l) => a + l[3], 0), out = []; let run = 0; ls.forEach(([c, d, z, len]) => { const from = Math.round(run / sum * N), n = Math.round((run += len) / sum * N) - from; path.setAttribute('d', d); for (let i = 0; i < n; i++) { const q = path.getPointAtLength(len * i / Math.max(1, n - (/A|love/.test(d) ? 0 : 1))); out.push([(q.x - 100) / 100, (q.y - 100) / 100, z / 100, c]); } }); return out; };
+  // each light goes to the free place nearest its own side, so they hardly cross
+  const fly = pts => { const a = [...D].sort((p, q) => p.x - q.x), b = [...pts].sort((p, q) => p[0] - q[0]); a.forEach((d, i) => { const q = b[i]; Object.assign(d, { ax: d.x, ay: d.y, az: d.z, b: d.c, tx: q[0], ty: q[1], tz: q[2], c: q[3], t0: T + (calm ? 0 : d.r * .7), len: calm ? .01 : 1.7 + d.r * .5 }); }); };
+  const park = () => { const n = Math.ceil(N / 6); D.forEach((d, i) => { d.x = d.ax = d.tx = ((i % n) / (n - 1) - .5) * 1.9; d.y = d.ay = d.ty = 1.42 + Math.floor(i / n) * .022; d.z = d.az = d.tz = 0; d.c = d.b = i % 2 ? G : W; d.t0 = -9; d.len = 1; }); }; park();
+  const chord = n => { if (!heard()) return; const t = A.currentTime + .5, base = [262, 294, 330, 349, 392, 440][n % 6]; [1, 1.25, 1.5, 2, 2.5].forEach((m, i) => tone(t + i * .13, .06, 1.9, base * m, base * m)); puff(t - .5, .05, 1.8, 300, 900, 'bandpass'); };
+  const say = t => { $('says').textContent = t; }, scene = i => { act = i; say(SHOW[i][0]); fly(spread(SHOW[i][1])); chord(i); till = T + 5.4; };
+  const invite = () => { act = 9; till = Infinity; pad.classList.add('on'); say('Now you. Draw anything up here with your finger, and they’ll copy it.'); $('lift').hidden = false; $('lift').textContent = 'Show me again'; $('mydraw').hidden = true; fresh = true; mine = []; };
+  $('lift').onclick = () => { wake(); pad.classList.remove('on'); mine = []; stroke = null; idle = 0; $('lift').hidden = true; $('mydraw').hidden = false; box.scrollIntoView({ block: 'start', behavior: calm ? 'instant' : 'smooth' }); scene(0); }; $('mydraw').onclick = () => { wake(); invite(); };
+  let top = 0; const HZ = () => h * .77, S = () => Math.min(w * .44, (HZ() - top) * .5), CYY = () => (top + HZ()) / 2 - 4; // the picture sits between the words and the hills
+  const at = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left - w / 2) / S() * 100 + 100, (e.clientY - b.top - CYY()) / S() * 100 + 100]; };
+  pad.onpointerdown = e => { wake(); pad.setPointerCapture(e.pointerId); if (fresh) { mine = []; fresh = false; } stroke = [at(e)]; mine.push(stroke); idle = 0; };
+  pad.onpointermove = e => { if (!stroke) return; const q = at(e), l = stroke.at(-1); if (Math.hypot(q[0] - l[0], q[1] - l[1]) > 2) stroke.push(q); };
+  pad.onpointerup = pad.onpointercancel = () => { if (stroke) { stroke = null; idle = T + 1.1; } };
+  const copy = () => { idle = 0; fresh = true; const C = [G, P, W, B, L]; fly(spread(mine.map((s, i) => [C[i % 5], 'M' + s.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L') + (s.length < 2 ? 'l1 1' : '')]))); chord(drew); say(KIND[drew++ % KIND.length]); };
+  const dots = {}, dot = c => dots[c] ??= (() => { const o = document.createElement('canvas'), g = o.getContext('2d'), f = g.createRadialGradient(24, 24, 0, 24, 24, 24); o.width = o.height = 48; f.addColorStop(0, '#fff'); f.addColorStop(.1, '#fff'); f.addColorStop(.2, c); f.addColorStop(.34, c + '55'); f.addColorStop(1, c + '00'); g.fillStyle = f; g.fillRect(0, 0, 48, 48); return o; })();
+  const fit = () => { const q = Math.min(devicePixelRatio, 1.5), a = box.clientWidth, b = box.clientHeight; if (a === w && Math.abs(b - h) < 2 && back) return; w = a; h = b; k = q; top = $('says').offsetTop + $('says').offsetHeight; pad.style.top = top + 'px'; pad.style.height = HZ() - top + 'px'; cv.width = w * q; cv.height = h * q; back = document.createElement('canvas'); back.width = cv.width; back.height = cv.height; const g = back.getContext('2d'), H = HZ(); g.scale(q, q);
+    let f = g.createLinearGradient(0, 0, 0, H); f.addColorStop(0, '#120f33'); f.addColorStop(.55, '#22164f'); f.addColorStop(1, '#5a2f74'); g.fillStyle = f; g.fillRect(0, 0, w, H); f = g.createLinearGradient(0, H, 0, h); f.addColorStop(0, '#432561'); f.addColorStop(.5, '#1d1440'); f.addColorStop(1, '#120f33'); g.fillStyle = f; g.fillRect(0, H, w, h - H);
+    let s = 7; const rr = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,243,220,${.15 + rr() * .5})`; g.fillRect(rr() * w, rr() * H * .8, 1.3, 1.3); }
+    g.fillStyle = '#0c0822'; g.beginPath(); g.moveTo(0, H); for (let i = 0; i <= w; i += 6) g.lineTo(i, H - 14 - 13 * Math.sin(i / 150 + 1) - 8 * Math.sin(i / 57)); g.lineTo(w, H); g.fill(); for (let i = 0; i < w / 7; i++) { const a = rr() * w, y = H - 2 - rr() * 9; g.fillStyle = `rgba(255,${180 + rr() * 60 | 0},120,${.4 + rr() * .5})`; g.fillRect(a, y, 1.6, 1.6); g.globalAlpha = .16; g.fillRect(a, H + 3, 1.6, 8 + rr() * 26); g.globalAlpha = 1; } };
+  const step = ms => { if (!near) return; requestAnimationFrame(step); const dt = Math.min(.05, (ms - was) / 1000 || .016); was = ms; T += dt; if (T > till) act < SHOW.length - 1 ? scene(act + 1) : invite(); if (idle && T > idle && !stroke) copy();
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.drawImage(back, 0, 0); x.setTransform(k, 0, 0, k, 0, 0); x.globalCompositeOperation = 'lighter';
+    const R_ = S(), cy = CYY(), H = HZ(), turn = calm || act < 0 || act === 9 ? 0 : Math.sin(T * .75) * .55, ca = Math.cos(turn), sa = Math.sin(turn), pulse = act === 5 && !calm ? 1 + .045 * Math.max(0, Math.sin(T * 5.2)) ** 3 : 1, sz = Math.max(9, R_ * .075);
+    for (const d of D) { const u = Math.max(0, Math.min(1, (T - d.t0) / d.len)), e = u * u * u * (u * (u * 6 - 15) + 10), arc = Math.sin(Math.PI * e); d.x = d.ax + (d.tx - d.ax) * e + arc * .1 * Math.sin(d.r * 40); d.y = d.ay + (d.ty - d.ay) * e + arc * .1 * Math.cos(d.r * 50); d.z = d.az + (d.tz - d.az) * e + arc * (d.r - .5);
+      const z = d.z * ca - d.x * sa, q = 1 / (1 - z * .28), X = w / 2 + (d.x * ca + d.z * sa) * R_ * q * pulse + (act < 0 ? 0 : Math.sin(T * 1.7 + d.r * 60) * .5), Y = act < 0 ? H - 5 - (d.i % 6) * 2.6 : cy + d.y * R_ * q * pulse + Math.cos(T * 1.5 + d.r * 70) * .5, on = act < 0 ? .25 + .75 * (Math.sin(T * 2.4 - d.x * 5) > .3) : (mine.length && !fresh ? .3 : 1) * (1 - .55 * arc), a = sz * q * (act < 0 ? .6 : 1), im = dot(e < .5 ? d.b : d.c);
+      x.globalAlpha = on; x.drawImage(im, X - a / 2, Y - a / 2, a, a); if (Y < H) { const m = H + 6 + (H - Y) * .34; if (m < h) { x.globalAlpha = on * .2; x.drawImage(im, X - a * .7 + Math.sin(T * 2 + m * .22) * 3, m - a / 3, a * 1.4, a * .7); } } }
+    if (mine.length && (!fresh || T < D[0].t0 + .4)) { x.globalAlpha = .9; x.strokeStyle = G; x.lineWidth = 2.5; x.lineCap = x.lineJoin = 'round'; x.shadowBlur = 0; x.beginPath(); for (const s of mine) s.forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo'](w / 2 + (a - 100) / 100 * R_, cy + (b - 100) / 100 * R_)); x.stroke(); }
+    const us = document.querySelector('#morning canvas'); if (us?.width) { const a = Math.min(h * .15, w * .34), b = a * us.width / us.height; x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.drawImage(us, w / 2 - b / 2, h * .985 - 62 - a, b, a); } };
+  new IntersectionObserver(([e]) => { const on = e.isIntersecting; if (on) fit(); if (on && !near) { was = 0; requestAnimationFrame(step); } near = on; }).observe(box); addEventListener('resize', () => near && fit()); }
+
+/* the toast: drag her mug to mine, tap it, or press the button */
+{ const TO = ['To every hot cake we burn and eat anyway.', 'To the days you cried and got up regardless.', 'To the first of September, the best date on any calendar.', 'To every fight that ends with “have you eaten?”', 'To you doing nothing at all, and still being the best part of my day.', 'To 2027. It has no idea how lucky it is to get you.'];
+  const hers = $('hers'), mine = $('mine'), arena = $('mugs'); let n = 0, busy = false, drag = null, dx = 0;
+  const gap = () => arena.clientWidth * .18, put = (v, r) => { hers.style.transform = `translateX(${v}px) rotate(${r}deg)`; };
+  const drops = () => { for (let i = 0; i < 18; i++) { const s = document.createElement('span'), heart = i % 3 === 0, a = -Math.PI * (.12 + .76 * Math.random()), v = 60 + Math.random() * 110, c = heart ? ['#ff6f9c', '#ffd0dc'][i % 2] : '#8a4a24'; s.className = 'drop'; s.innerHTML = `<svg viewBox="0 0 20 20" width="${heart ? 20 : 7 + Math.random() * 7}"><path d="${heart ? HEART : 'M10 2C15 9 17 12 17 14a7 6 0 0 1-14 0C3 12 5 9 10 2'}" fill="${c}"/></svg>`; arena.append(s);
+      const X = Math.cos(a) * v, Y = Math.sin(a) * v; s.animate([{ transform: 'translate(0,0) scale(.4)', opacity: 1, easing: 'cubic-bezier(.1,.6,.5,1)' }, { transform: `translate(${X}px,${Y}px) scale(1)`, opacity: 1, offset: .4, easing: 'cubic-bezier(.5,0,.9,.5)' }, { transform: `translate(${X * 1.5}px,${heart ? Y * 1.7 : 90}px) scale(.8)`, opacity: 0 }], { duration: 1100 + Math.random() * 500 }).onfinish = () => s.remove(); } };
+  const hit = () => { if (heard()) { const t = A.currentTime; [2093, 3140, 4720].forEach((f, i) => tone(t, .11 / (i + 1), .9 - i * .2, f, f * .998)); puff(t, .12, .05, 5000, 2500, 'bandpass'); } navigator.vibrate?.(35); if (!calm) drops();
+    const s = TO[n++ % TO.length]; $('cheers').textContent = s; if (!calm) $('cheers').animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: 'ease-out' }); $('clink').textContent = 'Clink again'; };
+  const clink = async () => { if (busy) return; busy = true; wake(); drag = null; const g = gap(), from = `translateX(${dx}px) rotate(${dx / g * 5}deg)`, o = { duration: calm ? 1 : 260, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' }; const half = dx < -g * .5 ? dx : -g / 2 , me = mine.animate([{ transform: 'none' }, { transform: `translateX(${g + half}px) rotate(7deg)` }], o), her = hers.animate([{ transform: from }, { transform: `translateX(${half}px) rotate(-7deg)` }], o);
+    await her.finished; hit(); dx = 0; put(0, 0); const e = { duration: calm ? 1 : 900, easing: 'cubic-bezier(.2,1.5,.4,1)' }; me.cancel(); her.cancel(); mine.animate([{ transform: `translateX(${g + half}px) rotate(7deg)` }, { transform: 'none' }], e); await hers.animate([{ transform: `translateX(${half}px) rotate(-7deg)` }, { transform: 'none' }], e).finished; busy = false; };
+  hers.onpointerdown = e => { if (busy) return; drag = e.clientX; dx = 0; hers.setPointerCapture(e.pointerId); }; hers.onpointermove = e => { if (drag === null || busy) return; const g = gap(); dx = Math.max(-g * .82, Math.min(20, e.clientX - drag)); put(dx, dx / g * 5); if (dx <= -g * .8) clink(); };
+  hers.onpointerup = () => { if (drag !== null) clink(); }; hers.onpointercancel = () => { drag = null; dx = 0; put(0, 0); }; $('clink').onclick = clink; }
 
 /* the present: opens at midnight on the first of January, or in a peek */
 { const T = +new Date(2027, 0, 1), two = n => String(n).padStart(2, '0'); let open = false;
