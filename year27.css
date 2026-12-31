@@ -1,7 +1,7 @@
 /* the newer parts of the New Year page */
 .bit{position:absolute;z-index:3;pointer-events:none}
 .bit svg{display:block}
-#wrapped,#grapes,#bingo,#photo27,#every{isolation:isolate}
+#wrapped,#grapes,#photo27,#every{isolation:isolate}
 /* 2026, wrapped */
 #wrapped{padding-top:13svh;padding-bottom:9svh;background:#0a0b24}
 #deck{position:relative;width:min(400px,100%);height:min(680px,78svh);min-height:480px;margin:28px auto 0;border-radius:26px;overflow:hidden;text-align:left;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:#0000;touch-action:manipulation;box-shadow:0 30px 80px #0009}
@@ -49,32 +49,18 @@
 @media(hover:hover){.grape:hover img{scale:1.07}}
 @media(prefers-reduced-motion:no-preference){.grape{animation:hang .6s var(--d) cubic-bezier(.2,1.4,.4,1) backwards}}
 @keyframes hang{from{transform:scale(0)}}
-#wished,#won,#daynote{font:400 clamp(23px,2.6vw,30px)/1.3 Gloock,Georgia,serif;max-width:24ch;min-height:3.9em}
+#wished,#daynote{font:400 clamp(23px,2.6vw,30px)/1.3 Gloock,Georgia,serif;max-width:24ch;min-height:3.9em}
 #gn,#left365{color:#ffd98a}
-/* bingo */
-#bingo{padding-top:12svh;padding-bottom:12svh;background:linear-gradient(#120f33,#5a1239 22%,#6b1540 62%,#120f33)}
-#card27{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(560px,100%);margin:32px auto 26px;padding:10px;background:#fff8ee;border-radius:14px;box-shadow:0 30px 70px #2a051890}
-#card27 button{position:relative;aspect-ratio:1/1.14;display:grid;place-items:center;padding:4px;border-radius:7px;background:#ffe3e9;color:#4a1330;font:500 clamp(14px,2.2vw,18px)/1.14 "Alegreya Sans",sans-serif;text-align:center;transition:background .3s;-webkit-tap-highlight-color:#0000}
-#card27 button:nth-child(8n+1),#card27 button:nth-child(8n+3),#card27 button:nth-child(8n+6),#card27 button:nth-child(8n+8){background:#fff0d2}
-#card27 button span{position:relative;z-index:1}
-#card27 button svg{position:absolute;inset:7%;width:86%;height:86%;fill:#ff6f97;opacity:0;scale:.3;transition:opacity .25s,scale .4s cubic-bezier(.2,1.5,.4,1)}
-#card27 button.on{background:#b3123f!important;color:#fff}
-#card27 button.on svg{opacity:.42;scale:1}
-#card27 button.line{background:#ffc75f!important;color:#5a0f2c}
-#card27 button.line svg{fill:#fff;opacity:.62}
-/* the first picture */
-#photo27{padding-top:12svh;padding-bottom:12svh;background:linear-gradient(#120f33,#1d3a6b 26%,#274a80 60%,#120f33)}
-#frame27{width:min(330px,82vw);aspect-ratio:4/5;margin:30px auto 0;rotate:-2.5deg;box-shadow:0 26px 60px #040a2490;background:#fff8ee}
-#frame27 img{display:block;width:100%;height:100%}
-#blank{width:100%;height:100%;display:grid;align-content:center;justify-items:center;gap:12px;padding:5% 5% 24%;color:#5a3448;position:relative}
-#blank::before{content:"";position:absolute;inset:4% 5% 21%;border:2px dashed #cfa7b4}
-#blank span{font:400 27px/1.2 Gloock,Georgia,serif;max-width:10ch}
-#shotsay{min-height:3em;margin-top:26px;max-width:34ch}
-#after27{display:flex;justify-content:center;flex-wrap:wrap;gap:0 10px;margin-top:8px}
-#frame27 [hidden],#after27[hidden]{display:none}
+/* the first picture, still to come */
+#photo27{padding-top:12svh;padding-bottom:14svh;background:linear-gradient(#120f33,#1d3a6b 26%,#274a80 60%,#120f33)}
+#frame27{position:relative;width:min(330px,82vw);aspect-ratio:4/5;margin:34px auto 0;rotate:-2.5deg;box-shadow:0 26px 60px #040a2490;background:#fff8ee;text-align:left}
+#blank{position:absolute;inset:5% 5% 22%;display:grid;place-items:center;text-align:center;border:2px dashed #cfa7b4;color:#7a3a52;font:400 30px/1.2 Gloock,Georgia,serif}
+#blank span{max-width:9ch}
+#frame27 b{position:absolute;left:6%;bottom:8.6%;font:400 48px/1 Gloock,Georgia,serif;color:#c98a1e}
+#frame27 em{position:absolute;left:6.5%;bottom:2.2%;font:400 23px/1 "Pinyon Script",cursive;color:#b3123f}
+#frame27 img{position:absolute;right:4%;bottom:1.8%;width:31%;height:auto}
 /* a light for every day */
 #every{padding-top:12svh;padding-bottom:6svh;background:#120f33}
 #days{display:block;width:min(520px,100%);aspect-ratio:1;margin:10px auto -10px;cursor:pointer;-webkit-tap-highlight-color:#0000}
 #dayname{min-height:1.5em;color:#ffb3cb}
-@media(max-width:360px){#card27{gap:4px;padding:6px}#card27 button{padding:2px}}
 @media(max-height:640px){.slide ol{gap:9px;margin-top:16px}.slide li{font-size:19px}.slide li::before{font-size:30px}}
