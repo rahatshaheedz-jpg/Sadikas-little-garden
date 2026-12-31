@@ -274,13 +274,14 @@ html.show #line27.on,html.show #skip{opacity:1;visibility:visible}
     <p class="dt">31 December 2027</p>
     <p>My love,</p>
     <p>I’m writing this from the other end of the year. You’re still standing at the start of it, so I’ll try not to spoil much.</p>
-    <p>It wasn’t perfect. There was a week you wanted to give up on everything, and you didn’t. There was a fight about something so small that neither of us can tell you what it was. I called first. I’d promised.</p>
-    <p>You got better at resting. Not good at it. Better.</p>
-    <p>The things you worried about at two in the morning mostly never turned up. The good things didn’t warn you. They just happened, on days you’d planned nothing.</p>
-    <p>You laughed so hard you had to sit down. More than once. I remember thinking, if somebody asked me what I did with my year, I’d just describe that.</p>
-    <p>The panda is fine, by the way. Still gets the good side of the bed.</p>
-    <p>Here’s the only real spoiler. I’m still here. I’ve seen your best days this year, and the ones you’d rather I forgot, and if you handed me the first of January again I’d take it. All of it. In the same order.</p>
-    <p>So go on. Don’t hurry. It’s a good one.</p>
+    <p>It was a good one. Better than anything we wrote down for it.</p>
+    <p>You rested more. You said yes to things that used to scare you, and you were wonderful at nearly all of them. I wish you could have seen your own face.</p>
+    <p>We went to the sea. You got the window seat, there and back.</p>
+    <p>The best days were the ones with no plan at all. Hot cakes at the wrong hour. Rain we didn’t run from. Our song, twice in a row, because you asked.</p>
+    <p>You laughed so hard you had to sit down. More than once. If somebody asked me what I did with my year, I’d just describe that.</p>
+    <p>The panda is very well, by the way. Still gets the good side of the bed.</p>
+    <p>Here’s the only real spoiler. I love you more than I did on the day you opened this. I didn’t think there was room. There was. And if you handed me the first of January again, I’d take it, all of it, in the same order.</p>
+    <p>So go on. Don’t hurry. You’re going to love it.</p>
     <p class="sc">See you at the end of it</p>
   </div></div></div>
 </section>
@@ -416,7 +417,7 @@ $('dark').firstElementChild.onload = e => { $('dark').style.aspectRatio = e.targ
   new IntersectionObserver(([e]) => { const on = e.isIntersecting; if (on) fit(); if (on && !near) { was = 0; requestAnimationFrame(step); } near = on; }).observe(box); addEventListener('resize', () => near && fit()); }
 
 /* the toast: drag her mug to mine, tap it, or press the button */
-{ const TO = ['To every hot cake we burn and eat anyway.', 'To the days you cried and got up regardless.', 'To the first of September, the best date on any calendar.', 'To every fight that ends with “have you eaten?”', 'To you doing nothing at all, and still being the best part of my day.', 'To 2027. It has no idea how lucky it is to get you.'];
+{ const TO = ['To every hot cake we burn and eat anyway.', 'To all the days you were braver than you knew.', 'To the first of September, the best date on any calendar.', 'To every call that starts with “have you eaten?”', 'To you doing nothing at all, and still being the best part of my day.', 'To 2027. It has no idea how lucky it is to get you.'];
   const hers = $('hers'), mine = $('mine'), arena = $('mugs'); let n = 0, busy = false, drag = null, dx = 0;
   const gap = () => arena.clientWidth * .18, put = (v, r) => { hers.style.transform = `translateX(${v}px) rotate(${r}deg)`; };
   const drops = () => { for (let i = 0; i < 18; i++) { const s = document.createElement('span'), heart = i % 3 === 0, a = -Math.PI * (.12 + .76 * Math.random()), v = 60 + Math.random() * 110, c = heart ? ['#ff6f9c', '#ffd0dc'][i % 2] : '#8a4a24'; s.className = 'drop'; s.innerHTML = `<svg viewBox="0 0 20 20" width="${heart ? 20 : 7 + Math.random() * 7}"><path d="${heart ? HEART : 'M10 2C15 9 17 12 17 14a7 6 0 0 1-14 0C3 12 5 9 10 2'}" fill="${c}"/></svg>`; arena.append(s);
