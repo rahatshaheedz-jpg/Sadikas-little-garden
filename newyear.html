@@ -140,6 +140,15 @@ html.show #line27.on,html.show #skip{opacity:1;visibility:visible}
 <body>
 <div id="stage" aria-hidden="true"><div id="base"></div><div id="wipe"></div><div id="ghost"></div><canvas id="gl"></canvas></div>
 
+<div id="gate" role="dialog" aria-label="The door to 2027" hidden>
+  <h2>The door to 2027</h2>
+  <p>Push it. Everything I made you is on the other side.</p>
+  <div id="arch"><div id="beyond"><img src="panda.webp" alt=""></div><button id="leafd" aria-label="Open the door"><img src="leafd.webp" alt="" width="504" height="784" draggable="false"></button><img id="roses" src="gate.webp" alt="" draggable="false"></div>
+</div>
+<script>
+// the door stands in front of the page once a visit, unless midnight is about to start
+{ const g = document.getElementById('gate'), left = +new Date(2027, 0, 1) - Date.now(); let been = false; try { been = sessionStorage.getItem('noor-door') === '1'; } catch {} if (been || (left > 0 && left < 20000)) g.remove(); else { g.hidden = false; document.documentElement.classList.add('gated'); } }
+</script>
 <main>
 <section id="newyear" style="height:480vh"><div class="pin">
   <div class="cap top glow" data-r="-1,.32"><h2>Happy New Year, my Noor</h2><p id="wait"></p><button id="start" class="gold">Count it down with me</button></div>
@@ -225,6 +234,14 @@ html.show #line27.on,html.show #skip{opacity:1;visibility:visible}
   <button class="gold" id="clink">Clink</button>
 </section>
 
+<section id="dance" class="after">
+  <canvas id="floor27" aria-hidden="true"></canvas><div id="ball27" aria-hidden="true"></div>
+  <h2>Dance with me</h2>
+  <p id="danced" aria-live="polite">You, me and a very silly light. Nobody’s watching.</p>
+  <button id="pair27" aria-label="Spin the pandas"></button>
+  <button class="gold" id="spin27">Put the song on</button>
+</section>
+
 <section id="photo27" class="after">
   <h2>The first picture of 2027</h2>
   <p>I’ve kept the frame ready. We’ll fill it together.</p>
@@ -247,6 +264,25 @@ html.show #line27.on,html.show #skip{opacity:1;visibility:visible}
   <p id="dayname"></p>
   <p id="daynote" aria-live="polite"></p>
   <button class="gold" id="todayb">Today’s note</button>
+</section>
+
+<section id="later" class="after">
+  <h2>A letter from next December</h2>
+  <p>It’s dated a year from now. It must have got here early.</p>
+  <button id="env27" aria-expanded="false" aria-controls="lpaper"><span class="flap"></span><span class="front"></span><span class="post"><b>31 Dec</b>2027</span><span class="tick27"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18C-3 9 4 0 10 6 16 0 23 9 10 18z" fill="#b3123f"/></svg></span><span class="to">For Sadika,<br>at the start of it</span><small>Open it</small></button>
+  <div id="lpaper"><div><div class="sheet">
+    <p class="dt">31 December 2027</p>
+    <p>My love,</p>
+    <p>I’m writing this from the other end of the year. You’re still standing at the start of it, so I’ll try not to spoil much.</p>
+    <p>It wasn’t perfect. There was a week you wanted to give up on everything, and you didn’t. There was a fight about something so small that neither of us can tell you what it was. I called first. I’d promised.</p>
+    <p>You got better at resting. Not good at it. Better.</p>
+    <p>The things you worried about at two in the morning mostly never turned up. The good things didn’t warn you. They just happened, on days you’d planned nothing.</p>
+    <p>You laughed so hard you had to sit down. More than once. I remember thinking, if somebody asked me what I did with my year, I’d just describe that.</p>
+    <p>The panda is fine, by the way. Still gets the good side of the bed.</p>
+    <p>Here’s the only real spoiler. I’m still here. I’ve seen your best days this year, and the ones you’d rather I forgot, and if you handed me the first of January again I’d take it. All of it. In the same order.</p>
+    <p>So go on. Don’t hurry. It’s a good one.</p>
+    <p class="sc">See you at the end of it</p>
+  </div></div></div>
 </section>
 
 <section id="year" class="after">
